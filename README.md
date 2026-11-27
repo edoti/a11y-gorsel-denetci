@@ -30,7 +30,7 @@ Kontrast düzeltmeleri rengin tonunu korur, yalnızca açıklığı değiştirir
 
 | Katman | Adres | Çalışan özellikler |
 |---|---|---|
-| Herkese açık site | Cloudflare Pages | Kural motoru, kaynak kod denetimi, düzeltme, doğrulama, rapor indirme |
+| Herkese açık site | [a11y.eduoti.com](https://a11y.eduoti.com) (Cloudflare Pages) | Kural motoru, kaynak kod denetimi, düzeltme, doğrulama, rapor indirme |
 | Yapay zeka katmanı | [claude.ai artifact](https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2) | Claude görsel analizi, canlı URL taraması, tarama geçmişi |
 
 Claude, Anthropic API ya da anahtar kullanılmadan, sayfayı açan kişinin claude.ai hesabı üzerinden çalışır. Herkese açık sitede Claude gerektiren adımlarda "Claude ile aç" bağlantısı görünür.
@@ -59,6 +59,16 @@ node scripts/build.mjs
    - **Build output directory:** `public`
 4. **Save and Deploy.** Site `https://<proje-adı>.pages.dev` adresinde yayına girer.
 5. Bundan sonra `main` dalına yapılan her push otomatik olarak yeniden yayınlanır.
+
+### Özel alan adı: a11y.eduoti.com
+
+`eduoti.com` aynı Cloudflare hesabında olduğu için DNS kaydı elle girilmez:
+
+1. Pages projesinde **Custom domains → Set up a custom domain** yolunu izleyin.
+2. `a11y.eduoti.com` yazıp **Continue → Activate domain** düğmelerine basın. Cloudflare, `a11y` için `a11y-gorsel-denetci.pages.dev` adresine giden CNAME kaydını kendisi ekler ve SSL sertifikasını verir.
+3. Durum **Active** olunca site `https://a11y.eduoti.com` adresinde açılır.
+
+CNAME kaydını Pages'e eklemeden önce elle girmeyin; aksi halde site 522 hatası verir.
 
 ## Standartlar
 
