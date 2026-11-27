@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Web sayfalarındaki WCAG 2.1 AA erişilebilirlik ihlallerini (kontrast, alt metin, etiket) tespit eden, düzelten ve yeniden tarayarak doğrulayan denetçi.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>A11y Görsel Denetçi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an inspection line with five stations (target, capture, detection, fix plan, verification). One station is open at a time; the work log and scan history run beneath it. */
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --sunken: #EBEEF2;
+  --ink: #141820;
+  --muted: #4A5361;
+  --line: #D3D9E0;
+  --accent: #0A6B66;
+  --accent-soft: #E0F0EE;
+  --on-accent: #FFFFFF;
+  --fail: #B42318;
+  --fail-soft: #FDECEA;
+  --warn: #8F5205;
+  --warn-soft: #FDF1DE;
+  --review: #3B4FB8;
+  --review-soft: #E8EBFA;
+  --pass: #067647;
+  --pass-soft: #E3F4EA;
+  --add: #E3F4EA;
+  --del: #FDECEA;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1116; --surface: #161A21; --sunken: #1D222B; --ink: #E8ECF2; --muted: #A7B1C0; --line: #2B323D;
+    --accent: #4FD1C5; --accent-soft: #123331; --on-accent: #0E1116;
+    --fail: #FF8F85; --fail-soft: #3A1B19; --warn: #F2B65A; --warn-soft: #36280F;
+    --review: #9DABFF; --review-soft: #1E2547; --pass: #63D69E; --pass-soft: #12301F;
+    --add: #12301F; --del: #3A1B19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1116; --surface: #161A21; --sunken: #1D222B; --ink: #E8ECF2; --muted: #A7B1C0; --line: #2B323D;
+  --accent: #4FD1C5; --accent-soft: #123331; --on-accent: #0E1116;
+  --fail: #FF8F85; --fail-soft: #3A1B19; --warn: #F2B65A; --warn-soft: #36280F;
+  --review: #9DABFF; --review-soft: #1E2547; --pass: #63D69E; --pass-soft: #12301F;
+  --add: #12301F; --del: #3A1B19;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.hint { font-size: 0.86rem; color: var(--muted); }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.top .lede { max-width: 64ch; color: var(--muted); margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 0.86rem; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.chip[data-state="ok"] .dot { background: var(--pass); }
+.chip[data-state="off"] .dot { background: var(--warn); }
+
+/* stepper */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { ol.steps { grid-template-columns: repeat(5, minmax(56px, 1fr)); overflow-x: auto; } }
+ol.steps button {
+  width: 100%; font: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px;
+  padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+ol.steps button:disabled { cursor: not-allowed; color: var(--muted); background: var(--sunken); }
+ol.steps .n { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); }
+ol.steps .l { font-weight: 700; font-size: 0.92rem; }
+ol.steps .s { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ol.steps li[data-state="done"] button { border-color: var(--pass); }
+ol.steps li[data-state="done"] .n::after { content: " · tamam"; color: var(--pass); }
+ol.steps li[aria-current="step"] button { border: 2px solid var(--accent); background: var(--accent-soft); }
+@media (max-width: 760px) { ol.steps .s { display: none; } }
+
+/* panels */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; }
+.stage-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.mode { position: relative; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--surface); }
+.mode input { position: absolute; opacity: 0; pointer-events: none; }
+.mode:has(input:checked) { border: 2px solid var(--accent); background: var(--accent-soft); }
+.mode:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mode:has(input:disabled) { cursor: not-allowed; opacity: 0.7; }
+.mode b { font-family: var(--font-display); font-size: 1.05rem; }
+.mode .tag { font-size: 0.78rem; color: var(--muted); }
+label.field { display: grid; gap: 6px; font-weight: 700; font-size: 0.92rem; }
+input[type="url"], input[type="text"], select {
+  font: inherit; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; min-width: 0;
+}
+textarea {
+  width: 100%; min-height: 240px; resize: vertical; padding: 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--sunken); color: var(--ink);
+  font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; tab-size: 2;
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row > label.field { flex: 1 1 200px; }
+button.btn, label.btn {
+  font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+button.btn:hover, label.btn:hover { background: var(--sunken); }
+button.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.small { padding: 6px 10px !important; font-size: 0.85rem !important; }
+button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.88rem; }
+.frame { width: 100%; height: 420px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; display: block; }
+#work { position: absolute; left: -12000px; top: 0; width: 1024px; height: 800px; border: 0; }
+.note { padding: 10px 12px; border-radius: 8px; background: var(--sunken); font-size: 0.9rem; }
+.note.warn { background: var(--warn-soft); }
+a.cta { color: var(--accent); font-weight: 700; }
+
+.drop { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--sunken); }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop img { width: 120px; height: 80px; object-fit: cover; object-position: top left; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+.drop .drop-text { flex: 1 1 200px; min-width: 0; font-size: 0.9rem; color: var(--muted); display: grid; gap: 8px; }
+.drop .drop-text strong { color: var(--ink); }
+
+/* capture checklist */
+ul.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.checklist li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 0.94rem; }
+ul.checklist .ic { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); margin-top: 3px; display: grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1; }
+ul.checklist li[data-s="run"] .ic { border-color: var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+ul.checklist li[data-s="done"] .ic { border-color: var(--pass); background: var(--pass); color: var(--surface); }
+ul.checklist li[data-s="done"] .ic::after { content: "✓"; }
+ul.checklist li[data-s="fail"] .ic { border-color: var(--fail); color: var(--fail); }
+ul.checklist li[data-s="fail"] .ic::after { content: "!"; }
+ul.checklist small { display: block; color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+.shots { display: flex; gap: 10px; flex-wrap: wrap; }
+.shots figure { margin: 0; display: grid; gap: 4px; }
+.shots img { width: 200px; max-width: 100%; height: 130px; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); }
+.shots figcaption { font-size: 0.78rem; color: var(--muted); }
+
+/* summary + findings */
+.summary { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { display: grid; gap: 2px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); min-width: 112px; }
+.stat b { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.82rem; color: var(--muted); }
+.stat.fail b { color: var(--fail); } .stat.warn b { color: var(--warn); } .stat.review b { color: var(--review); } .stat.pass b { color: var(--pass); }
+ul.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 720px; overflow: auto; }
+.finding { border: 1px solid var(--line); border-left: 5px solid var(--muted); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; background: var(--surface); min-width: 0; }
+.finding.sev-fail { border-left-color: var(--fail); }
+.finding.sev-warn { border-left-color: var(--warn); }
+.finding.sev-review { border-left-color: var(--review); }
+.f-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.8rem; }
+.crit { font-family: var(--font-mono); font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--sunken); }
+.crit-name { color: var(--muted); }
+.sev { font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.sev-fail .sev { color: var(--fail); background: var(--fail-soft); }
+.sev-warn .sev { color: var(--warn); background: var(--warn-soft); }
+.sev-review .sev { color: var(--review); background: var(--review-soft); }
+.src { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 0.74rem; }
+.f-title { font-weight: 700; }
+.f-text { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.f-note { font-size: 0.88rem; color: var(--muted); }
+code.sel { display: block; overflow-x: auto; white-space: nowrap; padding: 4px 8px; background: var(--sunken); border-radius: 5px; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 2px; }
+.sw { display: inline-flex; align-items: center; gap: 8px; }
+.sw-box { width: 54px; height: 36px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-family: Arial, sans-serif; font-size: 15px; }
+.sw-box.block::after { content: ""; width: 26px; height: 16px; border-radius: 4px; background: var(--chip); }
+.ratio { font-family: var(--font-mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.ratio b { font-size: 0.95rem; }
+.ratio .bad { color: var(--fail); } .ratio .good { color: var(--pass); }
+.arrow { color: var(--muted); font-family: var(--font-mono); }
+.empty { color: var(--muted); padding: 12px; border: 1px dashed var(--line); border-radius: 8px; list-style: none; }
+
+/* agent */
+.agent-status { display: flex; gap: 10px; align-items: center; font-size: 0.94rem; min-height: 24px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner, ul.checklist li[data-s="run"] .ic { animation: none; } }
+ol.log { list-style: none; margin: 0; padding: 10px 12px; background: var(--sunken); border-radius: 8px; font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.6; max-height: 260px; overflow: auto; display: grid; gap: 2px; }
+ol.log li { overflow-wrap: anywhere; }
+ol.log .t { color: var(--muted); margin-right: 8px; }
+ol.log .k-tool { color: var(--review); }
+ol.log .k-ok { color: var(--pass); }
+ol.log .k-err { color: var(--fail); }
+.claude-summary { padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); font-size: 0.95rem; }
+.claude-summary strong { display: block; margin-bottom: 4px; font-family: var(--font-display); }
+
+/* plan */
+ul.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fix { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.fix input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+.fix.off { opacity: 0.6; }
+.fix-body { display: grid; gap: 8px; min-width: 0; }
+.fix-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 640px) { .fix-grid { grid-template-columns: minmax(0, 1fr); } }
+.fix-grid label { display: grid; gap: 3px; font-size: 0.78rem; color: var(--muted); }
+.fix-grid input { font-family: var(--font-mono); font-size: 0.82rem; padding: 6px 8px; }
+.conf { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sunken); }
+.conf.low { color: var(--warn); background: var(--warn-soft); }
+.conf.high { color: var(--pass); background: var(--pass-soft); }
+
+/* results */
+.verdict { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; font-size: 1rem; }
+.verdict .big { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .compare { grid-template-columns: minmax(0, 1fr); } }
+.compare figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.compare figcaption { font-size: 0.85rem; color: var(--muted); }
+.compare .frame { height: 360px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--sunken); }
+tr:last-child td { border-bottom: 0; }
+td code { overflow-wrap: anywhere; }
+.st-ok { color: var(--pass); font-weight: 700; } .st-skip { color: var(--warn); font-weight: 700; }
+.diff { margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.55; max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); }
+.diff li { white-space: pre; padding: 0 12px; }
+.diff li.a { background: var(--add); }
+.diff li.d { background: var(--del); }
+.diff li.gap { color: var(--muted); font-style: italic; padding-block: 3px; }
+.diff li::before { display: inline-block; width: 1.4em; color: var(--muted); }
+.diff li.a::before { content: "+"; color: var(--pass); }
+.diff li.d::before { content: "−"; color: var(--fail); }
+
+/* history */
+ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hist { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.hist .t { font-weight: 700; overflow-wrap: anywhere; }
+.hist .m { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hist .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .hist { grid-template-columns: minmax(0, 1fr); } .hist .acts { justify-content: flex-start; } }
+
+.std { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.std div { display: grid; gap: 4px; }
+.std p { font-size: 0.9rem; color: var(--muted); }
+.toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20; max-width: calc(100% - 32px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">WCAG 2.1 AA · ADA Title III · EN 301 549</p>
+      <h1>A11y Görsel Denetçi</h1>
+      <p class="lede">Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, görsel sorunları Claude yakalar, her düzeltmeyi siz onaylarsınız.</p>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-claude" data-state="wait" role="status"><span class="dot"></span><span>Claude kontrol ediliyor</span></span>
+      <span class="chip" id="chip-browser" data-state="wait" role="status"><span class="dot"></span><span>Tarayıcı kontrol ediliyor</span></span>
+      <span class="chip" id="chip-db" data-state="wait" role="status"><span class="dot"></span><span>Geçmiş kontrol ediliyor</span></span>
+    </div>
+  </header>
+
+  <p class="note" id="standalone-note" hidden>Bu herkese açık sürüm kural motoruyla çalışır: kontrast, alt metin, etiket ve dil denetimi, düzeltme ve doğrulama. Claude görsel analizi, canlı adres taraması ve tarama geçmişi Claude içinde, hesabınız üzerinden çalışır. <a class="cta" href="https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2" target="_blank" rel="noopener">Claude ile aç</a></p>
+
+  <nav aria-label="Denetim aşamaları">
+    <ol class="steps" id="steps">
+      <li data-step="1"><button type="button"><span class="n">1</span><span class="l">Hedef</span><span class="s" id="s1">Adres veya kaynak</span></button></li>
+      <li data-step="2"><button type="button"><span class="n">2</span><span class="l">Yakalama</span><span class="s" id="s2">Ekran ve yapı</span></button></li>
+      <li data-step="3"><button type="button"><span class="n">3</span><span class="l">Tespit</span><span class="s" id="s3">Kural + Claude</span></button></li>
+      <li data-step="4"><button type="button"><span class="n">4</span><span class="l">Düzeltme planı</span><span class="s" id="s4">Onayınızla</span></button></li>
+      <li data-step="5"><button type="button"><span class="n">5</span><span class="l">Doğrulama</span><span class="s" id="s5">Yeniden tarama, rapor</span></button></li>
+    </ol>
+  </nav>
+
+  <!-- 1 HEDEF -->
+  <section class="panel stage" id="stage-1" aria-labelledby="h-1">
+    <div class="panel-head"><h2 id="h-1">1 · Hedef</h2><span class="hint">Ne denetlenecek?</span></div>
+    <div class="modes" role="radiogroup" aria-label="Denetim türü">
+      <label class="mode" id="mode-url-card">
+        <input type="radio" name="mode" value="url" id="mode-url" checked>
+        <b>Canlı adres (URL)</b>
+        <span>Sayfa Claude uygulamasının tarayıcısında açılır, ekran görüntüleri ve erişilebilirlik ağacı alınır.</span>
+        <span class="tag" id="mode-url-tag">Claude masaüstü uygulamasında çalışır</span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="html" id="mode-html">
+        <b>Kaynak kod (HTML)</b>
+        <span>Kodu yapıştırırsınız. Her öğenin rengi tarayıcıda hesaplanır, düzeltmeler koda uygulanıp doğrulanır.</span>
+        <span class="tag">Her yerde çalışır</span>
+      </label>
+    </div>
+
+    <div id="target-url" class="row">
+      <label class="field" for="url">Sayfa adresi
+        <input type="url" id="url" inputmode="url" autocomplete="url" value="https://www.w3.org/WAI/demos/bad/before/home.html">
+      </label>
+      <label class="field" for="slices" style="flex:0 1 200px;">Taranacak ekran
+        <select id="slices">
+          <option value="1">1 ekran (üst kısım)</option>
+          <option value="2" selected>2 ekran</option>
+          <option value="3">3 ekran</option>
+          <option value="4">4 ekran</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint" id="url-hint">Örnek adres, W3C'nin bilerek erişilemez yaptığı demo sayfasıdır. Tarama, uygulamanın tarayıcı panelindeki etkin sekmeyi bu adrese götürür.</p>
+
+    <div id="target-html" hidden>
+      <div class="panel-head" style="margin-bottom:6px;"><label for="src" style="font-weight:700;font-size:0.92rem;">HTML / CSS kaynağı</label><button class="link-btn" id="load-example" type="button">Örnek sayfayı yükle</button></div>
+      <textarea id="src" spellcheck="false" aria-describedby="src-hint"></textarea>
+      <p class="hint" id="src-hint">Tam belge ya da bir parça olabilir. Yüklü örnek, gri üzeri beyaz butonlu bir kırtasiye sayfasıdır.</p>
+    </div>
+
+    <div class="row">
+      <label class="field" for="tier" style="flex:0 1 240px;">Claude modeli
+        <select id="tier">
+          <option value="default">Dengeli</option>
+          <option value="complex">Derin analiz</option>
+          <option value="quick">Hızlı</option>
+        </select>
+      </label>
+    </div>
+    <div class="stage-foot">
+      <span class="hint" id="prev-note"></span>
+      <button class="btn primary" type="button" id="go-2">Yakalamayı başlat →</button>
+    </div>
+  </section>
+
+  <!-- 2 YAKALAMA -->
+  <section class="panel stage" id="stage-2" aria-labelledby="h-2" hidden>
+    <div class="panel-head"><h2 id="h-2">2 · Yakalama</h2><span class="hint mono" id="cap-target"></span></div>
+    <div id="cap-url" class="two">
+      <div style="display:grid;gap:14px;align-content:start;">
+        <ul class="checklist" id="checklist"></ul>
+        <div class="note" id="tree-stats" hidden></div>
+      </div>
+      <div style="display:grid;gap:8px;align-content:start;">
+        <h3>Ekran görüntüleri</h3>
+        <div class="shots" id="shots"><p class="hint">Yakalama sürüyor.</p></div>
+      </div>
+    </div>
+    <div id="cap-html" class="two" hidden>
+      <div style="display:grid;gap:8px;align-content:start;">
+        <h3>Önizleme <span class="hint mono">1024 px · betikler kapalı</span></h3>
+        <iframe class="frame" id="preview" title="Girilen HTML'in önizlemesi" sandbox="allow-same-origin"></iframe>
+      </div>
+      <div style="display:grid;gap:12px;align-content:start;">
+        <h3>Ekran görüntüsü</h3>
+        <div class="drop" id="drop">
+          <img id="shot-img" alt="Eklenen ekran görüntüsünün küçük önizlemesi" hidden>
+          <div class="drop-text">
+            <span><strong>İsteğe bağlı.</strong> Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Claude bunu görsel analiz için kullanır.</span>
+            <div class="row">
+              <label class="btn small" for="shot-file">Dosya seç</label>
+              <input type="file" id="shot-file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button class="btn small" id="capture" type="button">Önizlemeden yakala</button>
+              <button class="link-btn" id="shot-clear" type="button" hidden>Kaldır</button>
+            </div>
+            <span id="shot-status" class="hint" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-foot">
+      <button class="btn" type="button" data-back="1">← Hedef</button>
+      <button class="btn primary" type="button" id="go-3" disabled>Tespite geç →</button>
+    </div>
+  </section>
+
+  <!-- 3 TESPIT -->
+  <section class="panel stage" id="stage-3" aria-labelledby="h-3" hidden>
+    <div class="panel-head"><h2 id="h-3">3 · Tespit</h2><button class="btn small" id="stop" type="button" hidden>Durdur</button></div>
+    <div class="agent-status" id="agent-status" role="status"></div>
+    <p class="note" id="claude-cta" hidden>Bu görünümde Claude yok; bulgular yalnızca kural motorundan geliyor. Görsel analiz ve alt metin önerileri için <a class="cta" href="https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2" target="_blank" rel="noopener">Claude ile açın</a>.</p>
+    <div class="summary" id="summary" aria-label="Tespit özeti"></div>
+    <div class="claude-summary" id="claude-summary" hidden></div>
+    <ul class="findings" id="findings"></ul>
+    <div class="stage-foot">
+      <button class="btn" type="button" data-back="2">← Yakalama</button>
+      <div class="row">
+        <button class="btn" type="button" id="redo-3" hidden>Claude analizini yinele</button>
+        <button class="btn primary" type="button" id="go-4" disabled>Düzeltme planına geç →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 PLAN -->
+  <section class="panel stage" id="stage-4" aria-labelledby="h-4" hidden>
+    <div class="panel-head"><h2 id="h-4">4 · Düzeltme planı</h2>
+      <div class="row"><button class="link-btn" type="button" id="all-on">Tümünü seç</button><button class="link-btn" type="button" id="all-off">Hiçbirini seçme</button></div>
+    </div>
+    <p class="hint">Her öneriyi inceleyin. Seçici ve değeri düzenleyebilir, uygun bulmadıklarınızın işaretini kaldırabilirsiniz. Yalnızca işaretli olanlar uygulanır.</p>
+    <ul class="plan" id="plan"></ul>
+    <div id="attach" class="panel" style="background:var(--sunken);" hidden>
+      <h3>Kaynak kodu bağla (isteğe bağlı)</h3>
+      <p class="hint">Canlı siteye yazılamaz. Sayfanın HTML kaynağını (deponuzdaki dosya ya da tarayıcıda “Sayfa kaynağını görüntüle” çıktısı) yapıştırırsanız düzeltmeler bu koda uygulanır ve kural motoru önce/sonra doğrular. Boş bırakırsanız çıktı bir CSS yaması ve öznitelik değişiklik listesi olur.</p>
+      <textarea id="attach-src" spellcheck="false" aria-label="Sayfanın HTML kaynağı" placeholder="<!DOCTYPE html> ..." style="min-height:160px;"></textarea>
+    </div>
+    <div class="stage-foot">
+      <button class="btn" type="button" data-back="3">← Tespit</button>
+      <button class="btn primary" type="button" id="go-5">Onaylananları uygula ve doğrula →</button>
+    </div>
+  </section>
+
+  <!-- 5 DOGRULAMA -->
+  <section class="panel stage" id="stage-5" aria-labelledby="h-5" hidden>
+    <div class="panel-head"><h2 id="h-5">5 · Doğrulama ve rapor</h2>
+      <div class="row">
+        <button class="btn primary small" id="dl-html" type="button" hidden>Düzeltilmiş HTML</button>
+        <button class="btn small" id="dl-css" type="button" hidden>CSS yaması</button>
+        <button class="btn small" id="dl-report" type="button">Rapor (.md)</button>
+        <button class="btn small" id="dl-json" type="button">Bulgular (.json)</button>
+      </div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="note" id="trend" hidden></div>
+    <div class="compare" id="compare" hidden>
+      <figure><iframe class="frame" id="pv-before" title="Düzeltmeden önceki sayfa" sandbox="allow-same-origin"></iframe><figcaption>Önce</figcaption></figure>
+      <figure><iframe class="frame" id="pv-after" title="Düzeltmeden sonraki sayfa" sandbox="allow-same-origin"></iframe><figcaption>Sonra</figcaption></figure>
+    </div>
+    <h3>Uygulanan düzeltmeler</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>WCAG</th><th>Seçici</th><th>Değişiklik</th><th>Gerekçe</th><th>Kaynak</th><th>Durum</th></tr></thead>
+      <tbody id="fix-rows"></tbody>
+    </table></div>
+    <div id="diff-wrap" style="display:grid;gap:8px;">
+      <h3 id="diff-title">Kod farkı</h3>
+      <ul class="diff" id="diff" aria-labelledby="diff-title"></ul>
+    </div>
+    <div class="stage-foot">
+      <button class="btn" type="button" data-back="4">← Plan</button>
+      <div class="row">
+        <button class="btn" type="button" id="copy">Kodu kopyala</button>
+        <button class="btn primary" type="button" id="restart">Aynı hedefi yeniden tara</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Çalışma kaydı</h2><span class="hint">Ajanın her adımı ve araç çağrısı</span></div>
+    <ol class="log" id="log" aria-label="Ajan adımları"></ol>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Tarama geçmişi</h2><span class="hint">Yalnızca size görünür. Aynı adresin taramaları birbiriyle karşılaştırılır.</span></div>
+    <ul class="history" id="history"><li class="empty">Henüz kayıtlı tarama yok. İlk denetimi tamamladığınızda burada görünür.</li></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Dayanak standartlar</h2>
+    <div class="std">
+      <div><span class="eyebrow">W3C · WCAG 2.1 AA</span><p>1.4.3 metin kontrastı en az 4.5:1, büyük metin (24 px veya 18.66 px kalın) için 3:1. 1.4.11 arayüz bileşenleri 3:1. 1.1.1 metin alternatifi. 2.4.4 bağlantı amacı. 4.1.2 erişilebilir ad.</p></div>
+      <div><span class="eyebrow">ABD · ADA Title III</span><p>Kamuya açık işletmelerin web siteleri. Mahkemeler ve Adalet Bakanlığı rehberi uygunluk ölçütü olarak WCAG 2.1 AA'yı esas alır.</p></div>
+      <div><span class="eyebrow">AB · Direktif 2016/2102</span><p>Kamu kurumu web siteleri ve mobil uygulamaları. Uyum, WCAG 2.1 AA'yı içeren uyumlaştırılmış standart EN 301 549 üzerinden ölçülür.</p></div>
+      <div><span class="eyebrow">Kontrast formülü</span><p class="mono">(L1 + 0.05) / (L2 + 0.05), L = 0.2126 R + 0.7152 G + 0.0722 B (doğrusallaştırılmış sRGB)</p></div>
+    </div>
+  </section>
+</div>
+
+<iframe id="work" title="Tarama için gizli çalışma alanı" sandbox="allow-same-origin" aria-hidden="true" tabindex="-1"></iframe>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script id="pure">
+/* ---------- Saf yardımcılar: renk, kontrast, öneri, ağaç kuralları (DOM gerektirmez) ---------- */
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+let namedColor = null;
+
+function parseColor(str) {
+  if (str == null) return null;
+  str = String(str).trim().toLowerCase();
+  if (!str) return null;
+  if (str === 'transparent') return [0, 0, 0, 0];
+  let m = str.match(/^#([0-9a-f]{3,8})$/);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join('');
+    if (h.length !== 6 && h.length !== 8) return null;
+    const n = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+    n.push(h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1);
+    return n;
+  }
+  m = str.match(/^rgba?\(([^)]+)\)$/);
+  if (m) {
+    const parts = m[1].split(/[\s,\/]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    const ch = parts.slice(0, 3).map(p => p.endsWith('%') ? parseFloat(p) * 2.55 : parseFloat(p));
+    const a = parts[3] !== undefined ? (parts[3].endsWith('%') ? parseFloat(parts[3]) / 100 : parseFloat(parts[3])) : 1;
+    if (ch.some(isNaN) || isNaN(a)) return null;
+    return [...ch.map(c => clamp(c, 0, 255)), clamp(a, 0, 1)];
+  }
+  return namedColor ? namedColor(str) : null;
+}
+function blend(top, bottom) {
+  const a = top[3] ?? 1;
+  return [0, 1, 2].map(i => top[i] * a + bottom[i] * (1 - a)).concat(1);
+}
+function luminance(c) {
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+}
+function contrast(a, b) {
+  const l1 = luminance(a), l2 = luminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+const fmtRatio = r => (Math.floor(r * 100) / 100).toFixed(2) + ':1';
+const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+function rgbToHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  return [h, s, l];
+}
+function hslToRgb(h, s, l) {
+  if (s === 0) { const v = Math.round(l * 255); return [v, v, v, 1]; }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const t = x => { if (x < 0) x += 1; if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x; if (x < 1 / 2) return q; if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6; return p; };
+  return [t(h + 1 / 3), t(h), t(h - 1 / 3)].map(v => Math.round(v * 255)).concat(1);
+}
+/* Tonu ve doygunluğu koruyup yalnızca açıklığı değiştirerek hedef orana ulaşan en yakın rengi bulur. */
+function adjustToTarget(vary, fixed, target) {
+  const [h, s, l] = rgbToHsl(vary);
+  let best = null;
+  for (const dir of [-1, 1]) {
+    for (let step = 1; step <= 201; step++) {
+      const nl = clamp(l + dir * step * 0.005, 0, 1);
+      const c = hslToRgb(h, s, nl);
+      const r = contrast(c, fixed);
+      if (r >= target) {
+        const d = Math.abs(nl - l);
+        if (!best || d < best.delta) best = { rgb: c, ratio: r, delta: d };
+        break;
+      }
+      if (nl === 0 || nl === 1) break;
+    }
+  }
+  return best;
+}
+const requiredRatio = (sizePx, weight) => (sizePx >= 24 || (sizePx >= 18.66 && weight >= 700)) ? 3 : 4.5;
+
+function lineDiff(a, b) {
+  const A = a.split('\n'), B = b.split('\n'), n = A.length, m = B.length;
+  if (n * m > 4e6) return null;
+  const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { out.push([' ', A[i]]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) out.push(['-', A[i++]]);
+    else out.push(['+', B[j++]]);
+  }
+  while (i < n) out.push(['-', A[i++]]);
+  while (j < m) out.push(['+', B[j++]]);
+  return out;
+}
+
+/* Claude'dan gelen düzeltmeleri güvenli hale getirir */
+const CSS_PROPS = ['color', 'background-color', 'background', 'background-image', 'border', 'border-color', 'border-width', 'border-style',
+  'outline', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'text-decoration', 'text-shadow',
+  'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding'];
+const ATTRS = ['alt', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'lang', 'title', 'role', 'id', 'for'];
+function normalizeFixes(list) {
+  const ok = [], bad = [];
+  for (const f of Array.isArray(list) ? list : []) {
+    if (!f || typeof f !== 'object') continue;
+    const selector = String(f.selector ?? '').trim();
+    const wcag = /^\d\.\d{1,2}\.\d{1,2}$/.test(String(f.wcag ?? '')) ? String(f.wcag) : '';
+    const reason = String(f.reason ?? '').slice(0, 400);
+    const confidence = ['high', 'medium', 'low'].includes(f.confidence) ? f.confidence : 'medium';
+    const base = { selector, wcag, reason, confidence, source: f.source || 'Claude' };
+    if (!selector || selector.length > 300 || /[{}<]/.test(selector)) { bad.push({ ...base, type: f.type, status: 'reddedildi: seçici' }); continue; }
+    if (f.type === 'css') {
+      const property = String(f.property ?? '').trim().toLowerCase();
+      const value = String(f.value ?? '').trim();
+      if (!CSS_PROPS.includes(property) || !value || value.length > 200 || /[;{}<]|url\(|expression|@import/i.test(value)) {
+        bad.push({ ...base, type: 'css', property, value, status: 'reddedildi: güvensiz değer' }); continue;
+      }
+      ok.push({ ...base, type: 'css', property, value });
+    } else if (f.type === 'attr') {
+      const name = String(f.name ?? '').trim().toLowerCase();
+      const value = String(f.value ?? '').slice(0, 500);
+      if (!ATTRS.includes(name)) { bad.push({ ...base, type: 'attr', name, value, status: 'reddedildi: izin verilmeyen öznitelik' }); continue; }
+      ok.push({ ...base, type: 'attr', name, value });
+    }
+  }
+  return { ok, bad };
+}
+
+/* Tarayıcının erişilebilirlik ağacından (read_page çıktısı) kural taraması */
+const VAGUE = /^(click here|here|more|read more|learn more|buraya tıklayın(ız)?|tıklayın(ız)?|burada|devamı|devamını oku|daha fazla|detay(lar)?|incele|link)$/i;
+const FIELD_ROLES = ['textbox', 'combobox', 'searchbox', 'checkbox', 'radio', 'spinbutton', 'slider', 'listbox', 'switch'];
+function parseTree(text) {
+  const nodes = [];
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^(\s*)([A-Za-z]+)(?: "((?:[^"\\]|\\.)*)")? \[(ref_\d+)\](.*)$/);
+    if (!m) continue;
+    nodes.push({ depth: m[1].length, role: m[2].toLowerCase(), name: (m[3] || '').trim(), ref: m[4], rest: m[5].trim() });
+  }
+  return nodes;
+}
+function treeRules(text) {
+  const nodes = parseTree(text);
+  const issues = [], seen = new Set();
+  const push = i => { const k = i.kind + '|' + i.selector; if (seen.has(k)) return; seen.add(k); issues.push({ source: 'Kural motoru (ağaç)', ...i }); };
+  const where = n => `${n.role}${n.name ? ' "' + n.name.slice(0, 60) + '"' : ''}${n.rest ? ' ' + n.rest.slice(0, 120) : ''}`;
+  for (const n of nodes) {
+    if (n.role === 'link') {
+      if (!n.name) push({ kind: 'name', sev: 'fail', wcag: '2.4.4', selector: where(n), note: 'Bağlantının erişilebilir adı yok; ekran okuyucu yalnızca “bağlantı” der ya da adresi okur.' });
+      else if (VAGUE.test(n.name.replace(/[.!…\s]+$/, ''))) push({ kind: 'vague', sev: 'warn', wcag: '2.4.4', selector: where(n), text: n.name, note: 'Bağlantı metni bağlamından koparıldığında amacını anlatmıyor.' });
+    } else if (n.role === 'button' && !n.name) {
+      push({ kind: 'name', sev: 'fail', wcag: '4.1.2', selector: where(n), note: 'Butonun erişilebilir adı yok.' });
+    } else if (FIELD_ROLES.includes(n.role) && !n.name) {
+      push({ kind: 'label', sev: 'fail', wcag: '1.3.1', selector: where(n), note: 'Form alanının etiketi ya da erişilebilir adı yok.' });
+    } else if (n.role === 'image' || n.role === 'img') {
+      if (!n.name) push({ kind: 'alt', sev: 'fail', wcag: '1.1.1', selector: where(n), note: 'Görselin metin alternatifi yok.' });
+      else if (/\.(png|jpe?g|gif|svg|webp|bmp)$/i.test(n.name) || /^(image|img|picture|photo|resim|görsel|bullet|spacer|icon|ikon|logo)$/i.test(n.name))
+        push({ kind: 'badalt', sev: 'warn', wcag: '1.1.1', selector: where(n), text: n.name, note: 'Alt metin görselin anlamını vermiyor. Dekoratifse alt="" olmalı.' });
+    }
+  }
+  if (nodes.length && !nodes.some(n => n.role === 'heading'))
+    push({ kind: 'heading', sev: 'warn', wcag: '1.3.1', selector: 'sayfa geneli', note: 'Erişilebilirlik ağacında hiç başlık yok; ekran okuyucu kullanıcıları sayfada başlıklarla gezinemez.' });
+  const count = r => nodes.filter(n => r.includes(n.role)).length;
+  return { issues, stats: { nodes: nodes.length, links: count(['link']), images: count(['image', 'img']), headings: count(['heading']), fields: count(FIELD_ROLES), buttons: count(['button']) } };
+}
+function searchTree(text, q, max = 15) {
+  q = String(q || '').toLowerCase();
+  if (!q) return [];
+  return String(text || '').split('\n').filter(l => l.toLowerCase().includes(q)).slice(0, max).map(l => l.trim().slice(0, 240));
+}
+const tally = issues => ({
+  fail: issues.filter(i => i.sev === 'fail').length,
+  warn: issues.filter(i => i.sev === 'warn').length,
+  review: issues.filter(i => i.sev === 'review').length
+});
+if (typeof module !== 'undefined') module.exports = { parseColor, blend, contrast, fmtRatio, hex, adjustToTarget, requiredRatio, lineDiff, normalizeFixes, parseTree, treeRules, searchTree, tally };
+</script>
+
+<script>
+/* ---------- DOM yardımcıları ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) el.style.setProperty(sk.startsWith('--') ? sk : sk.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), sv); }
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
+  return el;
+}
+(() => {
+  try {
+    const ctx = document.createElement('canvas').getContext('2d');
+    namedColor = s => { ctx.fillStyle = '#010203'; ctx.fillStyle = s; const v = ctx.fillStyle; if (v === '#010203' && s !== '#010203') return null; return parseColor(v); };
+  } catch { /* yok sayılır */ }
+})();
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 3400);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function log(text, kind) {
+  const t = new Date().toTimeString().slice(0, 8);
+  const ol = $('#log');
+  ol.append(h('li', {}, h('span', { class: 't' }, t), h('span', { class: kind ? 'k-' + kind : '' }, text)));
+  ol.scrollTop = ol.scrollHeight;
+}
+function setStatus(text, busy) {
+  $('#agent-status').replaceChildren(...(busy ? [h('span', { class: 'spinner', 'aria-hidden': 'true' })] : []), h('span', {}, text));
+}
+function setChip(id, state, text) { const c = $(id); c.dataset.state = state; c.lastElementChild.textContent = text; }
+
+const CRIT = {
+  '1.1.1': 'Metin dışı içerik', '1.3.1': 'Bilgi ve ilişkiler', '1.4.1': 'Renk kullanımı', '1.4.3': 'Kontrast (minimum)', '1.4.5': 'Metin görselleri',
+  '1.4.11': 'Metin dışı kontrast', '2.4.4': 'Bağlantı amacı', '2.4.6': 'Başlıklar ve etiketler', '2.4.7': 'Odak görünürlüğü', '2.5.5': 'Hedef boyutu',
+  '3.1.1': 'Sayfa dili', '3.3.2': 'Etiketler veya talimatlar', '4.1.2': 'Ad, rol, değer'
+};
+const SEV = { fail: 'İhlal', warn: 'Uyarı', review: 'İnceleme' };
+const KIND_TITLE = {
+  contrast: 'Yetersiz metin kontrastı', bgimage: 'Gradyan veya görsel üstünde metin', nontext: 'Buton sınırı ayırt edilemiyor',
+  alt: 'Görselin alt metni yok', badalt: 'Anlamsız alt metin', name: 'Kontrolün erişilebilir adı yok', vague: 'Belirsiz bağlantı metni',
+  label: 'Form alanının etiketi yok', lang: 'Sayfa dili belirtilmemiş', heading: 'Başlık yapısı yok'
+};
+
+/* ---------- Kaynak kod için kural motoru ---------- */
+const isFull = html => /<html[\s>]/i.test(html);
+function serialize(doc, full) {
+  if (full) return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  const head = doc.head.innerHTML.trim();
+  return (head ? head + '\n' : '') + doc.body.innerHTML.trim();
+}
+const normalizeSource = html => serialize(new DOMParser().parseFromString(html, 'text/html'), isFull(html));
+function bgInfo(el, win) {
+  const chain = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) chain.push(n);
+  let color = [255, 255, 255, 1], image = null;
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const cs = win.getComputedStyle(chain[i]);
+    const c = parseColor(cs.backgroundColor) || [0, 0, 0, 0];
+    if (c[3] >= 0.99) image = null;
+    if (c[3] > 0) color = blend(c, color);
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') image = cs.backgroundImage;
+  }
+  return { color, image };
+}
+function isVisible(el, win) {
+  if (!el.getClientRects().length) return false;
+  const cs = win.getComputedStyle(el);
+  if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) if (win.getComputedStyle(n).opacity === '0') return false;
+  return true;
+}
+const hasDirectText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+const snippet = el => (el.tagName === 'INPUT' ? el.value : el.textContent).replace(/\s+/g, ' ').trim().slice(0, 70);
+const okClass = c => /^[A-Za-z_][\w-]*$/.test(c);
+function cssPath(el) {
+  const parts = [];
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'html' || tag === 'body') { parts.unshift(tag); break; }
+    if (n.id && /^[A-Za-z][\w-]*$/.test(n.id)) { parts.unshift(tag + '#' + n.id); break; }
+    let sel = tag;
+    const cls = [...n.classList].filter(okClass);
+    if (cls.length) sel += '.' + cls.join('.');
+    const p = n.parentElement;
+    if (p) { const sib = [...p.children].filter(c => c.tagName === n.tagName); if (sib.length > 1) sel += `:nth-of-type(${sib.indexOf(n) + 1})`; }
+    parts.unshift(sel);
+  }
+  return parts.join(' > ');
+}
+function selectorFor(el, doc, same) {
+  const tag = el.tagName.toLowerCase();
+  const cands = [];
+  const cls = [...el.classList].filter(okClass);
+  if (cls.length) cands.push(tag + '.' + cls.join('.'));
+  for (let a = el.parentElement; a && a.tagName !== 'BODY' && a.tagName !== 'HTML'; a = a.parentElement) {
+    const ac = [...a.classList].filter(okClass);
+    if (a.id && /^[A-Za-z][\w-]*$/.test(a.id)) { cands.push('#' + a.id + ' ' + tag); break; }
+    if (ac.length) { cands.push('.' + ac.join('.') + ' ' + tag); break; }
+  }
+  for (const s of cands) {
+    try {
+      const m = [...doc.querySelectorAll(s)];
+      if (m.length && m.includes(el) && m.every(same)) return s;
+    } catch { /* sonraki aday */ }
+  }
+  return cssPath(el);
+}
+function accName(el, doc) {
+  const al = el.getAttribute('aria-label'); if (al && al.trim()) return al.trim();
+  const lb = el.getAttribute('aria-labelledby');
+  if (lb) { const t = lb.split(/\s+/).map(id => doc.getElementById(id)?.textContent || '').join(' ').trim(); if (t) return t; }
+  const t = (el.textContent || '').trim(); if (t) return t;
+  for (const img of el.querySelectorAll('img[alt]')) if (img.alt.trim()) return img.alt.trim();
+  if (el.tagName === 'INPUT' && el.value) return el.value;
+  const ti = el.getAttribute('title'); if (ti && ti.trim()) return ti.trim();
+  return '';
+}
+function hasLabel(el, doc) {
+  if (el.getAttribute('aria-label')?.trim() || el.getAttribute('aria-labelledby') || el.getAttribute('title')?.trim()) return true;
+  if (el.closest('label')) return true;
+  if (el.id) { try { if (doc.querySelector(`label[for="${CSS.escape(el.id)}"]`)) return true; } catch { } }
+  return false;
+}
+function contrastFor(el, win) {
+  const cs = win.getComputedStyle(el);
+  const bi = bgInfo(el, win);
+  const fg0 = parseColor(cs.color) || [0, 0, 0, 1];
+  const size = parseFloat(cs.fontSize) || 16;
+  const weight = parseInt(cs.fontWeight, 10) || (cs.fontWeight === 'bold' ? 700 : 400);
+  const required = requiredRatio(size, weight);
+  const fg = blend(fg0, bi.color);
+  if (bi.image) {
+    const stops = (bi.image.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi) || []).map(parseColor).filter(Boolean).map(c => blend(c, bi.color));
+    const worst = stops.length ? Math.min(...stops.map(c => contrast(fg, c))) : null;
+    const worstStop = stops.length ? stops.reduce((w, c) => contrast(fg, c) < contrast(fg, w) ? c : w) : bi.color;
+    return { review: true, fg, bg: worstStop, ratio: worst, required, hasUrl: /url\(/i.test(bi.image) };
+  }
+  const ratio = contrast(fg, bi.color);
+  let suggestion = null;
+  if (ratio < required) {
+    const a = adjustToTarget(fg, bi.color, required);
+    let best = a ? { prop: 'color', from: hex(fg), to: hex(a.rgb), ratio: a.ratio, delta: a.delta } : null;
+    const own = parseColor(cs.backgroundColor);
+    if (own && own[3] >= 0.99) {
+      const b = adjustToTarget(own, fg, required);
+      if (b && (!best || b.delta < best.delta)) best = { prop: 'background-color', from: hex(own), to: hex(b.rgb), ratio: b.ratio, delta: b.delta };
+    }
+    suggestion = best;
+  }
+  return { fg, bg: bi.color, ratio, required, suggestion };
+}
+let sigCache = new WeakMap();
+function styleSig(el, win) {
+  if (sigCache.has(el)) return sigCache.get(el);
+  const cs = win.getComputedStyle(el);
+  const s = cs.color + '|' + hex(bgInfo(el, win).color) + '|' + cs.fontSize + '|' + cs.fontWeight;
+  sigCache.set(el, s); return s;
+}
+function scanDoc(doc, full) {
+  sigCache = new WeakMap();
+  const win = doc.defaultView;
+  const issues = []; let checked = 0, passed = 0;
+  const seen = new Set();
+  const push = i => { const k = i.kind + '|' + i.selector; if (seen.has(k)) return; seen.add(k); issues.push({ source: 'Kural motoru', ...i }); };
+  if (!doc.body) return { issues, checked, passed };
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TITLE', 'OPTION']);
+  for (const el of doc.body.querySelectorAll('*')) {
+    if (SKIP.has(el.tagName.toUpperCase()) || el.closest('svg')) continue;
+    const isBtnInput = el.tagName === 'INPUT' && /^(submit|button|reset)$/i.test(el.type) && el.value;
+    if (!hasDirectText(el) && !isBtnInput) continue;
+    if (!isVisible(el, win)) continue;
+    checked++;
+    const r = contrastFor(el, win);
+    const sameSig = x => styleSig(x, win) === styleSig(el, win);
+    if (r.review) {
+      if (!r.hasUrl && r.ratio != null && r.ratio >= r.required) { passed++; continue; }
+      push({ kind: 'bgimage', sev: 'review', wcag: '1.4.3', selector: selectorFor(el, doc, sameSig), text: snippet(el), fg: hex(r.fg), bg: hex(r.bg), ratio: r.ratio, required: r.required,
+        note: r.hasUrl ? 'Metin bir arka plan görselinin üstünde; oran ancak ekran görüntüsünden değerlendirilebilir.' : 'Metin gradyan üstünde. En kötü gradyan durağına göre oran gösteriliyor.' });
+      continue;
+    }
+    if (r.ratio >= r.required) { passed++; continue; }
+    push({ kind: 'contrast', sev: 'fail', wcag: '1.4.3', selector: selectorFor(el, doc, sameSig), text: snippet(el), fg: hex(r.fg), bg: hex(r.bg),
+      ratio: r.ratio, required: r.required, suggestion: r.suggestion, note: r.required === 3 ? 'Büyük metin: 3:1 eşiği uygulandı.' : null });
+  }
+  for (const el of doc.body.querySelectorAll('button, input[type=submit], input[type=button], [role=button]')) {
+    if (!isVisible(el, win)) continue;
+    const cs = win.getComputedStyle(el);
+    const own = parseColor(cs.backgroundColor);
+    if (!own || own[3] < 0.99) continue;
+    const parentBg = bgInfo(el.parentElement, win).color;
+    const r = contrast(own, parentBg);
+    if (r >= 3) continue;
+    const bw = parseFloat(cs.borderTopWidth) || 0, bc = parseColor(cs.borderTopColor);
+    if (bw > 0 && bc && contrast(blend(bc, parentBg), parentBg) >= 3) continue;
+    const sig = hex(own) + hex(parentBg);
+    push({ kind: 'nontext', sev: 'warn', wcag: '1.4.11', selector: selectorFor(el, doc, x => { const o = parseColor(win.getComputedStyle(x).backgroundColor); return o && hex(o) + hex(bgInfo(x.parentElement, win).color) === sig; }),
+      text: snippet(el), fg: hex(own), bg: hex(parentBg), ratio: r, required: 3, block: true, note: 'Buton yüzeyi çevresinden ayırt edilemiyor. Buton yalnızca metniyle tanınıyorsa bu bir uyarıdır.' });
+  }
+  for (const el of doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')) {
+    const src = el.getAttribute('src') || '';
+    push({ kind: 'alt', sev: 'fail', wcag: '1.1.1', selector: selectorFor(el, doc, x => !x.hasAttribute('alt')), text: src.startsWith('data:') ? 'gömülü görsel (data URI)' : src.slice(0, 80),
+      note: 'Ekran okuyucu dosya adını okur ya da görseli atlar. Anlamlı bir alt metin ya da dekoratifse alt="" gerekir.' });
+  }
+  for (const el of doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')) {
+    if (!isVisible(el, win) || accName(el, doc)) continue;
+    const isLink = el.tagName === 'A';
+    push({ kind: 'name', sev: 'fail', wcag: isLink ? '2.4.4' : '4.1.2', selector: selectorFor(el, doc, x => !accName(x, doc)),
+      text: el.querySelector('svg') ? 'yalnızca ikon (SVG)' : el.outerHTML.slice(0, 80), note: 'Ekran okuyucu bu kontrolün ne işe yaradığını söyleyemez.' });
+  }
+  for (const el of doc.body.querySelectorAll('input, select, textarea')) {
+    if (el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) continue;
+    if (!isVisible(el, win) || hasLabel(el, doc)) continue;
+    push({ kind: 'label', sev: 'fail', wcag: '1.3.1', selector: selectorFor(el, doc, x => !hasLabel(x, doc)),
+      text: el.getAttribute('placeholder') ? 'placeholder: ' + el.getAttribute('placeholder') : el.outerHTML.slice(0, 80), note: 'Placeholder etiket yerine geçmez (3.3.2).' });
+  }
+  if (full && !doc.documentElement.getAttribute('lang')?.trim())
+    push({ kind: 'lang', sev: 'fail', wcag: '3.1.1', selector: 'html', text: '<html> öğesinde lang yok', note: 'Ekran okuyucu metni yanlış dilin telaffuz kurallarıyla okur.' });
+  return { issues, checked, passed };
+}
+
+/* ---------- Düzeltme uygulama ---------- */
+const PSEUDO = /::?(hover|focus-visible|focus-within|focus|active|visited|before|after|placeholder|first-line|first-letter)\b/g;
+function applyFixes(html, fixes) {
+  const full = isFull(html);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rules = [], report = [];
+  for (const f of fixes) {
+    let els;
+    const testSel = f.type === 'css' ? (f.selector.replace(PSEUDO, '').trim() || '*') : f.selector;
+    try { els = doc.querySelectorAll(testSel); } catch { report.push({ ...f, status: 'geçersiz seçici' }); continue; }
+    if (!els.length) { report.push({ ...f, status: 'eşleşme yok' }); continue; }
+    if (f.type === 'css') rules.push(`${f.selector} { ${f.property}: ${f.value} !important; }${f.wcag ? ' /* WCAG ' + f.wcag + ' */' : ''}`);
+    else els.forEach(e => e.setAttribute(f.name, f.value));
+    report.push({ ...f, status: 'uygulandı', count: els.length });
+  }
+  if (rules.length) {
+    let style = doc.getElementById('a11y-fixes');
+    if (!style) {
+      style = doc.createElement('style'); style.id = 'a11y-fixes';
+      style.textContent = '\n/* Erişilebilirlik düzeltmeleri (WCAG 2.1 AA) */\n';
+      doc.head.appendChild(style);
+    }
+    style.textContent += rules.join('\n') + '\n';
+  }
+  return { html: serialize(doc, full), report };
+}
+function deterministicFixes(issues) {
+  return issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
+    type: 'css', selector: i.selector, property: i.suggestion.prop, value: i.suggestion.to, wcag: '1.4.3', confidence: 'high',
+    reason: `${i.suggestion.from} → ${i.suggestion.to}: ${fmtRatio(i.ratio)} yerine ${fmtRatio(i.suggestion.ratio)} (gerekli ${i.required}:1). Ton korundu.`,
+    source: 'Kural motoru'
+  }));
+}
+let renderSeq = 0;
+function renderIn(frame, html) {
+  return new Promise(res => {
+    frame.addEventListener('load', () => res(frame.contentDocument), { once: true });
+    frame.srcdoc = html + '\n<!-- r' + (++renderSeq) + ' -->';
+  });
+}
+
+/* ---------- Bulgu görünümü ---------- */
+function swatch(fg, bg, block) {
+  if (block) return h('span', { class: 'sw-box block', style: { background: bg, '--chip': fg }, 'aria-hidden': 'true' });
+  return h('span', { class: 'sw-box', style: { color: fg, background: bg }, 'aria-hidden': 'true' }, 'Aa');
+}
+function findingEl(i) {
+  const kids = [
+    h('div', { class: 'f-meta' }, h('span', { class: 'crit' }, i.wcag || '—'), h('span', { class: 'crit-name' }, CRIT[i.wcag] || ''),
+      h('span', { class: 'sev' }, SEV[i.sev] || i.sev), h('span', { class: 'src' }, i.source)),
+    h('p', { class: 'f-title' }, i.title || KIND_TITLE[i.kind] || 'Bulgu')
+  ];
+  if (i.text) kids.push(h('p', { class: 'f-text' }, '“' + i.text + '”'));
+  if (i.selector) kids.push(h('code', { class: 'sel' }, i.selector));
+  if (i.fg && i.bg) {
+    const row = h('div', { class: 'swatches' },
+      h('span', { class: 'sw' }, swatch(i.fg, i.bg, i.block),
+        h('span', { class: 'ratio' }, i.ratio != null ? h('b', { class: i.ratio >= i.required ? 'good' : 'bad' }, fmtRatio(i.ratio)) : h('b', {}, '?'),
+          h('br'), `gerekli ${i.required}:1 · ${i.fg} / ${i.bg}`)));
+    if (i.suggestion) {
+      const s = i.suggestion;
+      const nfg = s.prop === 'color' ? s.to : i.fg, nbg = s.prop === 'color' ? i.bg : s.to;
+      row.append(h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
+        h('span', { class: 'sw' }, swatch(nfg, nbg), h('span', { class: 'ratio' }, h('b', { class: 'good' }, fmtRatio(s.ratio)), h('br'), `öneri: ${s.prop === 'color' ? 'metin' : 'arka plan'} ${s.to}`)));
+    }
+    kids.push(row);
+  }
+  if (i.note) kids.push(h('p', { class: 'f-note' }, i.note));
+  return h('li', { class: 'finding sev-' + i.sev }, kids);
+}
+function allFindings() { return [...S.ruleIssues, ...S.claudeFindings]; }
+function renderFindings() {
+  const ul = $('#findings'); ul.replaceChildren();
+  const order = { fail: 0, warn: 1, review: 2 };
+  const all = allFindings().sort((a, b) => (order[a.sev] ?? 3) - (order[b.sev] ?? 3));
+  if (!all.length) ul.append(h('li', { class: 'empty' }, 'Henüz bulgu yok.'));
+  for (const i of all) ul.append(findingEl(i));
+  const t = tally(all);
+  const stats = [
+    h('div', { class: 'stat fail' }, h('b', {}, t.fail), h('span', {}, 'ihlal')),
+    h('div', { class: 'stat warn' }, h('b', {}, t.warn), h('span', {}, 'uyarı')),
+    h('div', { class: 'stat review' }, h('b', {}, t.review), h('span', {}, 'görsel inceleme'))
+  ];
+  if (S.mode === 'html' && S.ruleScan) stats.push(h('div', { class: 'stat pass' }, h('b', {}, `${S.ruleScan.passed}/${S.ruleScan.checked}`), h('span', {}, 'metin kontrastı geçti')));
+  if (S.mode === 'url' && S.capture.stats) stats.push(h('div', { class: 'stat' }, h('b', {}, S.capture.stats.nodes), h('span', {}, 'ağaç düğümü incelendi')));
+  $('#summary').replaceChildren(...stats);
+  $('#s3').textContent = `${t.fail} ihlal · ${t.warn} uyarı`;
+}
+
+/* ---------- Durum ---------- */
+const S = {
+  mode: 'url', target: '', html: '', tier: 'default', slices: 2,
+  capture: { shots: [], tree: '', text: '', title: '', stats: null },
+  ruleIssues: [], ruleScan: null, claudeFindings: [], claudeSummary: '', plan: [], result: null, scanId: null
+};
+let stage = 1, reached = 1;
+let sample = null, downloads = null, mcp = null, db = null, uid = null, browserOk = false, ctl = null;
+let screenshot = null, shotUrl = null, history = [];
+
+function goStage(n) {
+  stage = n; reached = Math.max(reached, n);
+  for (let i = 1; i <= 5; i++) $('#stage-' + i).hidden = i !== n;
+  for (const li of $('#steps').children) {
+    const k = +li.dataset.step;
+    li.toggleAttribute('aria-current', k === n); if (k === n) li.setAttribute('aria-current', 'step');
+    li.dataset.state = k < reached && k !== n ? 'done' : '';
+    li.querySelector('button').disabled = k > reached;
+  }
+  $('#steps').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+for (const li of $('#steps').children) li.querySelector('button').addEventListener('click', () => goStage(+li.dataset.step));
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => goStage(+b.dataset.back)));
+function resetFrom(n) { reached = n; }
+
+/* ---------- 1 · Hedef ---------- */
+function setMode(m) {
+  S.mode = m;
+  $('#target-url').hidden = m !== 'url'; $('#url-hint').hidden = m !== 'url';
+  $('#target-html').hidden = m !== 'html';
+  $('#s1').textContent = m === 'url' ? 'Canlı adres' : 'Kaynak kod';
+  updatePrevNote();
+}
+$('#mode-url').addEventListener('change', () => setMode('url'));
+$('#mode-html').addEventListener('change', () => setMode('html'));
+$('#url').addEventListener('input', updatePrevNote);
+function updatePrevNote() {
+  const prev = S.mode === 'url' ? history.find(r => r.target === normUrl($('#url').value)) : null;
+  $('#prev-note').textContent = prev ? `Bu adres daha önce ${new Date(prev.createdAt).toLocaleDateString('tr-TR')} tarihinde tarandı (${prev.before.fail} ihlal). Sonuçlar karşılaştırılacak.` : '';
+}
+const normUrl = u => { try { const x = new URL(String(u).trim()); return x.href; } catch { return String(u).trim(); } };
+
+$('#go-2').addEventListener('click', () => {
+  S.tier = $('#tier').value; S.slices = +$('#slices').value;
+  if (S.mode === 'url') {
+    const u = normUrl($('#url').value);
+    if (!/^https?:\/\//i.test(u)) { toast('http:// veya https:// ile başlayan bir adres girin.'); $('#url').focus(); return; }
+    if (!browserOk) { toast('Canlı adres taraması yalnızca Claude masaüstü uygulamasında çalışır. Kaynak kod modunu kullanın.'); return; }
+    S.target = u;
+  } else {
+    if (!$('#src').value.trim()) { toast('Önce HTML kaynağını yapıştırın.'); return; }
+    S.html = $('#src').value; S.target = (S.html.match(/<title>([^<]{1,80})<\/title>/i)?.[1] || 'Yapıştırılan HTML').trim();
+  }
+  S.ruleIssues = []; S.claudeFindings = []; S.claudeSummary = ''; S.plan = []; S.result = null; S.scanId = 'scan-' + Date.now().toString(36);
+  resetFrom(2); goStage(2); runCapture();
+});
+
+/* ---------- 2 · Yakalama ---------- */
+function checklist(items) {
+  $('#checklist').replaceChildren(...items.map(([id, label]) => h('li', { id: 'ck-' + id, 'data-s': 'wait' }, h('span', { class: 'ic', 'aria-hidden': 'true' }), h('span', {}, label, h('small', {})))));
+}
+function ck(id, s, detail) { const li = $('#ck-' + id); if (!li) return; li.dataset.s = s; if (detail != null) li.querySelector('small').textContent = detail; }
+const BROWSER = 'host:claude_browser';
+const resultText = r => (r?.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n') || (typeof r?.payload === 'string' ? r.payload : '');
+function b64ToBlob(b64, type) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type || 'image/png' }); }
+const MCP_ERR = {
+  server_not_connected: 'Tarayıcıya ulaşılamadı. Sayfayı Claude masaüstü uygulamasında açın.',
+  not_in_manifest: 'Tarayıcı kullanımına izin verilmedi.',
+  cancelled: 'Tarayıcı işlemi onaylanmadı.',
+  approval_required: 'Bu işlem için onayınız gerekiyor; yeniden deneyin ve izin verin.',
+  blocked_by_policy: 'Kuruluş politikası tarayıcı aracını engelliyor.',
+  server_unavailable: 'Tarayıcı yanıt vermedi. Biraz sonra yeniden deneyin.'
+};
+const mcpMsg = e => MCP_ERR[e?.code] || (e?.code === 'tool_error' ? 'Tarayıcı aracı hata döndürdü: ' + String(e.message || '').slice(0, 160) : 'Tarayıcı işlemi başarısız oldu.');
+async function bcall(tool, input) { return mcp.callTool(BROWSER, tool, input, { cache: false }); }
+
+async function runCapture() {
+  $('#go-3').disabled = true;
+  $('#cap-target').textContent = S.mode === 'url' ? S.target : S.target;
+  $('#cap-url').hidden = S.mode !== 'url'; $('#cap-html').hidden = S.mode !== 'html';
+  S.capture = { shots: [], tree: '', text: '', title: '', stats: null };
+  if (S.mode === 'html') {
+    await renderIn($('#preview'), S.html);
+    $('#s2').textContent = screenshot ? 'Önizleme + görüntü' : 'Önizleme hazır';
+    log('Kaynak kod önizlemede işlendi');
+    $('#go-3').disabled = false;
+    return;
+  }
+  const items = [['nav', 'Sayfayı aç']];
+  for (let k = 1; k <= S.slices; k++) items.push(['shot' + k, `Ekran görüntüsü ${k}/${S.slices}`]);
+  items.push(['tree', 'Erişilebilirlik ağacını oku'], ['text', 'Görünür metni oku']);
+  checklist(items);
+  $('#shots').replaceChildren(h('p', { class: 'hint' }, 'Yakalama sürüyor.'));
+  $('#tree-stats').hidden = true;
+  try {
+    ck('nav', 'run');
+    log(`tarayıcı › navigate(${S.target})`, 'tool');
+    await bcall('navigate', { url: S.target });
+    await sleep(1800);
+    ck('nav', 'done', S.target);
+  } catch (e) {
+    ck('nav', 'fail', mcpMsg(e)); log(mcpMsg(e), 'err');
+    $('#s2').textContent = 'Başarısız';
+    return;
+  }
+  const shotsEl = $('#shots'); shotsEl.replaceChildren();
+  for (let k = 1; k <= S.slices; k++) {
+    ck('shot' + k, 'run');
+    try {
+      if (k > 1) {
+        await bcall('computer', { action: 'scroll', coordinate: [640, 400], scroll_direction: 'down', scroll_amount: 10 });
+        await sleep(700);
+      }
+      const r = await bcall('computer', { action: 'screenshot' });
+      const img = (r?.content || []).find(b => b.type === 'image' && b.data);
+      if (!img) throw { code: 'tool_error', message: 'Görüntü dönmedi' };
+      const blob = b64ToBlob(img.data, img.mimeType);
+      S.capture.shots.push(blob);
+      shotsEl.append(h('figure', {}, h('img', { src: URL.createObjectURL(blob), alt: `Sayfanın ${k}. ekran görüntüsü` }), h('figcaption', {}, `${k}. ekran · ${Math.round(blob.size / 1024)} KB`)));
+      ck('shot' + k, 'done');
+      log(`tarayıcı › screenshot ${k}/${S.slices}`, 'tool');
+    } catch (e) {
+      ck('shot' + k, 'fail', mcpMsg(e) + ' Uygulama penceresi arkada kaldıysa öne getirip yeniden deneyin.');
+      log(`Ekran görüntüsü ${k} alınamadı: ${mcpMsg(e)}`, 'err');
+    }
+  }
+  if (!S.capture.shots.length) shotsEl.replaceChildren(h('p', { class: 'hint' }, 'Ekran görüntüsü alınamadı. Tespit yalnızca erişilebilirlik ağacıyla yapılacak; kontrast denetimi eksik kalır.'));
+  try {
+    if (S.slices > 1) await bcall('computer', { action: 'scroll', coordinate: [640, 400], scroll_direction: 'up', scroll_amount: 10 }).catch(() => null);
+    ck('tree', 'run');
+    const r = await bcall('read_page', { filter: 'all', max_chars: 40000 });
+    S.capture.tree = resultText(r);
+    const tr = treeRules(S.capture.tree);
+    S.capture.stats = tr.stats;
+    ck('tree', 'done', `${tr.stats.nodes} düğüm · ${tr.stats.links} bağlantı · ${tr.stats.images} görsel · ${tr.stats.fields} form alanı · ${tr.stats.headings} başlık`);
+    log(`tarayıcı › read_page → ${tr.stats.nodes} düğüm`, 'tool');
+  } catch (e) { ck('tree', 'fail', mcpMsg(e)); log('Ağaç okunamadı: ' + mcpMsg(e), 'err'); }
+  try {
+    ck('text', 'run');
+    const r = await bcall('get_page_text', { max_chars: 6000 });
+    S.capture.text = resultText(r);
+    S.capture.title = (S.capture.text.match(/^Title:\s*(.+)$/m)?.[1] || '').trim();
+    ck('text', 'done', S.capture.title ? 'Başlık: ' + S.capture.title : `${S.capture.text.length} karakter`);
+  } catch (e) { ck('text', 'fail', mcpMsg(e)); }
+  const ok = S.capture.shots.length || S.capture.tree;
+  $('#s2').textContent = ok ? `${S.capture.shots.length} görüntü · ağaç ${S.capture.tree ? 'var' : 'yok'}` : 'Başarısız';
+  $('#go-3').disabled = !ok;
+  if (ok) log('Yakalama tamamlandı', 'ok');
+}
+
+/* Kaynak kod modu: ekran görüntüsü */
+function setShot(blob, label) {
+  screenshot = blob;
+  if (shotUrl) URL.revokeObjectURL(shotUrl);
+  const img = $('#shot-img');
+  if (blob) { shotUrl = URL.createObjectURL(blob); img.src = shotUrl; img.hidden = false; $('#shot-clear').hidden = false; $('#shot-status').textContent = label; }
+  else { shotUrl = null; img.hidden = true; img.removeAttribute('src'); $('#shot-clear').hidden = true; $('#shot-status').textContent = ''; }
+  if (S.mode === 'html' && stage === 2) $('#s2').textContent = blob ? 'Önizleme + görüntü' : 'Önizleme hazır';
+}
+function takeFile(file) {
+  if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { toast('PNG, JPEG veya WebP bir görsel seçin.'); return; }
+  setShot(file, `Eklendi: ${file.name || 'yapıştırılan görsel'} (${Math.round(file.size / 1024)} KB)`);
+}
+$('#shot-file').addEventListener('change', e => takeFile(e.target.files[0]));
+const drop = $('#drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => {
+  if (S.mode !== 'html' || stage !== 2) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); takeFile(item.getAsFile()); }
+});
+$('#shot-clear').addEventListener('click', () => setShot(null));
+$('#capture').addEventListener('click', async () => {
+  if (typeof html2canvas !== 'function') { toast('Yakalama aracı yüklenemedi. Ekran görüntüsünü dosya olarak ekleyin.'); return; }
+  $('#shot-status').textContent = 'Önizleme yakalanıyor…';
+  try {
+    const doc = await renderIn($('#work'), S.html);
+    const canvas = await Promise.race([
+      html2canvas(doc.documentElement, { width: 1024, windowWidth: 1024, scale: 1, logging: false, backgroundColor: '#ffffff' }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('zaman aşımı')), 10000))
+    ]);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('boş');
+    setShot(blob, 'Önizlemeden yakalandı (1024 px genişlik)');
+  } catch { $('#shot-status').textContent = 'Önizleme yakalanamadı. Ekran görüntüsünü dosya olarak ekleyin.'; }
+});
+
+/* ---------- 3 · Tespit ---------- */
+const ERR = {
+  not_granted: 'Claude kullanımına izin verilmedi. Kural motorunun bulgularıyla devam edebilirsiniz.',
+  sampling_disabled: 'Claude bu hesapta bu sayfa için kullanılamıyor.',
+  rate_limited: 'Kullanım sınırına ulaşıldı. Biraz bekleyip “Claude analizini yinele”ye basın.',
+  session_expired: 'Oturum süresi doldu. claude.ai’de yeniden oturum açın.',
+  image_rejected: 'Ekran görüntüsü kabul edilmedi (tür veya boyut).',
+  images_unavailable: 'Bu görünüm görsel gönderemiyor.',
+  refused: 'Claude bu isteği yanıtlamadı.',
+  invalid_json: 'Claude’un yanıtı okunamadı. “Claude analizini yinele”ye basın.',
+  prompt_too_large: 'Sayfa çok büyük. Daha az ekran seçin ya da sayfanın bir bölümünü yapıştırın.',
+  empty_completion: 'Claude boş yanıt döndürdü.',
+  cancelled: 'Durduruldu.'
+};
+const JSON_SHAPE = JSON.stringify({
+  summary: '2-4 cümlelik Türkçe özet',
+  visual_findings: [{ wcag: '1.4.3', severity: 'fail', description: 'Ne sorun var, kimi etkiliyor', location: 'Sayfadaki yeri', fg: '#FFFFFF', bg: '#B0B0B0', large: false }],
+  fixes: [
+    { type: 'css', selector: '.btn', property: 'background-color', value: '#767676', wcag: '1.4.3', reason: 'Neden', confidence: 'high' },
+    { type: 'attr', selector: '.card img', name: 'alt', value: 'Açıklayıcı metin', wcag: '1.1.1', reason: 'Neden', confidence: 'medium' }
+  ]
+});
+function ruleJson() {
+  return JSON.stringify(S.ruleIssues.slice(0, 80).map(i => ({
+    wcag: i.wcag, seviye: i.sev, tur: i.kind, oge: i.selector, metin: i.text, fg: i.fg, bg: i.bg,
+    oran: i.ratio != null ? +i.ratio.toFixed(2) : undefined, gerekli: i.required,
+    oneri: i.suggestion ? { ozellik: i.suggestion.prop, deger: i.suggestion.to } : undefined
+  })));
+}
+const COMMON_RULES = [
+  '- css düzeltmelerinde url() kullanma. İzin verilen özellikler: ' + CSS_PROPS.join(', '),
+  '- attr düzeltmelerinde izin verilen öznitelikler: ' + ATTRS.join(', '),
+  '- Renk önerirken markanın tonunu (hue) koru, en küçük değişikliği seç. Beyaz metinli gri butonlarda genellikle arka planı koyulaştırmak doğrudur.',
+  '- Kontrast bulgularında fg ve bg alanlarını hex olarak doldur; büyük metinse large: true yaz.',
+  '- Tüm açıklamaları Türkçe yaz. confidence: seçicinin ve düzeltmenin doğruluğundan ne kadar eminsin (high, medium, low).'
+];
+function buildHtmlPrompt(hasImg, hasTools) {
+  const html = S.html;
+  return [
+    'Sen WCAG 2.1 AA, ADA Title III ve AB Web Erişilebilirlik Direktifi (EN 301 549) konusunda uzman bir erişilebilirlik denetçisi ajansın. Bir web sayfasının HTML kodunu' + (hasImg ? ' ve ekteki ekran görüntüsünü' : '') + ' inceleyip düzeltmeler üreteceksin.',
+    '', 'GÖREVLER',
+    hasImg ? '1. Ekran görüntüsünde kural motorunun yakalayamadığı görsel sorunları bul: gradyan veya görsel üstü metin, yalnızca renkle iletilen bilgi (1.4.1), görünmeyen odak (2.4.7), küçük tıklama alanları.'
+      : '1. HTML ve CSS üzerinden görsel sorunları çıkar: gradyan üstü metin, yalnızca renkle iletilen bilgi (1.4.1), odak stili eksikliği (2.4.7).',
+    '2. Kural motoru bulgularını doğrula ve her ihlal için düzeltme üret. "review" seviyesindeki gradyan bulguları için karar ver.',
+    '3. Eksik alt metinleri bağlamdan anlamlı, kısa Türkçe metinle doldur; dekoratif görsele alt="". İsimsiz butonlara ve etiketsiz alanlara aria-label. <html> lang yoksa ekle (selector "html").',
+    '', 'KURALLAR',
+    hasTools ? '- Kontrast oranını asla gözle tahmin etme: compute_contrast ve suggest_color araçlarını kullan. Her seçiciyi query_selector ile doğrula (count > 0).' : '- Kontrast oranlarını tahmin etme; kural motorunun oran ve önerilerini kullan.',
+    '- Seçiciler HTML ile eşleşmeli; okunabilir sınıf seçicilerini tercih et, aynı stili paylaşan öğeleri tek kuralda düzelt.',
+    ...COMMON_RULES,
+    '', 'YANIT: yalnızca şu biçimde tek bir JSON nesnesi:', JSON_SHAPE,
+    'severity: "fail" veya "warning". visual_findings yalnızca kural motoru listesinde OLMAYAN sorunları içersin.',
+    '', 'KURAL MOTORU BULGULARI (JSON):', ruleJson(),
+    '', 'HTML KAYNAĞI:', '```html', html.length > 60000 ? html.slice(0, 60000) + '\n<!-- kesildi -->' : html, '```'
+  ].join('\n');
+}
+function buildUrlPrompt(nImg, hasTools) {
+  const tree = S.capture.tree.length > 30000 ? S.capture.tree.slice(0, 30000) + '\n[kesildi]' : S.capture.tree;
+  return [
+    `Sen WCAG 2.1 AA, ADA Title III ve AB Web Erişilebilirlik Direktifi (EN 301 549) konusunda uzman bir erişilebilirlik denetçisi ajansın. Canlı bir web sayfasını inceliyorsun: ${S.target}`,
+    `Elinde ${nImg ? nImg + ' ekran görüntüsü (sayfanın yukarıdan aşağı ardışık bölümleri, 1. görüntü en üst), ' : ''}tarayıcının erişilebilirlik ağacı ve görünür metin var. Sayfanın HTML kaynağı YOK.`,
+    '', 'GÖREVLER',
+    nImg ? '1. Ekran görüntülerinde kontrastı yetersiz olabilecek her metni ve kontrolü bul. Ön plan ve arka plan rengini hex olarak oku ve ' + (hasTools ? 'compute_contrast ile ölç' : 'oranı dikkatle değerlendir') + '. Yalnızca eşiği geçemeyenleri visual_findings içinde fg, bg, large alanlarıyla raporla.'
+      : '1. Ekran görüntüsü yok; kontrast değerlendirilemez. Bunu özette belirt.',
+    '2. Diğer görsel sorunlar: yalnızca renkle iletilen bilgi (1.4.1), metin görselleri (1.4.5), görünmeyen odak (2.4.7), küçük hedefler, okunması zor düzen.',
+    '3. Kural motorunun ağaçtan bulduklarını değerlendir; onlar için ayrı visual_findings yazma, düzeltme üret.',
+    '4. Her ihlal için düzeltme öner. Seçicileri ağaçtaki özniteliklerden (href, type, name, görünür metin) kur; örn. a[href="news.html"]. ' + (hasTools ? 'search_tree aracıyla ağaçta arama yapabilirsin. ' : '') + 'Emin olmadığın seçicilerde confidence "low" yaz.',
+    '5. Alt metinleri ekran görüntüsünde görselin gerçekte ne gösterdiğine bakarak, sayfanın dilinde yaz; dekoratifse alt="".',
+    '', 'KURALLAR', ...COMMON_RULES,
+    '', 'YANIT: yalnızca şu biçimde tek bir JSON nesnesi:', JSON_SHAPE,
+    'severity: "fail" veya "warning".',
+    '', 'KURAL MOTORU BULGULARI (ağaçtan, JSON):', ruleJson(),
+    '', 'ERİŞİLEBİLİRLİK AĞACI:', '```', tree || '(alınamadı)', '```',
+    '', 'GÖRÜNÜR METİN (kısaltılmış):', '```', S.capture.text.slice(0, 4000) || '(alınamadı)', '```'
+  ].join('\n');
+}
+function makeTools(doc) {
+  const tools = [
+    {
+      name: 'compute_contrast',
+      description: 'WCAG 2.1 kontrast oranını kesin olarak hesaplar. fg ve bg CSS rengi (#hex veya rgb()). Döner: ratio, required (metin boyutuna göre 4.5 veya 3), passes_aa.',
+      inputSchema: { type: 'object', properties: { fg: { type: 'string' }, bg: { type: 'string' }, font_size_px: { type: 'number' }, bold: { type: 'boolean' } }, required: ['fg', 'bg'] },
+      execute(i) {
+        const fg = parseColor(i.fg), bg = parseColor(i.bg);
+        if (!fg || !bg) throw new Error('Renk okunamadı; #RRGGBB biçiminde gönder.');
+        const bgc = blend(bg, [255, 255, 255, 1]);
+        const r = contrast(blend(fg, bgc), bgc);
+        const req = requiredRatio(Number(i.font_size_px) || 16, i.bold ? 700 : 400);
+        log(`araç › compute_contrast(${hex(fg)}, ${hex(bgc)}) → ${fmtRatio(r)}`, 'tool');
+        return { ratio: +r.toFixed(2), required: req, passes_aa: r >= req };
+      }
+    },
+    {
+      name: 'suggest_color',
+      description: 'Bir rengin tonunu koruyup yalnızca açıklığını değiştirerek, sabit renge karşı hedef orana ulaşan en yakın rengi bulur. vary: değiştirilecek renk, fixed: sabit kalan renk. Döner: color, ratio.',
+      inputSchema: { type: 'object', properties: { vary: { type: 'string' }, fixed: { type: 'string' }, target_ratio: { type: 'number' } }, required: ['vary', 'fixed', 'target_ratio'] },
+      execute(i) {
+        const v = parseColor(i.vary), f = parseColor(i.fixed);
+        if (!v || !f) throw new Error('Renk okunamadı; #RRGGBB biçiminde gönder.');
+        const target = clamp(Number(i.target_ratio) || 4.5, 1, 21);
+        const res = adjustToTarget(blend(v, [255, 255, 255, 1]), blend(f, [255, 255, 255, 1]), target);
+        if (!res) throw new Error('Bu tonla hedef orana ulaşılamıyor; diğer rengi değiştirmeyi dene.');
+        log(`araç › suggest_color(${hex(v)} / ${hex(f)}, ${target}:1) → ${hex(res.rgb)}`, 'tool');
+        return { color: hex(res.rgb), ratio: +res.ratio.toFixed(2) };
+      }
+    }
+  ];
+  if (doc) tools.push({
+    name: 'query_selector',
+    description: 'Render edilmiş sayfada bir CSS seçiciyi dener. Döner: count, ilk eşleşmenin kısa HTML’i, metin rengi, efektif arka plan ve yazı boyutu.',
+    inputSchema: { type: 'object', properties: { selector: { type: 'string' } }, required: ['selector'] },
+    execute(i) {
+      const sel = String(i.selector || ''); const win = doc.defaultView;
+      let els;
+      try { els = doc.querySelectorAll(sel.replace(PSEUDO, '').trim() || '*'); } catch { throw new Error('Geçersiz CSS seçici.'); }
+      log(`araç › query_selector("${sel}") → ${els.length}`, 'tool');
+      if (!els.length) return { count: 0 };
+      const el = els[0], cs = win.getComputedStyle(el);
+      return { count: els.length, html: el.outerHTML.slice(0, 300), color: hex(parseColor(cs.color) || [0, 0, 0]), background: hex(bgInfo(el, win).color), font_size: cs.fontSize, font_weight: cs.fontWeight };
+    }
+  });
+  else tools.push({
+    name: 'search_tree',
+    description: 'Erişilebilirlik ağacında metin arar (rol, ad, href). Döner: eşleşen satırlar (en çok 15). Seçici kurarken href veya görünür metni doğrulamak için kullan.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    execute(i) { const r = searchTree(S.capture.tree, i.query); log(`araç › search_tree("${String(i.query).slice(0, 40)}") → ${r.length}`, 'tool'); return { lines: r }; }
+  });
+  return tools;
+}
+
+async function runDetect(withClaude = true) {
+  $('#go-4').disabled = true; $('#redo-3').hidden = true;
+  S.claudeFindings = []; S.claudeSummary = ''; S.claudeFixes = []; S.rejectedFixes = []; $('#claude-summary').hidden = true;
+  let doc = null;
+  setStatus('Kural motoru tarıyor', true);
+  if (S.mode === 'html') {
+    doc = await renderIn($('#work'), S.html);
+    S.ruleScan = scanDoc(doc, isFull(S.html));
+    S.ruleIssues = S.ruleScan.issues;
+  } else {
+    S.ruleScan = null;
+    S.ruleIssues = treeRules(S.capture.tree).issues;
+  }
+  renderFindings();
+  const t0 = tally(S.ruleIssues);
+  log(`Kural motoru: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
+  $('#claude-cta').hidden = !!sample;
+  if (!withClaude || !sample) {
+    if (!sample) log('Claude bu görünümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');
+    finishDetect(); return;
+  }
+  ctl = new AbortController(); $('#stop').hidden = false;
+  try {
+    const lim = await sample.limits().catch(() => null);
+    const max = lim?.images?.maxCount || 0;
+    const imgs = S.mode === 'url' ? S.capture.shots.slice(0, max) : (screenshot && max ? [screenshot] : []);
+    const hasTools = !!lim?.tools;
+    if ((S.mode === 'url' ? S.capture.shots.length : screenshot) && !imgs.length) log('Bu görünüm görsel gönderemiyor; görüntüsüz devam ediliyor', 'err');
+    const prompt = S.mode === 'url' ? buildUrlPrompt(imgs.length, hasTools) : buildHtmlPrompt(imgs.length > 0, hasTools);
+    log(`Claude’a gönderiliyor: ${S.mode === 'url' ? 'ağaç + metin' : 'HTML'}${imgs.length ? ` + ${imgs.length} görüntü` : ''}${hasTools ? ' + araçlar' : ''}`);
+    setStatus('Claude inceliyor. İlk yanıt 30–90 sn sürebilir; izin penceresi açılırsa onaylayın.', true);
+    const opts = { signal: ctl.signal, modelTier: S.tier, onText: ({ text }) => setStatus(`Claude yanıt yazıyor (${text.length} karakter)`, true) };
+    if (imgs.length) opts.images = imgs;
+    if (hasTools) opts.tools = makeTools(doc); else opts.cache = false;
+    const res = await sample.json(prompt, opts);
+    if (!res || typeof res !== 'object') throw { code: 'invalid_json' };
+    log('Claude yanıtı alındı', 'ok');
+    S.claudeSummary = String(res.summary || '');
+    if (S.claudeSummary) { $('#claude-summary').replaceChildren(h('strong', {}, 'Claude’un değerlendirmesi'), S.claudeSummary); $('#claude-summary').hidden = false; }
+    S.claudeFindings = (Array.isArray(res.visual_findings) ? res.visual_findings : []).slice(0, 40).map(v => {
+      const f = { kind: 'visual', sev: v.severity === 'warning' ? 'warn' : 'fail', wcag: String(v.wcag || ''), source: 'Claude (görsel)',
+        title: String(v.description || 'Görsel bulgu').slice(0, 300), selector: v.location ? String(v.location).slice(0, 200) : null };
+      const fg = parseColor(v.fg), bg = parseColor(v.bg);
+      if (fg && bg) {
+        const bgc = blend(bg, [255, 255, 255, 1]), fgc = blend(fg, bgc);
+        f.fg = hex(fgc); f.bg = hex(bgc); f.required = v.large ? 3 : 4.5; f.ratio = contrast(fgc, bgc);
+        if (f.ratio >= f.required) { f.sev = 'review'; f.note = 'Okunan renklerle oran eşiği geçiyor; ekran görüntüsünden renk okuma payı nedeniyle elle kontrol edin.'; }
+        else f.note = 'Oran, Claude’un ekran görüntüsünden okuduğu renklerle bu sayfada yeniden hesaplandı.';
+      }
+      return f;
+    });
+    const { ok, bad } = normalizeFixes(res.fixes);
+    S.claudeFixes = ok; S.rejectedFixes = bad;
+    log(`${S.claudeFindings.length} görsel bulgu, ${ok.length} geçerli düzeltme önerisi${bad.length ? `, ${bad.length} öneri güvenlik nedeniyle reddedildi` : ''}`);
+    renderFindings();
+  } catch (e) {
+    const code = e?.code || 'upstream_error';
+    const msg = ERR[code] || 'Bağlantı hatası. “Claude analizini yinele”ye basın.';
+    log(msg, code === 'cancelled' ? null : 'err');
+    if (code === 'not_granted' || code === 'sampling_disabled') setChip('#chip-claude', 'off', 'Claude izni yok');
+    S.claudeFixes = []; S.rejectedFixes = [];
+    setStatus(msg, false); $('#redo-3').hidden = false;
+  } finally { $('#stop').hidden = true; ctl = null; }
+  finishDetect();
+}
+function finishDetect() {
+  const t = tally(allFindings());
+  if (!$('#agent-status').textContent || $('#agent-status .spinner')) setStatus(`Tespit tamamlandı: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme.`, false);
+  $('#redo-3').hidden = !sample;
+  buildPlan();
+  $('#go-4').disabled = false;
+}
+$('#stop').addEventListener('click', () => ctl?.abort());
+$('#go-3').addEventListener('click', () => { resetFrom(3); goStage(3); runDetect(true); });
+$('#redo-3').addEventListener('click', () => runDetect(true));
+
+/* ---------- 4 · Düzeltme planı ---------- */
+function buildPlan() {
+  const fixes = [...(S.claudeFixes || [])];
+  if (S.mode === 'html') {
+    const covered = new Set(fixes.filter(f => f.type === 'css' && /^(color|background|background-color)$/.test(f.property)).map(f => f.selector));
+    for (const d of deterministicFixes(S.ruleIssues)) if (!covered.has(d.selector)) fixes.push(d);
+  }
+  S.plan = fixes.map((f, i) => ({ ...f, key: 'fx' + i, approved: f.confidence !== 'low' || S.mode === 'html' }));
+  renderPlan();
+}
+function renderPlan() {
+  const ul = $('#plan'); ul.replaceChildren();
+  if (!S.plan.length) ul.append(h('li', { class: 'empty' }, 'Önerilen düzeltme yok. Tespit aşamasında Claude analizi çalışmadıysa “Claude analizini yinele” ile tekrar deneyin.'));
+  for (const f of S.plan) {
+    const cb = h('input', { type: 'checkbox', id: 'cb-' + f.key, 'aria-label': 'Bu düzeltmeyi uygula' }); cb.checked = f.approved;
+    const li = h('li', { class: 'fix' + (f.approved ? '' : ' off') });
+    cb.addEventListener('change', () => { f.approved = cb.checked; li.classList.toggle('off', !cb.checked); updatePlanCount(); });
+    const sel = h('input', { type: 'text', id: 'sel-' + f.key, value: f.selector, spellcheck: 'false' });
+    sel.addEventListener('input', () => { f.selector = sel.value; });
+    const val = h('input', { type: 'text', id: 'val-' + f.key, value: f.value, spellcheck: f.type === 'attr' ? 'true' : 'false' });
+    val.addEventListener('input', () => { f.value = val.value; });
+    li.append(cb, h('div', { class: 'fix-body' },
+      h('div', { class: 'f-meta' }, h('span', { class: 'crit' }, f.wcag || '—'), h('span', { class: 'crit-name' }, CRIT[f.wcag] || ''),
+        h('span', { class: 'conf ' + f.confidence }, { high: 'yüksek güven', medium: 'orta güven', low: 'düşük güven' }[f.confidence] || ''),
+        h('span', { class: 'src' }, f.source)),
+      h('label', { for: 'cb-' + f.key, class: 'f-title' }, f.type === 'css' ? `CSS · ${f.property}` : `Öznitelik · ${f.name}`),
+      h('div', { class: 'fix-grid' },
+        h('label', { for: 'sel-' + f.key }, 'Seçici', sel),
+        h('label', { for: 'val-' + f.key }, f.type === 'css' ? 'Değer' : 'Değer', val)),
+      f.reason ? h('p', { class: 'f-note' }, f.reason) : null));
+    ul.append(li);
+  }
+  $('#attach').hidden = S.mode !== 'url';
+  updatePlanCount();
+}
+function updatePlanCount() { $('#s4').textContent = `${S.plan.filter(f => f.approved).length}/${S.plan.length} onaylı`; }
+$('#all-on').addEventListener('click', () => { S.plan.forEach(f => f.approved = true); renderPlan(); });
+$('#all-off').addEventListener('click', () => { S.plan.forEach(f => f.approved = false); renderPlan(); });
+$('#go-4').addEventListener('click', () => { resetFrom(4); goStage(4); renderPlan(); });
+
+/* ---------- 5 · Doğrulama ---------- */
+async function runVerify() {
+  const approved = normalizeFixes(S.plan.filter(f => f.approved).map(f => ({ ...f })));
+  const fixes = approved.ok;
+  const rejected = [...approved.bad, ...(S.rejectedFixes || [])];
+  const source = S.mode === 'html' ? S.html : $('#attach-src').value.trim();
+  const findingsBefore = allFindings();
+  const R = { target: S.target, mode: S.mode, fixes, rejected, findingsBefore, source: source || '', fixed: '', report: [], before: null, after: null, css: '' };
+  log(`${fixes.length} onaylı düzeltme işleniyor`);
+  if (source) {
+    let doc = await renderIn($('#work'), source);
+    R.before = scanDoc(doc, isFull(source));
+    let { html: fixed, report } = applyFixes(source, fixes);
+    report.push(...rejected);
+    doc = await renderIn($('#work'), fixed);
+    let after = scanDoc(doc, isFull(fixed));
+    let t = tally(after.issues);
+    log(`Doğrulama 1: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme`, t.fail ? null : 'ok');
+    const auto = deterministicFixes(after.issues);
+    if (auto.length) {
+      log(`Kalan ${auto.length} kontrast hatası kural motoruyla kapatılıyor`);
+      const r2 = applyFixes(fixed, auto); fixed = r2.html; report.push(...r2.report);
+      doc = await renderIn($('#work'), fixed);
+      after = scanDoc(doc, isFull(fixed)); t = tally(after.issues);
+      log(`Doğrulama 2: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme`, t.fail ? null : 'ok');
+    }
+    for (const r of report.filter(r => r.status !== 'uygulandı')) log(`atlandı › ${r.selector || '?'}: ${r.status}`, 'err');
+    R.fixed = fixed; R.report = report; R.after = after;
+  } else {
+    R.report = [...fixes.map(f => ({ ...f, status: 'yamada' })), ...rejected];
+  }
+  const cssFixes = R.report.filter(r => r.type === 'css' && (r.status === 'uygulandı' || r.status === 'yamada'));
+  R.css = `/* A11y Görsel Denetçi · ${S.target} · ${new Date().toLocaleString('tr-TR')} */\n/* WCAG 2.1 AA düzeltmeleri. Sitenin stil dosyalarından sonra yükleyin. */\n` +
+    cssFixes.map(f => `${f.selector} { ${f.property}: ${f.value} !important; }${f.wcag ? ' /* WCAG ' + f.wcag + (f.reason ? ' · ' + f.reason.replace(/\*\//g, '').slice(0, 120) : '') + ' */' : ''}`).join('\n') + '\n';
+  S.result = R;
+  await showResults(R);
+  await saveHistory(R);
+}
+async function showResults(R) {
+  const b = tally(R.findingsBefore);
+  const v = $('#verdict'); v.replaceChildren();
+  if (R.after) {
+    const rb = tally(R.before.issues), ra = tally(R.after.issues);
+    v.append(h('span', {}, 'Kaynakta ölçülen ihlal:'), h('span', { class: 'big' }, `${rb.fail} → ${ra.fail}`),
+      h('span', {}, 'Uyarı:'), h('span', { class: 'big' }, `${rb.warn} → ${ra.warn}`),
+      h('span', {}, 'Kontrastı geçen metin:'), h('span', { class: 'big' }, `${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`));
+    if (S.claudeFindings.length) v.append(h('span', { class: 'hint' }, `Claude’un ${S.claudeFindings.length} görsel bulgusu kaynakta yeniden ölçülemez; ilgili düzeltmeler tabloda.`));
+    if (S.mode === 'url') v.append(h('span', { class: 'hint' }, 'Kaynakta doğrulandı. Düzeltmeleri yayınladıktan sonra canlı sayfayı yeniden tarayın.'));
+  } else {
+    v.append(h('span', {}, 'Tespit edilen:'), h('span', { class: 'big' }, `${b.fail} ihlal · ${b.warn} uyarı`),
+      h('span', { class: 'hint' }, `${R.fixes.length} düzeltme CSS yaması ve öznitelik listesine yazıldı. Canlı sitede doğrulamak için düzeltmeleri yayınlayın, sonra “Aynı hedefi yeniden tara”ya basın.`));
+  }
+  const prev = history.find(r => r.target === R.target && r.id !== S.scanId);
+  const tr = $('#trend');
+  if (prev) {
+    const now = R.after ? tally(R.after.issues).fail : b.fail;
+    const was = prev.after ? prev.after.fail : prev.before.fail;
+    tr.hidden = false;
+    tr.textContent = `Önceki tarama (${new Date(prev.createdAt).toLocaleString('tr-TR')}): ${was} ihlal. Bu tarama: ${now} ihlal. ${now < was ? 'İyileşme var.' : now > was ? 'İhlal sayısı arttı.' : 'Değişiklik yok.'}`;
+  } else tr.hidden = true;
+  $('#fix-rows').replaceChildren(...(R.report.length ? R.report : [null]).map(r => r ? h('tr', {},
+    h('td', {}, h('code', {}, r.wcag || '—')), h('td', {}, h('code', {}, r.selector || '—')),
+    h('td', {}, h('code', {}, r.type === 'css' ? `${r.property}: ${r.value}` : r.type === 'attr' ? `${r.name}="${r.value}"` : '—')),
+    h('td', {}, r.reason || ''), h('td', {}, r.source || 'Claude'),
+    h('td', { class: /uygulandı|yamada/.test(r.status) ? 'st-ok' : 'st-skip' }, r.status + (r.count > 1 ? ` (${r.count} öğe)` : ''))
+  ) : h('tr', {}, h('td', { colspan: '6' }, 'Onaylanan düzeltme yok.'))));
+  $('#compare').hidden = !R.after;
+  $('#dl-html').hidden = !R.after; $('#dl-css').hidden = !R.report.some(r => r.type === 'css');
+  $('#copy').textContent = R.after ? 'Kodu kopyala' : 'CSS yamasını kopyala';
+  const ul = $('#diff'); ul.replaceChildren();
+  if (R.after) {
+    $('#diff-title').textContent = 'Kod farkı';
+    await Promise.all([renderIn($('#pv-before'), R.source), renderIn($('#pv-after'), R.fixed)]);
+    const d = lineDiff(normalizeSource(R.source), R.fixed);
+    if (!d) ul.append(h('li', { class: 'gap' }, 'Dosya fark göstermek için çok büyük; düzeltilmiş kodu indirin.'));
+    else {
+      let run = [];
+      const flush = () => {
+        if (run.length > 6) { run.slice(0, 2).forEach(l => ul.append(h('li', {}, l))); ul.append(h('li', { class: 'gap' }, `… ${run.length - 4} satır değişmedi …`)); run.slice(-2).forEach(l => ul.append(h('li', {}, l))); }
+        else run.forEach(l => ul.append(h('li', {}, l)));
+        run = [];
+      };
+      for (const [op, line] of d) { if (op === ' ') { run.push(line); continue; } flush(); ul.append(h('li', { class: op === '+' ? 'a' : 'd' }, line)); }
+      flush();
+    }
+  } else {
+    $('#diff-title').textContent = 'CSS yaması';
+    R.css.split('\n').forEach(l => ul.append(h('li', { class: l.startsWith('/*') || !l ? '' : 'a' }, l)));
+  }
+  const t = R.after ? tally(R.after.issues) : b;
+  $('#s5').textContent = R.after ? `${t.fail} ihlal kaldı` : 'Yama hazır';
+}
+$('#go-5').addEventListener('click', async () => {
+  if (S.mode === 'url' && !$('#attach-src').value.trim() && !S.plan.some(f => f.approved)) { toast('Onaylı düzeltme yok. En az birini işaretleyin.'); return; }
+  resetFrom(5); goStage(5); $('#verdict').replaceChildren(h('span', {}, 'Doğrulanıyor…'));
+  try { await runVerify(); } catch (e) { log('Doğrulama başarısız: ' + (e?.message || e), 'err'); $('#verdict').replaceChildren(h('span', {}, 'Doğrulama tamamlanamadı. Seçicileri kontrol edip yeniden deneyin.')); }
+});
+$('#restart').addEventListener('click', () => {
+  if (S.mode === 'url') { $('#mode-url').checked = true; setMode('url'); $('#url').value = S.target; }
+  resetFrom(1); goStage(1); updatePrevNote();
+});
+
+/* ---------- Rapor, indirme ---------- */
+const mdEsc = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+function buildReport(R) {
+  const b = tally(R.findingsBefore);
+  const L = [
+    '# Erişilebilirlik Denetim Raporu', '',
+    `- Hedef: ${R.target}`, `- Tür: ${R.mode === 'url' ? 'Canlı adres' : 'Kaynak kod'}`, `- Tarih: ${new Date().toLocaleString('tr-TR')}`,
+    '- Standartlar: WCAG 2.1 AA · ADA Title III · AB Direktifi 2016/2102 (EN 301 549)', '',
+    '## Sonuç', '', `- Tespit: ${b.fail} ihlal, ${b.warn} uyarı, ${b.review} görsel inceleme`
+  ];
+  if (R.after) { const rb = tally(R.before.issues), ra = tally(R.after.issues); L.push(`- Kaynakta doğrulama: ${rb.fail} → ${ra.fail} ihlal, ${rb.warn} → ${ra.warn} uyarı; kontrastı geçen metin ${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`); }
+  else L.push('- Doğrulama: canlı sitede düzeltmeler yayınlandıktan sonra yeniden tarama bekleniyor.');
+  L.push('');
+  if (S.claudeSummary) L.push('## Claude değerlendirmesi', '', S.claudeSummary, '');
+  L.push('## Bulgular', '', '| WCAG | Seviye | Bulgu | Öğe | Oran | Kaynak |', '|---|---|---|---|---|---|');
+  for (const i of R.findingsBefore) L.push(`| ${i.wcag} | ${SEV[i.sev]} | ${mdEsc(i.title || KIND_TITLE[i.kind])} | \`${mdEsc(i.selector || '')}\` | ${i.ratio != null ? fmtRatio(i.ratio) + ' / ' + i.required + ':1' : ''} | ${mdEsc(i.source)} |`);
+  L.push('', '## Düzeltmeler', '', '| WCAG | Seçici | Değişiklik | Gerekçe | Güven | Durum |', '|---|---|---|---|---|---|');
+  for (const f of R.report) L.push(`| ${f.wcag || ''} | \`${mdEsc(f.selector)}\` | \`${mdEsc(f.type === 'css' ? f.property + ': ' + f.value : f.name + '="' + f.value + '"')}\` | ${mdEsc(f.reason)} | ${f.confidence || ''} | ${f.status} |`);
+  if (R.after && R.after.issues.length) { L.push('', '## Kalan bulgular', ''); for (const i of R.after.issues) L.push(`- ${i.wcag} ${SEV[i.sev]}: ${KIND_TITLE[i.kind]} \`${i.selector}\``); }
+  if (!R.after) L.push('', '## CSS yaması', '', '```css', R.css.trim(), '```');
+  return L.join('\n') + '\n';
+}
+async function save(filename, data) {
+  if (!downloads) {
+    if (window.claude?.use) { toast('İndirme bu görünümde kullanılamıyor. Kopyala düğmesini kullanın.'); return; }
+    /* Claude dışında (ör. Cloudflare Pages) tarayıcının kendi indirmesi kullanılır */
+    try {
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+      const a = h('a', { href: url, download: filename, hidden: true });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('İndirildi: ' + filename);
+    } catch { toast('Dosya indirilemedi. Kopyala düğmesini kullanın.'); }
+    return;
+  }
+  try { await downloads.save({ filename, data }); toast('Kaydedildi: ' + filename); }
+  catch (e) { if (e?.code !== 'declined') toast('Dosya kaydedilemedi.'); }
+}
+const slug = () => (S.target.replace(/^https?:\/\//, '').replace(/[^\w]+/g, '-').slice(0, 40) || 'sayfa').replace(/-+$/, '');
+$('#dl-html').addEventListener('click', () => S.result && save(`${slug()}-duzeltilmis.html`, S.result.fixed));
+$('#dl-css').addEventListener('click', () => S.result && save(`${slug()}-a11y.css`, S.result.css));
+$('#dl-report').addEventListener('click', () => S.result && save(`${slug()}-a11y-rapor.md`, buildReport(S.result)));
+$('#dl-json').addEventListener('click', () => S.result && save(`${slug()}-bulgular.json`, JSON.stringify({ target: S.result.target, mode: S.result.mode, findings: S.result.findingsBefore, fixes: S.result.report }, null, 2)));
+$('#copy').addEventListener('click', () => {
+  if (!S.result) return;
+  const text = S.result.after ? S.result.fixed : S.result.css;
+  try { navigator.clipboard.writeText(text).then(() => toast('Kopyalandı'), () => toast('Kopyalanamadı; dosyayı indirin.')); } catch { toast('Kopyalanamadı; dosyayı indirin.'); }
+});
+
+/* ---------- Geçmiş (kişiye özel veri deposu) ---------- */
+async function saveHistory(R) {
+  if (!db || !uid) return;
+  const rec = {
+    target: R.target, mode: R.mode, createdAt: Date.now(),
+    before: tally(R.findingsBefore), after: R.after ? tally(R.after.issues) : null,
+    verified: !!R.after, approved: R.fixes.length,
+    findings: R.findingsBefore.slice(0, 80).map(i => ({ wcag: i.wcag, sev: i.sev, title: i.title || KIND_TITLE[i.kind] || '', where: String(i.selector || '').slice(0, 160) })),
+    report: buildReport(R).slice(0, 120000)
+  };
+  try { await db.collection('data/users/' + uid).doc(S.scanId).set(rec); log('Tarama geçmişe kaydedildi', 'ok'); }
+  catch (e) { log(e?.code === 'quota_exceeded' ? 'Geçmiş dolu; eski taramaları silin.' : 'Geçmişe kaydedilemedi.', 'err'); }
+}
+function renderHistory() {
+  const ul = $('#history'); ul.replaceChildren();
+  if (!history.length) { ul.append(h('li', { class: 'empty' }, 'Henüz kayıtlı tarama yok. İlk denetimi tamamladığınızda burada görünür.')); return; }
+  for (const r of history) {
+    const delta = r.after ? `${r.before.fail} → ${r.after.fail} ihlal (kaynakta doğrulandı)` : `${r.before.fail} ihlal · ${r.before.warn} uyarı`;
+    const acts = h('div', { class: 'acts' });
+    const dl = h('button', { class: 'btn small', type: 'button' }, 'Rapor');
+    dl.addEventListener('click', () => save(`a11y-rapor-${new Date(r.createdAt).toISOString().slice(0, 10)}.md`, r.report || ''));
+    acts.append(dl);
+    if (r.mode === 'url') {
+      const re = h('button', { class: 'btn small', type: 'button' }, 'Yeniden tara');
+      re.addEventListener('click', () => { $('#mode-url').checked = true; setMode('url'); $('#url').value = r.target; resetFrom(1); goStage(1); updatePrevNote(); });
+      acts.append(re);
+    }
+    const del = h('button', { class: 'link-btn', type: 'button' }, 'Sil');
+    del.addEventListener('click', async () => {
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Silmeyi onayla'; setTimeout(() => { del.dataset.confirm = ''; del.textContent = 'Sil'; }, 4000); return; }
+      try { await db.collection('data/users/' + uid).doc(r.id).delete(); } catch { toast('Silinemedi.'); }
+    });
+    acts.append(del);
+    ul.append(h('li', { class: 'hist' },
+      h('div', {}, h('div', { class: 't' }, r.target), h('div', { class: 'm' }, `${r.mode === 'url' ? 'Canlı adres' : 'Kaynak kod'} · ${new Date(r.createdAt).toLocaleString('tr-TR')} · ${delta} · ${r.approved || 0} onaylı düzeltme`)),
+      acts));
+  }
+}
+
+/* ---------- Örnek ---------- */
+const EXAMPLE = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Kalem Kutusu Kırtasiye</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; color: #333; background: #fff; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #f2f2f2; }
+  .top a { color: #9b9b9b; text-decoration: none; margin-left: 14px; font-size: 14px; }
+  .hero { padding: 36px 20px; background: linear-gradient(120deg, #ffd27a, #ff8a65); color: #fff; }
+  .hero h1 { margin: 0 0 6px; font-size: 30px; }
+  .hero p { margin: 0; font-size: 15px; }
+  .card { margin: 20px; padding: 16px; border: 1px solid #e3e3e3; border-radius: 8px; max-width: 360px; }
+  .card h2 { margin: 8px 0 4px; font-size: 20px; }
+  .price { color: #2e7d32; font-size: 22px; font-weight: bold; margin: 4px 0; }
+  .note { color: #a3a3a3; font-size: 13px; }
+  .btn { background: #b0b0b0; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; font-size: 15px; }
+  .btn-icon { background: transparent; border: 0; padding: 6px; vertical-align: middle; }
+  .newsletter input { padding: 8px; border: 1px solid #ddd; width: 200px; }
+</style>
+</head>
+<body>
+  <nav class="top">
+    <strong>Kalem Kutusu</strong>
+    <div><a href="#">Defterler</a><a href="#">Kalemler</a><a href="#">Kampanyalar</a></div>
+  </nav>
+  <section class="hero">
+    <h1>Okula dönüş indirimi</h1>
+    <p>Tüm defterlerde %20 indirim, 30 Eylül'e kadar.</p>
+  </section>
+  <div class="card">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect width='120' height='80' rx='6' fill='%2390caf9'/%3E%3Crect x='30' y='14' width='60' height='52' rx='3' fill='%23fff'/%3E%3Cpath d='M40 28h40M40 38h40M40 48h28' stroke='%2364b5f6' stroke-width='3'/%3E%3C/svg%3E" width="120" height="80">
+    <h2>Spiralli Defter A4, 120 yaprak</h2>
+    <p class="price">89,90 ₺</p>
+    <p class="note">Kargo 2 iş günü içinde.</p>
+    <button class="btn">Sepete ekle</button>
+    <button class="btn-icon"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z" fill="#e53935"/></svg></button>
+  </div>
+  <form class="card newsletter">
+    <p class="note">Kampanyalardan ilk siz haberdar olun.</p>
+    <input type="email" placeholder="E-posta adresiniz">
+    <button class="btn" type="submit">Abone ol</button>
+  </form>
+</body>
+</html>`;
+$('#src').value = EXAMPLE;
+$('#load-example').addEventListener('click', () => { $('#src').value = EXAMPLE; });
+
+/* ---------- Başlangıç ---------- */
+goStage(1);
+setMode('url');
+log('Hazır. Hedefi seçip “Yakalamayı başlat”a basın.');
+(async () => {
+  if (!window.claude?.use) {
+    setChip('#chip-claude', 'off', 'Kural motoru modu');
+    setChip('#chip-browser', 'off', 'URL taraması Claude içinde');
+    setChip('#chip-db', 'off', 'Geçmiş Claude içinde');
+    $('#standalone-note').hidden = false;
+    browserUnavailable();
+    $('#mode-url-tag').textContent = 'Bu sürümde yok: “Claude ile aç” bağlantısını kullanın';
+    return;
+  }
+  const use = n => window.claude.use(n).catch(() => null);
+  const [s, d, m, dbx, u] = await Promise.all([use('sample'), use('downloads'), use('mcp'), use('db'), use('user')]);
+  sample = s; downloads = d; mcp = m; db = dbx;
+  setChip('#chip-claude', sample ? 'ok' : 'off', sample ? 'Claude hazır · hesabınız üzerinden' : 'Claude bu görünümde yok');
+  if (mcp) {
+    const lt = await mcp.listTools(BROWSER).catch(() => null);
+    browserOk = !!lt?.servers?.some(x => x.server === BROWSER);
+  }
+  setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır' : 'Tarayıcı yalnızca masaüstü uygulamasında');
+  if (!browserOk) browserUnavailable();
+  uid = u ? await u.id().catch(() => null) : null;
+  if (db && uid) {
+    setChip('#chip-db', 'ok', 'Geçmiş açık');
+    const timer = setTimeout(() => { if (!history.length) $('#history').replaceChildren(h('li', { class: 'empty' }, 'Geçmişe henüz ulaşılamadı.')); }, 10000);
+    db.collection('data/users/' + uid).orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
+      clearTimeout(timer);
+      history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderHistory(); updatePrevNote();
+    }, () => { clearTimeout(timer); setChip('#chip-db', 'off', 'Geçmiş kullanılamıyor'); });
+  } else setChip('#chip-db', 'off', 'Geçmiş kullanılamıyor');
+})();
+function browserUnavailable() {
+  $('#mode-url').disabled = true;
+  $('#mode-url-tag').textContent = 'Bu görünümde kullanılamıyor: sayfayı Claude masaüstü uygulamasında açın';
+  $('#mode-html').checked = true; setMode('html');
+}
+</script>
+</body>
+</html>
