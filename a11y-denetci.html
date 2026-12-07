@@ -588,7 +588,7 @@ function normalizeFixes(list) {
     if (f.type === 'css') {
       const property = String(f.property ?? '').trim().toLowerCase();
       const value = String(f.value ?? '').trim();
-      if (!CSS_PROPS.includes(property) || !value || value.length > 200 || /[;{}<]|url\(|expression|@import/i.test(value)) {
+      if (!CSS_PROPS.includes(property) || !value || value.length > 200 || /[;{}<\\]|url\(|image-set\(|image\(|cross-fade\(|element\(|src\(|expression|@import/i.test(value)) {
         bad.push({ ...base, type: 'css', property, value, status: 'reddedildi: güvensiz değer' }); continue;
       }
       ok.push({ ...base, type: 'css', property, value });
@@ -619,6 +619,14 @@ function treeRules(text) {
   const issues = [], seen = new Set();
   const push = i => { const k = i.kind + '|' + i.selector; if (seen.has(k)) return; seen.add(k); issues.push({ source: 'Kural motoru (ağaç)', ...i }); };
   const where = n => `${n.role}${n.name ? ' "' + n.name.slice(0, 60) + '"' : ''}${n.rest ? ' ' + n.rest.slice(0, 120) : ''}`;
+  /* read_page bazı bağlantı ve butonların adını boş verip metni alt düğümlerde gösterir (ör. <a><abbr>W3C</abbr></a>).
+     Ad boşsa alt düğümlerin adları birleştirilir; bu da boşsa öğe gerçekten adsızdır. */
+  const childText = idx => {
+    const d = nodes[idx].depth, parts = [];
+    for (let k = idx + 1; k < nodes.length && nodes[k].depth > d; k++) if (nodes[k].name) parts.push(nodes[k].name);
+    return parts.join(' ').trim();
+  };
+  nodes.forEach((n, idx) => { if (!n.name && (n.role === 'link' || n.role === 'button')) n.name = childText(idx); });
   for (const n of nodes) {
     if (n.role === 'link') {
       if (!n.name) push({ kind: 'name', sev: 'fail', wcag: '2.4.4', selector: where(n), note: 'Bağlantının erişilebilir adı yok; ekran okuyucu yalnızca “bağlantı” der ya da adresi okur.' });
@@ -689,7 +697,7 @@ function setChip(id, state, text) { const c = $(id); c.dataset.state = state; c.
 
 const CRIT = {
   '1.1.1': 'Metin dışı içerik', '1.3.1': 'Bilgi ve ilişkiler', '1.4.1': 'Renk kullanımı', '1.4.3': 'Kontrast (minimum)', '1.4.5': 'Metin görselleri',
-  '1.4.11': 'Metin dışı kontrast', '2.4.4': 'Bağlantı amacı', '2.4.6': 'Başlıklar ve etiketler', '2.4.7': 'Odak görünürlüğü', '2.5.5': 'Hedef boyutu',
+  '1.4.11': 'Metin dışı kontrast', '2.4.4': 'Bağlantı amacı', '2.4.6': 'Başlıklar ve etiketler', '2.4.7': 'Odak görünürlüğü', '2.5.5': 'Hedef boyutu (AAA)', '2.5.8': 'Hedef boyutu (minimum, WCAG 2.2)',
   '3.1.1': 'Sayfa dili', '3.3.2': 'Etiketler veya talimatlar', '4.1.2': 'Ad, rol, değer'
 };
 const SEV = { fail: 'İhlal', warn: 'Uyarı', review: 'İnceleme' };
@@ -720,13 +728,20 @@ function bgInfo(el, win) {
   }
   return { color, image };
 }
+/* Öğe ve atalarının opacity değerlerinin çarpımı: 0.5 opaklıktaki metin ekranda yarı saydam görünür. */
+function effectiveOpacity(el, win) {
+  let o = 1;
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(win.getComputedStyle(n).opacity) || 0;
+  return o;
+}
 function isVisible(el, win) {
   if (!el.getClientRects().length) return false;
   const cs = win.getComputedStyle(el);
   if (cs.visibility === 'hidden' || cs.display === 'none') return false;
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) if (win.getComputedStyle(n).opacity === '0') return false;
-  return true;
+  return effectiveOpacity(el, win) > 0.01;
 }
+/* WCAG 1.4.3 ve 1.4.11: etkin olmayan (devre dışı) arayüz bileşenleri kontrast şartından muaftır. */
+const isDisabled = el => !!el.closest(':disabled, [aria-disabled="true"]');
 const hasDirectText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
 const snippet = el => (el.tagName === 'INPUT' ? el.value : el.textContent).replace(/\s+/g, ' ').trim().slice(0, 70);
 const okClass = c => /^[A-Za-z_][\w-]*$/.test(c);
@@ -783,6 +798,8 @@ function contrastFor(el, win) {
   const cs = win.getComputedStyle(el);
   const bi = bgInfo(el, win);
   const fg0 = parseColor(cs.color) || [0, 0, 0, 1];
+  const op = effectiveOpacity(el, win);
+  if (op < 1) fg0[3] = (fg0[3] ?? 1) * op;
   const size = parseFloat(cs.fontSize) || 16;
   const weight = parseInt(cs.fontWeight, 10) || (cs.fontWeight === 'bold' ? 700 : 400);
   const required = requiredRatio(size, weight);
@@ -805,13 +822,13 @@ function contrastFor(el, win) {
     }
     suggestion = best;
   }
-  return { fg, bg: bi.color, ratio, required, suggestion };
+  return { fg, bg: bi.color, ratio, required, suggestion, opacity: op };
 }
 let sigCache = new WeakMap();
 function styleSig(el, win) {
   if (sigCache.has(el)) return sigCache.get(el);
   const cs = win.getComputedStyle(el);
-  const s = cs.color + '|' + hex(bgInfo(el, win).color) + '|' + cs.fontSize + '|' + cs.fontWeight;
+  const s = cs.color + '|' + hex(bgInfo(el, win).color) + '|' + cs.fontSize + '|' + cs.fontWeight + '|' + effectiveOpacity(el, win).toFixed(2);
   sigCache.set(el, s); return s;
 }
 function scanDoc(doc, full) {
@@ -826,7 +843,7 @@ function scanDoc(doc, full) {
     if (SKIP.has(el.tagName.toUpperCase()) || el.closest('svg')) continue;
     const isBtnInput = el.tagName === 'INPUT' && /^(submit|button|reset)$/i.test(el.type) && el.value;
     if (!hasDirectText(el) && !isBtnInput) continue;
-    if (!isVisible(el, win)) continue;
+    if (!isVisible(el, win) || isDisabled(el)) continue;
     checked++;
     const r = contrastFor(el, win);
     const sameSig = x => styleSig(x, win) === styleSig(el, win);
@@ -838,10 +855,11 @@ function scanDoc(doc, full) {
     }
     if (r.ratio >= r.required) { passed++; continue; }
     push({ kind: 'contrast', sev: 'fail', wcag: '1.4.3', selector: selectorFor(el, doc, sameSig), text: snippet(el), fg: hex(r.fg), bg: hex(r.bg),
-      ratio: r.ratio, required: r.required, suggestion: r.suggestion, note: r.required === 3 ? 'Büyük metin: 3:1 eşiği uygulandı.' : null });
+      ratio: r.ratio, required: r.required, suggestion: r.suggestion,
+      note: [r.required === 3 ? 'Büyük metin: 3:1 eşiği uygulandı.' : '', r.opacity < 1 ? `Metin ${Math.round(r.opacity * 100)}% opaklıkla çiziliyor; oran saydamlık hesaba katılarak ölçüldü.` : ''].filter(Boolean).join(' ') || null });
   }
   for (const el of doc.body.querySelectorAll('button, input[type=submit], input[type=button], [role=button]')) {
-    if (!isVisible(el, win)) continue;
+    if (!isVisible(el, win) || isDisabled(el)) continue;
     const cs = win.getComputedStyle(el);
     const own = parseColor(cs.backgroundColor);
     if (!own || own[3] < 0.99) continue;
@@ -973,6 +991,7 @@ const S = {
 };
 let stage = 1, reached = 1;
 let sample = null, downloads = null, mcp = null, db = null, uid = null, browserOk = false, ctl = null;
+let serverMode = null, aiName = 'Claude';
 let screenshot = null, shotUrl = null, history = [];
 
 function goStage(n) {
@@ -1008,6 +1027,7 @@ function updatePrevNote() {
 const normUrl = u => { try { const x = new URL(String(u).trim()); return x.href; } catch { return String(u).trim(); } };
 
 $('#go-2').addEventListener('click', () => {
+  S.mode = $('#mode-url').checked ? 'url' : 'html'; S.liveUrl = null;
   S.tier = $('#tier').value; S.slices = +$('#slices').value;
   if (S.mode === 'url') {
     const u = normUrl($('#url').value);
@@ -1046,6 +1066,7 @@ async function runCapture() {
   $('#cap-target').textContent = S.mode === 'url' ? S.target : S.target;
   $('#cap-url').hidden = S.mode !== 'url'; $('#cap-html').hidden = S.mode !== 'html';
   S.capture = { shots: [], tree: '', text: '', title: '', stats: null };
+  if (S.mode === 'url' && serverMode) return runServerCapture();
   if (S.mode === 'html') {
     await renderIn($('#preview'), S.html);
     $('#s2').textContent = screenshot ? 'Önizleme + görüntü' : 'Önizleme hazır';
@@ -1166,7 +1187,12 @@ const ERR = {
   invalid_json: 'Claude’un yanıtı okunamadı. “Claude analizini yinele”ye basın.',
   prompt_too_large: 'Sayfa çok büyük. Daha az ekran seçin ya da sayfanın bir bölümünü yapıştırın.',
   empty_completion: 'Claude boş yanıt döndürdü.',
-  cancelled: 'Durduruldu.'
+  cancelled: 'Durduruldu.',
+  model_missing: 'Yapay zekâ modeli sunucuda yüklü değil. Sunucu yöneticisi modeli indirmeli (README: Coolify kurulumu).',
+  ollama_unreachable: 'Sunucudaki yapay zekâya (Ollama) ulaşılamadı. Kural motorunun bulgularıyla devam edebilirsiniz.',
+  busy: 'Yapay zekâ başka denetimlerle meşgul. Biraz bekleyip “Yapay zekâ analizini yinele”ye basın.',
+  tools_unsupported: 'Sunucudaki model araç çağrısını desteklemiyor (OLLAMA_TOOLS=0 olmalı).',
+  ai_disabled: 'Bu sunucuda yapay zekâ kapalı; yalnızca kural motoru çalışıyor.'
 };
 const JSON_SHAPE = JSON.stringify({
   summary: '2-4 cümlelik Türkçe özet',
@@ -1194,6 +1220,7 @@ function buildHtmlPrompt(hasImg, hasTools) {
   const html = S.html;
   return [
     'Sen WCAG 2.1 AA, ADA Title III ve AB Web Erişilebilirlik Direktifi (EN 301 549) konusunda uzman bir erişilebilirlik denetçisi ajansın. Bir web sayfasının HTML kodunu' + (hasImg ? ' ve ekteki ekran görüntüsünü' : '') + ' inceleyip düzeltmeler üreteceksin.',
+    S.liveUrl ? `Bu HTML, canlı sayfanın (${S.liveUrl}) JavaScript çalıştıktan sonraki hâlidir; ekteki görüntüler sayfanın yukarıdan aşağı ardışık bölümleridir.` : '',
     '', 'GÖREVLER',
     hasImg ? '1. Ekran görüntüsünde kural motorunun yakalayamadığı görsel sorunları bul: gradyan veya görsel üstü metin, yalnızca renkle iletilen bilgi (1.4.1), görünmeyen odak (2.4.7), küçük tıklama alanları.'
       : '1. HTML ve CSS üzerinden görsel sorunları çıkar: gradyan üstü metin, yalnızca renkle iletilen bilgi (1.4.1), odak stili eksikliği (2.4.7).',
@@ -1206,7 +1233,7 @@ function buildHtmlPrompt(hasImg, hasTools) {
     '', 'YANIT: yalnızca şu biçimde tek bir JSON nesnesi:', JSON_SHAPE,
     'severity: "fail" veya "warning". visual_findings yalnızca kural motoru listesinde OLMAYAN sorunları içersin.',
     '', 'KURAL MOTORU BULGULARI (JSON):', ruleJson(),
-    '', 'HTML KAYNAĞI:', '```html', html.length > 60000 ? html.slice(0, 60000) + '\n<!-- kesildi -->' : html, '```'
+    '', 'HTML KAYNAĞI:', '```html', clipHtml(serverMode ? compactHtml(html) : html, serverMode ? 24000 : 60000), '```'
   ].join('\n');
 }
 function buildUrlPrompt(nImg, hasTools) {
@@ -1308,22 +1335,22 @@ async function runDetect(withClaude = true) {
   try {
     const lim = await sample.limits().catch(() => null);
     const max = lim?.images?.maxCount || 0;
-    const imgs = S.mode === 'url' ? S.capture.shots.slice(0, max) : (screenshot && max ? [screenshot] : []);
+    const imgs = S.mode === 'url' || (S.liveUrl && S.capture.shots.length) ? S.capture.shots.slice(0, max) : (screenshot && max ? [screenshot] : []);
     const hasTools = !!lim?.tools;
-    if ((S.mode === 'url' ? S.capture.shots.length : screenshot) && !imgs.length) log('Bu görünüm görsel gönderemiyor; görüntüsüz devam ediliyor', 'err');
+    if ((S.mode === 'url' || S.liveUrl ? S.capture.shots.length : screenshot) && !imgs.length) log('Bu görünüm görsel gönderemiyor; görüntüsüz devam ediliyor', 'err');
     const prompt = S.mode === 'url' ? buildUrlPrompt(imgs.length, hasTools) : buildHtmlPrompt(imgs.length > 0, hasTools);
-    log(`Claude’a gönderiliyor: ${S.mode === 'url' ? 'ağaç + metin' : 'HTML'}${imgs.length ? ` + ${imgs.length} görüntü` : ''}${hasTools ? ' + araçlar' : ''}`);
-    setStatus('Claude inceliyor. İlk yanıt 30–90 sn sürebilir; izin penceresi açılırsa onaylayın.', true);
+    log(`${aiName}’a gönderiliyor: ${S.mode === 'url' ? 'ağaç + metin' : 'HTML'}${imgs.length ? ` + ${imgs.length} görüntü` : ''}${hasTools ? ' + araçlar' : ''}`);
+    setStatus(serverMode ? `${aiName} inceliyor. Sunucu donanımına göre birkaç dakika sürebilir.` : 'Claude inceliyor. İlk yanıt 30–90 sn sürebilir; izin penceresi açılırsa onaylayın.', true);
     const opts = { signal: ctl.signal, modelTier: S.tier, onText: ({ text }) => setStatus(`Claude yanıt yazıyor (${text.length} karakter)`, true) };
     if (imgs.length) opts.images = imgs;
     if (hasTools) opts.tools = makeTools(doc); else opts.cache = false;
     const res = await sample.json(prompt, opts);
     if (!res || typeof res !== 'object') throw { code: 'invalid_json' };
-    log('Claude yanıtı alındı', 'ok');
+    log(`${aiName} yanıtı alındı`, 'ok');
     S.claudeSummary = String(res.summary || '');
-    if (S.claudeSummary) { $('#claude-summary').replaceChildren(h('strong', {}, 'Claude’un değerlendirmesi'), S.claudeSummary); $('#claude-summary').hidden = false; }
+    if (S.claudeSummary) { $('#claude-summary').replaceChildren(h('strong', {}, serverMode ? `${aiName} değerlendirmesi` : 'Claude’un değerlendirmesi'), S.claudeSummary); $('#claude-summary').hidden = false; }
     S.claudeFindings = (Array.isArray(res.visual_findings) ? res.visual_findings : []).slice(0, 40).map(v => {
-      const f = { kind: 'visual', sev: v.severity === 'warning' ? 'warn' : 'fail', wcag: String(v.wcag || ''), source: 'Claude (görsel)',
+      const f = { kind: 'visual', sev: v.severity === 'warning' ? 'warn' : 'fail', wcag: String(v.wcag || ''), source: serverMode ? aiName + ' (görsel)' : 'Claude (görsel)',
         title: String(v.description || 'Görsel bulgu').slice(0, 300), selector: v.location ? String(v.location).slice(0, 200) : null };
       const fg = parseColor(v.fg), bg = parseColor(v.bg);
       if (fg && bg) {
@@ -1335,12 +1362,13 @@ async function runDetect(withClaude = true) {
       return f;
     });
     const { ok, bad } = normalizeFixes(res.fixes);
+    if (serverMode) [...ok, ...bad].forEach(f => { if (f.source === 'Claude') f.source = aiName; });
     S.claudeFixes = ok; S.rejectedFixes = bad;
     log(`${S.claudeFindings.length} görsel bulgu, ${ok.length} geçerli düzeltme önerisi${bad.length ? `, ${bad.length} öneri güvenlik nedeniyle reddedildi` : ''}`);
     renderFindings();
   } catch (e) {
     const code = e?.code || 'upstream_error';
-    const msg = ERR[code] || 'Bağlantı hatası. “Claude analizini yinele”ye basın.';
+    const msg = ERR[code] || e?.message || 'Bağlantı hatası. “Claude analizini yinele”ye basın.';
     log(msg, code === 'cancelled' ? null : 'err');
     if (code === 'not_granted' || code === 'sampling_disabled') setChip('#chip-claude', 'off', 'Claude izni yok');
     S.claudeFixes = []; S.rejectedFixes = [];
@@ -1371,7 +1399,7 @@ function buildPlan() {
 }
 function renderPlan() {
   const ul = $('#plan'); ul.replaceChildren();
-  if (!S.plan.length) ul.append(h('li', { class: 'empty' }, 'Önerilen düzeltme yok. Tespit aşamasında Claude analizi çalışmadıysa “Claude analizini yinele” ile tekrar deneyin.'));
+  if (!S.plan.length) ul.append(h('li', { class: 'empty' }, serverMode ? 'Önerilen düzeltme yok. Yapay zekâ analizi çalışmadıysa tespit aşamasında yineleyin.' : 'Önerilen düzeltme yok. Tespit aşamasında Claude analizi çalışmadıysa “Claude analizini yinele” ile tekrar deneyin.'));
   for (const f of S.plan) {
     const cb = h('input', { type: 'checkbox', id: 'cb-' + f.key, 'aria-label': 'Bu düzeltmeyi uygula' }); cb.checked = f.approved;
     const li = h('li', { class: 'fix' + (f.approved ? '' : ' off') });
@@ -1406,7 +1434,7 @@ async function runVerify() {
   const rejected = [...approved.bad, ...(S.rejectedFixes || [])];
   const source = S.mode === 'html' ? S.html : $('#attach-src').value.trim();
   const findingsBefore = allFindings();
-  const R = { target: S.target, mode: S.mode, fixes, rejected, findingsBefore, source: source || '', fixed: '', report: [], before: null, after: null, css: '' };
+  const R = { target: S.target, mode: S.mode, live: !!S.liveUrl, fixes, rejected, findingsBefore, source: source || '', fixed: '', report: [], before: null, after: null, css: '' };
   log(`${fixes.length} onaylı düzeltme işleniyor`);
   if (source) {
     let doc = await renderIn($('#work'), source);
@@ -1445,8 +1473,9 @@ async function showResults(R) {
     v.append(h('span', {}, 'Kaynakta ölçülen ihlal:'), h('span', { class: 'big' }, `${rb.fail} → ${ra.fail}`),
       h('span', {}, 'Uyarı:'), h('span', { class: 'big' }, `${rb.warn} → ${ra.warn}`),
       h('span', {}, 'Kontrastı geçen metin:'), h('span', { class: 'big' }, `${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`));
-    if (S.claudeFindings.length) v.append(h('span', { class: 'hint' }, `Claude’un ${S.claudeFindings.length} görsel bulgusu kaynakta yeniden ölçülemez; ilgili düzeltmeler tabloda.`));
+    if (S.claudeFindings.length) v.append(h('span', { class: 'hint' }, `${serverMode ? aiName : 'Claude’un'} ${S.claudeFindings.length} görsel bulgusu kaynakta yeniden ölçülemez; ilgili düzeltmeler tabloda.`));
     if (S.mode === 'url') v.append(h('span', { class: 'hint' }, 'Kaynakta doğrulandı. Düzeltmeleri yayınladıktan sonra canlı sayfayı yeniden tarayın.'));
+    if (R.live) v.append(h('span', { class: 'hint' }, 'Canlı sayfanın sunucuda yakalanan HTML’i üzerinde doğrulandı. CSS yamasını ya da düzeltilmiş HTML’i sitenizin kaynağına uygulayın, yayınladıktan sonra yeniden tarayın.'));
   } else {
     v.append(h('span', {}, 'Tespit edilen:'), h('span', { class: 'big' }, `${b.fail} ihlal · ${b.warn} uyarı`),
       h('span', { class: 'hint' }, `${R.fixes.length} düzeltme CSS yaması ve öznitelik listesine yazıldı. Canlı sitede doğrulamak için düzeltmeleri yayınlayın, sonra “Aynı hedefi yeniden tara”ya basın.`));
@@ -1497,7 +1526,7 @@ $('#go-5').addEventListener('click', async () => {
   try { await runVerify(); } catch (e) { log('Doğrulama başarısız: ' + (e?.message || e), 'err'); $('#verdict').replaceChildren(h('span', {}, 'Doğrulama tamamlanamadı. Seçicileri kontrol edip yeniden deneyin.')); }
 });
 $('#restart').addEventListener('click', () => {
-  if (S.mode === 'url') { $('#mode-url').checked = true; setMode('url'); $('#url').value = S.target; }
+  if (S.mode === 'url' || S.liveUrl) { $('#mode-url').checked = true; setMode('url'); $('#url').value = S.target; }
   resetFrom(1); goStage(1); updatePrevNote();
 });
 
@@ -1507,14 +1536,14 @@ function buildReport(R) {
   const b = tally(R.findingsBefore);
   const L = [
     '# Erişilebilirlik Denetim Raporu', '',
-    `- Hedef: ${R.target}`, `- Tür: ${R.mode === 'url' ? 'Canlı adres' : 'Kaynak kod'}`, `- Tarih: ${new Date().toLocaleString('tr-TR')}`,
+    `- Hedef: ${R.target}`, `- Tür: ${R.live ? 'Canlı adres (sunucuda yakalanan HTML üzerinde)' : R.mode === 'url' ? 'Canlı adres' : 'Kaynak kod'}`, `- Tarih: ${new Date().toLocaleString('tr-TR')}`,
     '- Standartlar: WCAG 2.1 AA · ADA Title III · AB Direktifi 2016/2102 (EN 301 549)', '',
     '## Sonuç', '', `- Tespit: ${b.fail} ihlal, ${b.warn} uyarı, ${b.review} görsel inceleme`
   ];
   if (R.after) { const rb = tally(R.before.issues), ra = tally(R.after.issues); L.push(`- Kaynakta doğrulama: ${rb.fail} → ${ra.fail} ihlal, ${rb.warn} → ${ra.warn} uyarı; kontrastı geçen metin ${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`); }
   else L.push('- Doğrulama: canlı sitede düzeltmeler yayınlandıktan sonra yeniden tarama bekleniyor.');
   L.push('');
-  if (S.claudeSummary) L.push('## Claude değerlendirmesi', '', S.claudeSummary, '');
+  if (S.claudeSummary) L.push(`## ${serverMode ? aiName : 'Claude'} değerlendirmesi`, '', S.claudeSummary, '');
   L.push('## Bulgular', '', '| WCAG | Seviye | Bulgu | Öğe | Oran | Kaynak |', '|---|---|---|---|---|---|');
   for (const i of R.findingsBefore) L.push(`| ${i.wcag} | ${SEV[i.sev]} | ${mdEsc(i.title || KIND_TITLE[i.kind])} | \`${mdEsc(i.selector || '')}\` | ${i.ratio != null ? fmtRatio(i.ratio) + ' / ' + i.required + ':1' : ''} | ${mdEsc(i.source)} |`);
   L.push('', '## Düzeltmeler', '', '| WCAG | Seçici | Değişiklik | Gerekçe | Güven | Durum |', '|---|---|---|---|---|---|');
@@ -1540,13 +1569,13 @@ async function save(filename, data) {
   catch (e) { if (e?.code !== 'declined') toast('Dosya kaydedilemedi.'); }
 }
 const slug = () => (S.target.replace(/^https?:\/\//, '').replace(/[^\w]+/g, '-').slice(0, 40) || 'sayfa').replace(/-+$/, '');
-$('#dl-html').addEventListener('click', () => S.result && save(`${slug()}-duzeltilmis.html`, S.result.fixed));
+$('#dl-html').addEventListener('click', () => S.result && save(`${slug()}-duzeltilmis.html`, stripBase(S.result.fixed)));
 $('#dl-css').addEventListener('click', () => S.result && save(`${slug()}-a11y.css`, S.result.css));
 $('#dl-report').addEventListener('click', () => S.result && save(`${slug()}-a11y-rapor.md`, buildReport(S.result)));
 $('#dl-json').addEventListener('click', () => S.result && save(`${slug()}-bulgular.json`, JSON.stringify({ target: S.result.target, mode: S.result.mode, findings: S.result.findingsBefore, fixes: S.result.report }, null, 2)));
 $('#copy').addEventListener('click', () => {
   if (!S.result) return;
-  const text = S.result.after ? S.result.fixed : S.result.css;
+  const text = S.result.after ? stripBase(S.result.fixed) : S.result.css;
   try { navigator.clipboard.writeText(text).then(() => toast('Kopyalandı'), () => toast('Kopyalanamadı; dosyayı indirin.')); } catch { toast('Kopyalanamadı; dosyayı indirin.'); }
 });
 
@@ -1638,12 +1667,130 @@ const EXAMPLE = `<!DOCTYPE html>
 $('#src').value = EXAMPLE;
 $('#load-example').addEventListener('click', () => { $('#src').value = EXAMPLE; });
 
+/* ---------- Kendi sunucunuz: Playwright yakalama + Ollama (ücretli API yok) ---------- */
+const clipHtml = (html, max) => html.length > max ? html.slice(0, max) + '\n<!-- kesildi -->' : html;
+/* Yerel modelin bağlam penceresi küçüktür: betikleri, yorumları, SVG çizim verisini ve gömülü dosyaları çıkarır */
+const compactHtml = html => html
+  .replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<noscript\b[\s\S]*?<\/noscript>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/(<svg\b[^>]*>)[\s\S]*?<\/svg>/gi, '$1…</svg>').replace(/(data:[\w/+.-]+;base64,)[A-Za-z0-9+/=]{40,}/g, '$1…')
+  .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n');
+const stripBase = html => String(html).replace(/<base [^>]*data-a11y-base[^>]*>/i, '');
+const blobToB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+function extractJson(text) {
+  try { return JSON.parse(text); } catch { /* metnin içinden ayıkla */ }
+  const s = text.indexOf('{'), e = text.lastIndexOf('}');
+  if (s >= 0 && e > s) { try { return JSON.parse(text.slice(s, e + 1)); } catch { /* geçersiz */ } }
+  return null;
+}
+async function apiPost(path, body, signal) {
+  let r;
+  try { r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }); }
+  catch (e) { throw e?.name === 'AbortError' ? { code: 'cancelled' } : { code: 'upstream_error', message: 'Sunucuya ulaşılamadı.' }; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw { code: j?.error?.code || 'upstream_error', message: j?.error?.message };
+  return j;
+}
+/* claude.ai'deki sample nesnesiyle aynı arayüz: runDetect hiçbir değişiklik olmadan sunucudaki modeli kullanır */
+function makeServerSample(ai) {
+  return {
+    limits: async () => ({ images: { maxCount: ai.maxImages || 0 }, tools: !!ai.tools }),
+    async json(prompt, opts = {}) {
+      const images = opts.images?.length ? await Promise.all(opts.images.map(blobToB64)) : undefined;
+      const tools = opts.tools || null;
+      const toolDefs = tools?.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
+      const messages = [{ role: 'user', content: prompt + '\n\nYalnızca geçerli tek bir JSON nesnesi döndür; açıklama ya da kod bloğu ekleme.', images }];
+      for (let round = 0; round < 10; round++) {
+        if (opts.signal?.aborted) throw { code: 'cancelled' };
+        const t0 = Date.now();
+        const tick = setInterval(() => setStatus(`${aiName} inceliyor (${Math.round((Date.now() - t0) / 1000)} sn). Sunucu donanımına göre birkaç dakika sürebilir.`, true), 1000);
+        let r;
+        try { r = await apiPost('/api/chat', { messages, tools: toolDefs, format: 'json' }, opts.signal); }
+        finally { clearInterval(tick); }
+        const m = r.message || {};
+        if (tools && m.tool_calls?.length) {
+          messages.push({ role: 'assistant', content: m.content || '', tool_calls: m.tool_calls });
+          for (const c of m.tool_calls) {
+            const name = c.function?.name;
+            let out;
+            try {
+              const args = typeof c.function?.arguments === 'string' ? JSON.parse(c.function.arguments || '{}') : (c.function?.arguments || {});
+              const tool = tools.find(t => t.name === name);
+              out = tool ? await tool.execute(args) : { error: 'Bilinmeyen araç: ' + name };
+            } catch (e) { out = { error: String(e?.message || e) }; }
+            messages.push({ role: 'tool', tool_name: name, content: JSON.stringify(out) });
+          }
+          continue;
+        }
+        const parsed = extractJson(m.content || '');
+        if (!parsed || typeof parsed !== 'object') throw { code: 'invalid_json' };
+        return parsed;
+      }
+      throw { code: 'invalid_json' };
+    }
+  };
+}
+/* Canlı adres: sayfa sunucudaki Chromium'da açılır, JS sonrası HTML kaynak kod hattına devredilir.
+   Böylece kontrast gerçek DOM'da kesin ölçülür ve düzeltmeler bu koda uygulanıp doğrulanır. */
+async function runServerCapture() {
+  checklist([['nav', 'Sayfayı sunucudaki tarayıcıda aç'], ['shot', `Ekran görüntüleri (${S.slices})`], ['html', 'JavaScript sonrası HTML’i al']]);
+  $('#shots').replaceChildren(h('p', { class: 'hint' }, 'Yakalama sürüyor.'));
+  $('#tree-stats').hidden = true;
+  ['nav', 'shot', 'html'].forEach(id => ck(id, 'run'));
+  log(`sunucu › capture(${S.target}, ${S.slices} ekran)`, 'tool');
+  let r;
+  try { r = await apiPost('/api/capture', { url: S.target, slices: S.slices }); }
+  catch (e) {
+    const msg = e?.message || 'Sayfa yakalanamadı.';
+    ck('nav', 'fail', msg); ck('shot', 'fail', ''); ck('html', 'fail', '');
+    log(msg, 'err'); $('#s2').textContent = 'Başarısız';
+    return;
+  }
+  ck('nav', 'done', r.url + (r.status ? ` · HTTP ${r.status}` : ''));
+  const blobs = (r.shots || []).map(b => b64ToBlob(b, r.type));
+  $('#shots').replaceChildren(...blobs.map((b, k) => h('figure', {}, h('img', { src: URL.createObjectURL(b), alt: `Sayfanın ${k + 1}. ekran görüntüsü` }), h('figcaption', {}, `${k + 1}. ekran · ${Math.round(b.size / 1024)} KB`))));
+  ck('shot', blobs.length ? 'done' : 'fail', `${blobs.length} görüntü`);
+  ck('html', 'done', `${Math.round(r.html.length / 1024)} KB${r.title ? ' · ' + r.title : ''}`);
+  S.liveUrl = r.url; S.html = r.html; S.capture.shots = blobs; S.capture.title = r.title || '';
+  S.mode = 'html';
+  screenshot = blobs[0] || null;
+  $('#s2').textContent = `${blobs.length} görüntü · HTML ${Math.round(r.html.length / 1024)} KB`;
+  log('Yakalama tamamlandı; kontrast gerçek DOM üzerinde ölçülecek', 'ok');
+  $('#go-3').disabled = false;
+}
+function initServerMode(srv) {
+  serverMode = srv;
+  const ai = srv.ai || {};
+  $('#tier').closest('.row').hidden = true;
+  $('#s3').textContent = 'Kural + yapay zekâ';
+  ERR.invalid_json = 'Modelin yanıtı JSON olarak okunamadı. “Yapay zekâ analizini yinele”ye basın; sürerse daha güçlü bir model seçin.';
+  ERR.rate_limited = 'Saatlik kullanım sınırına ulaşıldı. Biraz sonra yeniden deneyin.';
+  if (ai.enabled) {
+    sample = makeServerSample(ai);
+    aiName = `Yapay zekâ (${ai.model})`;
+    setChip('#chip-claude', ai.ready ? 'ok' : 'off', ai.ready ? `Yapay zekâ hazır · ${ai.model} · sunucunuzda` : ai.error === 'model_missing' ? `Model yüklü değil: ${ai.model}` : 'Yapay zekâya ulaşılamıyor');
+    $('#redo-3').textContent = 'Yapay zekâ analizini yinele';
+  } else setChip('#chip-claude', 'off', 'Yapay zekâ kapalı · kural motoru');
+  $('#claude-cta').textContent = 'Bu sunucuda yapay zekâ kapalı; bulgular yalnızca kural motorundan geliyor.';
+  browserOk = !!srv.browser;
+  setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır · sunucuda' : 'URL taraması kapalı');
+  setChip('#chip-db', 'off', 'Geçmiş Claude içinde');
+  if (browserOk) {
+    $('#mode-url-card span:not(.tag)').textContent = 'Sayfa sunucudaki tarayıcıda açılır; JavaScript çalıştıktan sonraki gerçek HTML üzerinde kontrast kesin ölçülür.';
+    $('#mode-url-tag').textContent = 'Sunucunuzda çalışır';
+    $('#url-hint').textContent = 'Örnek adres, W3C’nin bilerek erişilemez yaptığı demo sayfasıdır. Yalnızca internetteki adresler taranabilir; yerel ağ adresleri güvenlik nedeniyle engellenir.';
+  } else browserUnavailable();
+  log(`Sunucu modu: tarayıcı ${browserOk ? 'açık' : 'kapalı'}, yapay zekâ ${ai.enabled ? ai.model + (ai.ready ? '' : ' (hazır değil)') : 'kapalı'}`);
+}
+
 /* ---------- Başlangıç ---------- */
 goStage(1);
 setMode('url');
 log('Hazır. Hedefi seçip “Yakalamayı başlat”a basın.');
 (async () => {
   if (!window.claude?.use) {
+    /* Kendi sunucunuzda (Coolify/Docker) çalışıyorsa arka uç özellikleri açılır */
+    const srv = await fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (srv?.mode === 'server') { initServerMode(srv); return; }
     setChip('#chip-claude', 'off', 'Kural motoru modu');
     setChip('#chip-browser', 'off', 'URL taraması Claude içinde');
     setChip('#chip-db', 'off', 'Geçmiş Claude içinde');

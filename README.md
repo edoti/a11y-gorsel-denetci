@@ -35,6 +35,49 @@ Kontrast düzeltmeleri rengin tonunu korur, yalnızca açıklığı değiştirir
 
 Claude, Anthropic API ya da anahtar kullanılmadan, sayfayı açan kişinin claude.ai hesabı üzerinden çalışır. Herkese açık sitede Claude gerektiren adımlarda "Claude ile aç" bağlantısı görünür.
 
+## Üçüncü katman: kendi sunucunuz (Coolify, ücretli API yok)
+
+Aynı uygulama kendi sunucunuzda tüm özellikleriyle çalışır. Yapay zekâ olarak sunucuda [Ollama](https://ollama.com) ile açık kaynak bir görsel model çalışır. Anthropic ya da başka bir ücretli API kullanılmaz, denetlenen sayfalar sunucudan dışarı çıkmaz.
+
+| Özellik | Nasıl çalışır |
+|---|---|
+| Canlı adres taraması | Sayfa sunucudaki Chromium'da (Playwright) açılır. JavaScript çalıştıktan sonraki HTML ve ekran görüntüleri alınır. Kontrast bu gerçek DOM üzerinde **kesin** ölçülür, düzeltmeler bu koda uygulanıp yeniden taranarak doğrulanır. |
+| Yapay zekâ analizi | Ekran görüntüleri ve HTML yerel modele gönderilir. Model alt metin, görsel sorun ve düzeltme önerir. Öneriler aynı güvenlik filtresinden geçer. |
+| Kod düzeltme | Onaylanan düzeltmeler HTML'e uygulanır. Düzeltilmiş HTML, CSS yaması, rapor ve JSON indirilebilir. |
+| Güvenlik | Yerel ağ ve sunucu adresleri taranamaz (SSRF koruması). Ollama dışarıya açılmaz. IP başına saatlik sınır vardır. |
+
+### Coolify ile kurulum
+
+1. Coolify'da **New Resource → Docker Compose** yolunu izleyip bu depoyu seçin. Coolify `docker-compose.yml` dosyasını kendisi bulur.
+2. `web` servisine alan adını verin (ör. `https://a11y.eduoti.com`). Port: `3000`.
+3. İsteğe bağlı ortam değişkenleri:
+
+   | Değişken | Varsayılan | Açıklama |
+   |---|---|---|
+   | `OLLAMA_MODEL` | `gemma3:4b` | Görsel destekli model. 8 GB RAM için `gemma3:4b`, 16 GB ve üzeri için `qwen2.5vl:7b` ya da `gemma3:12b` |
+   | `OLLAMA_TOOLS` | `0` | Model araç çağrısını destekliyorsa `1`: kontrastı model değil kural motorunun aracı ölçer |
+   | `MAX_IMAGES` | `2` | Modele gönderilen ekran görüntüsü sayısı |
+   | `RATE_CHAT_PER_HOUR` / `RATE_CAPTURE_PER_HOUR` | `60` / `30` | IP başına saatlik sınır |
+
+4. **Deploy.** İlk açılışta `ollama-pull` servisi modeli bir kez indirir (gemma3:4b için yaklaşık 3,3 GB). Üst köşedeki rozet "Yapay zekâ hazır" olduğunda kullanıma hazırdır.
+
+GPU yoksa model işlemcide çalışır ve bir analiz birkaç dakika sürebilir. NVIDIA GPU varsa `docker-compose.yml` içindeki `deploy` bloğunu açın.
+
+Coolify olmadan da çalışır:
+
+```bash
+docker compose up -d --build
+```
+
+Yerelde geliştirme (Docker'sız, sistemdeki Chrome ile):
+
+```bash
+cd server && npm install
+PLAYWRIGHT_CHANNEL=chrome OLLAMA_URL=http://localhost:11434 node server.mjs
+```
+
+Aynı `public/index.html` üç yerde de çalışır. Sayfa açıldığında önce Claude'un içinde olup olmadığına, sonra `/api/health` ile kendi sunucusunda olup olmadığına bakar. İkisi de yoksa Cloudflare Pages'teki gibi yalnızca kural motoruyla çalışır.
+
 ## Dosyalar
 
 | Dosya | Açıklama |
@@ -42,6 +85,8 @@ Claude, Anthropic API ya da anahtar kullanılmadan, sayfayı açan kişinin clau
 | `a11y-denetci.html` | Tek kaynak dosya. claude.ai artifact'ı olarak yayınlanır. |
 | `scripts/build.mjs` | Kaynağı Cloudflare için tam bir HTML belgesine çevirir (`public/index.html`). |
 | `public/` | Cloudflare Pages'in yayınladığı klasör: `index.html`, `_headers` (güvenlik başlıkları), `favicon.svg`. |
+| `server/server.mjs` | Kendi sunucunuz için arka uç: statik site, `/api/capture` (Playwright), `/api/chat` (Ollama), `/api/health`. |
+| `Dockerfile`, `docker-compose.yml` | Coolify ya da Docker ile kurulum: uygulama + Ollama + modeli indiren tek seferlik servis. |
 
 Kaynakta değişiklik yaptıktan sonra:
 

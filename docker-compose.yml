@@ -1,0 +1,54 @@
+# A11y Görsel Denetçi · Coolify (Docker Compose) kurulumu
+# Coolify: New Resource → Docker Compose → bu depo. "web" servisine alan adını (ör. https://a11y.eduoti.com) verin.
+# Ollama yalnızca iç ağda çalışır; dışarıya port açılmaz. Model ilk açılışta "ollama-pull" ile bir kez indirilir.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - OLLAMA_URL=http://ollama:11434
+      # Görsel destekli model. Küçük sunucuda gemma3:4b (≈3,3 GB), güçlü sunucuda qwen2.5vl:7b veya gemma3:12b
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma3:4b}
+      # Model araç çağrısını (tool calling) destekliyorsa 1 yapın; kontrastı modele kesin araçla ölçtürür
+      - OLLAMA_TOOLS=${OLLAMA_TOOLS:-0}
+      - OLLAMA_NUM_CTX=${OLLAMA_NUM_CTX:-16384}
+      - MAX_IMAGES=${MAX_IMAGES:-2}
+      - RATE_CHAT_PER_HOUR=${RATE_CHAT_PER_HOUR:-60}
+      - RATE_CAPTURE_PER_HOUR=${RATE_CAPTURE_PER_HOUR:-30}
+      - TRUST_PROXY=1
+    expose:
+      - "3000"
+    depends_on:
+      - ollama
+    # Chromium için paylaşımlı bellek
+    shm_size: "1gb"
+
+  ollama:
+    image: ollama/ollama:0.9.0
+    restart: unless-stopped
+    environment:
+      - OLLAMA_KEEP_ALIVE=15m
+      - OLLAMA_NUM_PARALLEL=1
+    volumes:
+      - ollama-models:/root/.ollama
+    # NVIDIA GPU varsa aşağıdaki bloğu açın (sunucuda nvidia-container-toolkit kurulu olmalı)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ollama-pull:
+    image: ollama/ollama:0.9.0
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull ${OLLAMA_MODEL:-gemma3:4b}"]
+    restart: "no"
+
+volumes:
+  ollama-models:

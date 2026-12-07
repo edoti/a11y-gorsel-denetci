@@ -1,0 +1,17 @@
+{
+  "name": "a11y-gorsel-denetci-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A11y Görsel Denetçi için kendi sunucunuzda çalışan arka uç: statik site, Playwright ile canlı sayfa yakalama, Ollama ile yerel yapay zekâ.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
