@@ -1332,6 +1332,17 @@ async function runDetect(withClaude = true) {
     if (!sample) log('Claude bu görünümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');
     finishDetect(); return;
   }
+  /* Kendi sunucunuzdaki küçük model: tek dev istek yerine kısa, tek işlik görevler */
+  if (serverMode && doc) {
+    ctl = new AbortController(); $('#stop').hidden = false;
+    try { await runTargetedAI(doc, ctl.signal); }
+    catch (e) {
+      const code = e?.code || 'upstream_error';
+      const msg = ERR[code] || e?.message || 'Yapay zekâ adımı tamamlanamadı.';
+      log(msg, code === 'cancelled' ? null : 'err'); setStatus(msg, false); $('#redo-3').hidden = false;
+    } finally { $('#stop').hidden = true; ctl = null; }
+    renderFindings(); finishDetect(); return;
+  }
   ctl = new AbortController(); $('#stop').hidden = false;
   try {
     const lim = await sample.limits().catch(() => null);
@@ -1781,6 +1792,218 @@ function initServerMode(srv) {
     $('#url-hint').textContent = 'Örnek adres, W3C’nin bilerek erişilemez yaptığı demo sayfasıdır. Yalnızca internetteki adresler taranabilir; yerel ağ adresleri güvenlik nedeniyle engellenir.';
   } else browserUnavailable();
   log(`Sunucu modu: tarayıcı ${browserOk ? 'açık' : 'kapalı'}, yapay zekâ ${ai.enabled ? ai.model + (ai.ready ? '' : ' (hazır değil)') : 'kapalı'}`);
+}
+
+/* ---------- Hedefli yapay zekâ görevleri (kendi sunucunuz) ----------
+   Model ihlal aramaz ve saymaz; bu kural motorunun işidir. Model yalnızca kuralın yazamadığı metni yazar:
+   görsel başına alt metin, kontrol başına ad, alan başına etiket. Her istek kısa ve JSON şemasıyla sınırlıdır.
+   Görsel yorumları "inceleme önerisi" olarak gösterilir, ihlal sayısına katılmaz. */
+const AI_LIMITS = { images: 6, names: 6, labels: 4 };
+const compactText = (s, n = 200) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+function guessLang(text) {
+  const t = String(text || '');
+  const tr = (t.match(/[ğışĞİŞçöüÇÖÜ]/g) || []).length, letters = (t.match(/\p{L}/gu) || []).length || 1;
+  return tr / letters > 0.004 ? 'tr' : 'en';
+}
+function contextOf(el) {
+  const box = el.closest('figure, li, td, article, section, p, div') || el.parentElement;
+  const own = compactText(el.closest('a, button')?.textContent, 80);
+  const around = compactText(box?.textContent, 220);
+  const cap = compactText(el.closest('figure')?.querySelector('figcaption')?.textContent, 120);
+  let heading = '';
+  for (let n = el; n && !heading; n = n.parentElement) {
+    let p = n.previousElementSibling;
+    while (p && !heading) { if (/^H[1-4]$/.test(p.tagName)) heading = compactText(p.textContent, 100); else { const hh = p.querySelector?.('h1,h2,h3,h4'); if (hh) heading = compactText(hh.textContent, 100); } p = p.previousElementSibling; }
+  }
+  return [heading && `Yakındaki başlık: "${heading}"`, cap && `Görsel yazısı: "${cap}"`, own && `Kontrol metni: "${own}"`, around && `Çevredeki metin: "${around}"`].filter(Boolean).join('. ');
+}
+/* Bir görseli modele gönderilecek PNG'ye çevirir. Önce tarayıcıda dener; başka siteden gelen görsel
+   tuvali "kirletirse" sunucu görseli indirir (SSRF korumalı), tarayıcı yine burada küçültür. */
+function rasterize(src, max = 512) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || 300, hh = img.naturalHeight || 150, k = Math.min(1, max / Math.max(w, hh));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
+        const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/png').split(',')[1]);
+      } catch (e) { rej(e); }
+    };
+    img.onerror = () => rej(new Error('görsel yüklenemedi'));
+    img.src = src;
+  });
+}
+async function imageB64(el, signal) {
+  const src = el.currentSrc || el.src || '';
+  if (!src) return null;
+  if (src.startsWith('data:')) { try { return await rasterize(src); } catch { return null; } }
+  if (!/^https?:/i.test(src)) return null;
+  try {
+    const r = await apiPost('/api/image', { url: src }, signal);
+    const url = URL.createObjectURL(b64ToBlob(r.b64, r.type));
+    try { return await rasterize(url); } finally { URL.revokeObjectURL(url); }
+  } catch (e) { if (e?.code === 'cancelled') throw e; return null; }
+}
+async function svgB64(svg) {
+  try {
+    const clone = svg.cloneNode(true);
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const color = svg.ownerDocument.defaultView.getComputedStyle(svg).color || '#000';
+    const txt = new XMLSerializer().serializeToString(clone).replace(/currentColor/g, color);
+    return await rasterize('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt), 128);
+  } catch { return null; }
+}
+async function aiAsk(prompt, schema, images, signal) {
+  const t0 = Date.now();
+  const tick = setInterval(() => setStatus(`${aiName} · ${aiAsk.label} (${Math.round((Date.now() - t0) / 1000)} sn)`, true), 1000);
+  try {
+    const r = await apiPost('/api/chat', { messages: [{ role: 'user', content: prompt, images: images?.length ? images : undefined }], format: schema }, signal);
+    if (r.stats) aiAsk.stats.push(r.stats);
+    const j = extractJson(r.message?.content || '');
+    if (!j || typeof j !== 'object') throw { code: 'invalid_json' };
+    return j;
+  } finally { clearInterval(tick); }
+}
+aiAsk.stats = []; aiAsk.label = '';
+const SCHEMA = {
+  alt: { type: 'object', properties: { decorative: { type: 'boolean' }, alt: { type: 'string', maxLength: 150 } }, required: ['decorative', 'alt'] },
+  label: { type: 'object', properties: { label: { type: 'string', maxLength: 60 } }, required: ['label'] },
+  visual: { type: 'object', properties: { issues: { type: 'array', maxItems: 2, items: { type: 'object', properties: {
+    wcag: { type: 'string', enum: ['1.4.1', '1.4.5'] }, description: { type: 'string', maxLength: 160 }, location: { type: 'string', maxLength: 80 } }, required: ['wcag', 'description', 'location'] } } }, required: ['issues'] }
+};
+const cleanText = s => compactText(s, 150).replace(/^["'“”]+|["'“”]+$/g, '').replace(/^(resim|görsel|fotoğraf|image|picture|photo)( of)?[:,\s-]+/i, '');
+async function runTargetedAI(doc, signal) {
+  const win = doc.defaultView;
+  const lang = (doc.documentElement.getAttribute('lang') || guessLang(doc.body?.innerText)).slice(0, 2).toLowerCase();
+  const langName = lang === 'tr' ? 'Türkçe' : lang === 'en' ? 'İngilizce' : lang;
+  const title = compactText(doc.title, 80) || 'başlıksız';
+  const fixes = [], counts = { alt: 0, name: 0, label: 0 }, skipped = [];
+  aiAsk.stats = [];
+  const add = f => fixes.push({ confidence: 'medium', source: aiName, ...f });
+
+  /* 0 · Kurallarla çözülenler (yapay zekâ gerekmez) */
+  if (S.ruleIssues.some(i => i.kind === 'lang')) add({ type: 'attr', selector: 'html', name: 'lang', value: lang, wcag: '3.1.1', source: 'Kural motoru', confidence: lang === 'tr' ? 'high' : 'low', reason: `Sayfa metninden tahmin edilen dil: ${langName}.` });
+  const fields = [...doc.body.querySelectorAll('input, select, textarea')].filter(el => !(el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) && isVisible(el, win) && !hasLabel(el, doc));
+  const needLabel = [];
+  for (const el of fields) {
+    const ph = el.getAttribute('placeholder')?.trim();
+    if (ph) add({ type: 'attr', selector: cssPath(el), name: 'aria-label', value: ph, wcag: '1.3.1', source: 'Kural motoru', reason: 'Placeholder metni erişilebilir ad olarak kullanıldı. Görünür bir <label> eklemek daha iyidir (3.3.2).' });
+    else needLabel.push(el);
+  }
+
+  /* 1 · Alt metin: görsel başına bir istek, model görselin kendisini görür */
+  const altCache = new Map();
+  let allImgs = [...doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')].filter(el => isVisible(el, win));
+  /* Boşluk/ayraç görselleri (≤ 4 px) modele sorulmadan dekoratif sayılır */
+  allImgs = allImgs.filter(el => {
+    const r = el.getBoundingClientRect();
+    if (el.tagName === 'IMG' && (r.width <= 4 || r.height <= 4 || (el.naturalWidth && el.naturalWidth <= 4) || (el.naturalHeight && el.naturalHeight <= 4)) && !el.closest('a[href], button')) {
+      add({ type: 'attr', selector: cssPath(el), name: 'alt', value: '', wcag: '1.1.1', source: 'Kural motoru', confidence: 'high', reason: 'Boşluk ya da ayraç görseli (en fazla 4 px); dekoratif sayıldı.' });
+      return false;
+    }
+    return true;
+  });
+  const imgs = allImgs.slice(0, AI_LIMITS.images);
+  for (const [k, el] of imgs.entries()) {
+    if (signal.aborted) throw { code: 'cancelled' };
+    aiAsk.label = `alt metin ${k + 1}/${imgs.length}`;
+    const key = (el.currentSrc || el.src || '') + '|' + (el.closest('a[href]')?.getAttribute('href') || '');
+    if (altCache.has(key)) { const c = altCache.get(key); add({ ...c, selector: cssPath(el) }); counts.alt++; continue; }
+    const b64 = await imageB64(el, signal);
+    if (!b64) { skipped.push('görsel alınamadı: ' + compactText(el.getAttribute('src'), 60)); continue; }
+    const link = el.closest('a[href]'), linkOnly = link && !compactText(link.textContent);
+    const prompt = [
+      `Bir web sayfasındaki görsel için alt metin yazıyorsun (WCAG 1.1.1). Sayfa: "${title}".`,
+      contextOf(el),
+      linkOnly ? `Görsel bir bağlantının tek içeriği (adres: ${compactText(link.getAttribute('href'), 80)}). Alt metin bağlantının nereye götürdüğünü anlatmalı.` : '',
+      'Görsel yalnızca süs, ayraç ya da boşluk ise decorative: true ve alt: "" yaz.',
+      `Değilse görselin ne gösterdiğini ${langName} olarak, 125 karakteri geçmeyen tek cümleyle yaz. "Resim", "görsel" gibi kelimelerle başlama, çevredeki metni tekrar etme.`
+    ].filter(Boolean).join('\n');
+    try {
+      const j = await aiAsk(prompt, SCHEMA.alt, [b64], signal);
+      const deco = !!j.decorative && !linkOnly, alt = deco ? '' : cleanText(j.alt);
+      if (!deco && !alt) { skipped.push('boş alt metin'); continue; }
+      const fix = { type: 'attr', selector: cssPath(el), name: 'alt', value: alt, wcag: '1.1.1', reason: deco ? 'Yapay zekâ görseli dekoratif buldu; ekran okuyucu atlar.' : 'Yapay zekâ görselin içeriğine bakarak yazdı. Anlamı doğru mu, kontrol edin.' };
+      add(fix); altCache.set(key, fix);
+      counts.alt++;
+      log(`alt metin › ${deco ? '(dekoratif)' : '“' + alt + '”'}`, 'tool');
+    } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('alt metin yanıtı okunamadı'); }
+  }
+
+  /* 2 · Erişilebilir ad: isimsiz butonlar ve bağlantılar */
+  const named = [...doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')].filter(el => isVisible(el, win) && !accName(el, doc)).slice(0, AI_LIMITS.names);
+  const nameCache = new Map();
+  for (const [k, el] of named.entries()) {
+    if (signal.aborted) throw { code: 'cancelled' };
+    aiAsk.label = `kontrol adı ${k + 1}/${named.length}`;
+    const nkey = compactHtml(el.outerHTML).replace(/\s+/g, ' ');
+    if (nameCache.has(nkey)) { add({ ...nameCache.get(nkey), selector: cssPath(el) }); counts.name++; continue; }
+    const svg = el.querySelector('svg'), img = el.querySelector('img');
+    const b64 = svg ? await svgB64(svg) : img ? await imageB64(img, signal) : null;
+    const kind = el.tagName === 'A' ? 'bağlantı' : 'buton';
+    const prompt = [
+      `Bir web sayfasında erişilebilir adı olmayan bir ${kind} var (WCAG ${kind === 'bağlantı' ? '2.4.4' : '4.1.2'}). Sayfa: "${title}".`,
+      `HTML: ${compactHtml(el.outerHTML).slice(0, 300)}`,
+      el.getAttribute('href') ? `Bağlantı adresi: ${compactText(el.getAttribute('href'), 80)}` : '',
+      contextOf(el),
+      b64 ? 'Ekteki görsel bu kontrolün ikonudur.' : '',
+      `Ekran okuyucunun okuyacağı kısa bir ad yaz: ${langName}, 1-4 kelime, kontrolün ne işe yaradığını anlatsın (ör. "Favorilere ekle", "Menüyü aç", "Ana sayfa").`
+    ].filter(Boolean).join('\n');
+    try {
+      const j = await aiAsk(prompt, SCHEMA.label, b64 ? [b64] : null, signal);
+      const label = cleanText(j.label).slice(0, 60);
+      if (!label) { skipped.push('boş ad'); continue; }
+      const fix = { type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag: kind === 'bağlantı' ? '2.4.4' : '4.1.2', reason: 'Yapay zekâ ikon ve bağlamdan yazdı. Kontrolün gerçek işleviyle uyuşuyor mu, kontrol edin.' };
+      add(fix); nameCache.set(nkey, fix);
+      counts.name++;
+      log(`ad › ${kind}: “${label}”`, 'tool');
+    } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('ad yanıtı okunamadı'); }
+  }
+
+  /* 3 · Placeholder'ı da olmayan etiketsiz alanlar */
+  for (const [k, el] of needLabel.slice(0, AI_LIMITS.labels).entries()) {
+    if (signal.aborted) throw { code: 'cancelled' };
+    aiAsk.label = `alan etiketi ${k + 1}/${Math.min(needLabel.length, AI_LIMITS.labels)}`;
+    const prompt = [`Bir web formunda etiketsiz bir alan var (WCAG 1.3.1). Sayfa: "${title}".`, `HTML: ${compactHtml(el.outerHTML).slice(0, 300)}`, contextOf(el),
+      `Alanın amacını anlatan kısa bir etiket yaz: ${langName}, 1-4 kelime (ör. "E-posta adresi", "Arama").`].filter(Boolean).join('\n');
+    try {
+      const j = await aiAsk(prompt, SCHEMA.label, null, signal);
+      const label = cleanText(j.label).slice(0, 60);
+      if (label) { add({ type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag: '1.3.1', reason: 'Yapay zekâ bağlamdan yazdı. Görünür bir <label> eklemek daha iyidir.' }); counts.label++; }
+    } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('etiket yanıtı okunamadı'); }
+  }
+
+  /* 4 · Görsel inceleme: yalnızca canlı sayfanın ekran görüntüsü varsa, en çok 2 öneri, ihlal sayılmaz */
+  const shots = S.liveUrl ? S.capture.shots : (screenshot ? [screenshot] : []);
+  if (shots.length && !signal.aborted) {
+    aiAsk.label = 'görsel inceleme';
+    const prompt = ['Ekteki web sayfası ekran görüntüsüne bak. Yalnızca şu iki sorun türünü ara:',
+      '1.4.1: bir bilginin YALNIZCA renkle verilmesi (ör. zorunlu alanların sadece kırmızıyla gösterilmesi).',
+      '1.4.5: düz metin olarak yazılabilecek metnin görsel içinde verilmesi (logo hariç).',
+      'Emin olmadığın hiçbir şeyi yazma. Sorun yoksa boş liste döndür. En fazla 2 madde, Türkçe.'].join('\n');
+    try {
+      const j = await aiAsk(prompt, SCHEMA.visual, [await blobToB64(shots[0])], signal);
+      S.claudeFindings = (Array.isArray(j.issues) ? j.issues : []).slice(0, 2).filter(v => v && v.description).map(v => ({
+        kind: 'visual', sev: 'review', wcag: ['1.4.1', '1.4.5'].includes(v.wcag) ? v.wcag : '1.4.1', source: aiName + ' (görsel)',
+        title: compactText(v.description, 200), selector: v.location ? compactText(v.location, 100) : null,
+        note: 'Yapay zekâ önerisi: ihlal sayısına katılmaz, ekran görüntüsünde elle doğrulayın.'
+      }));
+    } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('görsel inceleme yanıtı okunamadı'); }
+  }
+
+  const { ok, bad } = normalizeFixes(fixes);
+  S.claudeFixes = ok; S.rejectedFixes = bad;
+  const st = aiAsk.stats, tot = k => st.reduce((a, s) => a + (s[k] || 0), 0);
+  if (st.length) log(`model › ${st.length} istek · girdi ${tot('prompt_tokens')} token (${tot('prompt_sec').toFixed(1)} sn) · çıktı ${tot('output_tokens')} token (${tot('output_sec').toFixed(1)} sn)`, 'ok');
+  for (const s of skipped) log('atlandı › ' + s, 'err');
+  S.claudeSummary = [
+    counts.alt ? `${counts.alt} görsel için alt metin` : '', counts.name ? `${counts.name} kontrol için erişilebilir ad` : '', counts.label ? `${counts.label} alan için etiket` : ''
+  ].filter(Boolean).join(', ');
+  S.claudeSummary = (S.claudeSummary ? S.claudeSummary + ' yazıldı. ' : 'Yapay zekânın yazacağı metin gerekmedi. ') +
+    (S.claudeFindings.length ? `${S.claudeFindings.length} görsel inceleme önerisi var (ihlal sayısına katılmaz). ` : '') +
+    'Yapay zekânın yazdığı her metni düzeltme planında kontrol edin.';
+  $('#claude-summary').replaceChildren(h('strong', {}, `${aiName} katkısı`), S.claudeSummary); $('#claude-summary').hidden = false;
 }
 
 /* ---------- Başlangıç ---------- */

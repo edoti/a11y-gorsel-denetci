@@ -18,12 +18,13 @@ const OLLAMA_URL = (env.OLLAMA_URL || '').replace(/\/+$/, '');
 const MODEL = env.OLLAMA_MODEL || 'gemma3:4b';
 const MODEL_TOOLS = env.OLLAMA_TOOLS === '1';
 const NUM_CTX = Number(env.OLLAMA_NUM_CTX) || 16384;
+const NUM_THREAD = Number(env.OLLAMA_NUM_THREAD) || undefined;
 const MAX_IMAGES = Math.min(Number(env.MAX_IMAGES) || 3, 6);
 const BROWSER_ENABLED = env.BROWSER !== '0';
 const CHANNEL = env.PLAYWRIGHT_CHANNEL || undefined;
 const ALLOW_PRIVATE = env.ALLOW_PRIVATE_TARGETS === '1';
 const TRUST_PROXY = env.TRUST_PROXY !== '0';
-const RATE = { chat: Number(env.RATE_CHAT_PER_HOUR) || 60, capture: Number(env.RATE_CAPTURE_PER_HOUR) || 30 };
+const RATE = { chat: Number(env.RATE_CHAT_PER_HOUR) || 300, capture: Number(env.RATE_CAPTURE_PER_HOUR) || 30, image: Number(env.RATE_IMAGE_PER_HOUR) || 600 };
 const QUEUE_MAX = Number(env.AI_QUEUE_MAX) || 4;
 const AI_TIMEOUT_MS = (Number(env.AI_TIMEOUT_SEC) || 900) * 1000;
 
@@ -240,14 +241,21 @@ function sanitizeChat(body) {
     type: 'function',
     function: { name: String(t.name).slice(0, 64), description: String(t.description || '').slice(0, 1000), parameters: t.inputSchema || { type: 'object', properties: {} } }
   })) : undefined;
-  return { messages, tools, json: body.format === 'json' };
+  /* Yapılandırılmış çıktı: küçük modellerin JSON'u bozmasını önlemek için Ollama'ya JSON şeması verilir */
+  let format;
+  if (body.format && typeof body.format === 'object') {
+    const txt = JSON.stringify(body.format);
+    if (txt.length > 4000) throw new HttpError(400, 'bad_request', 'JSON şeması çok büyük.');
+    format = JSON.parse(txt);
+  } else if (body.format === 'json') format = 'json';
+  return { messages, tools, format };
 }
 async function chat(body, signal) {
   if (!OLLAMA_URL) throw new HttpError(503, 'ai_disabled', 'Bu sunucuda yapay zekâ kapalı.');
-  const { messages, tools, json } = sanitizeChat(body);
+  const { messages, tools, format } = sanitizeChat(body);
   return enqueue(async () => {
     if (signal.aborted) throw new HttpError(499, 'cancelled', 'Durduruldu.');
-    const r = await ollamaPost('/api/chat', { model: MODEL, messages, tools, stream: false, format: json && !tools ? 'json' : undefined, keep_alive: '15m', options: { temperature: 0.2, num_ctx: NUM_CTX } }, signal)
+    const r = await ollamaPost('/api/chat', { model: MODEL, messages, tools, stream: false, format: tools ? undefined : format, keep_alive: '30m', options: { temperature: 0.2, num_ctx: NUM_CTX, num_thread: NUM_THREAD } }, signal)
       .catch(e => {
         if (signal.aborted) throw new HttpError(499, 'cancelled', 'Durduruldu.');
         if (e.code === 'ai_timeout') throw new HttpError(504, 'ai_timeout', `Yapay zekâ ${Math.round(AI_TIMEOUT_MS / 60000)} dakikada yanıt vermedi.`);
@@ -266,6 +274,29 @@ async function chat(body, signal) {
       stats: { prompt_tokens: j.prompt_eval_count, prompt_sec: sec(j.prompt_eval_duration), output_tokens: j.eval_count, output_sec: sec(j.eval_duration), total_sec: sec(j.total_duration) }
     };
   });
+}
+
+/* ---------- Görsel getirme: alt metin için görselin kendisi modele gider ---------- */
+const IMAGE_TYPES = /^image\/(png|jpeg|jpg|gif|webp|svg\+xml|avif|bmp)$/i;
+async function fetchImage({ url }) {
+  let u;
+  try { u = new URL(String(url || '')); } catch { throw new HttpError(400, 'bad_url', 'Geçersiz görsel adresi.'); }
+  for (let hop = 0; hop < 4; hop++) {
+    if (!/^https?:$/.test(u.protocol)) throw new HttpError(400, 'bad_url', 'Yalnızca http(s) görselleri alınır.');
+    if (await isPrivateHost(u.hostname)) throw new HttpError(400, 'private_target', 'Görsel yerel ağdaki bir adreste; alınmadı.');
+    const r = await fetch(u.href, { redirect: 'manual', signal: AbortSignal.timeout(12000), headers: { Accept: 'image/*' } })
+      .catch(() => { throw new HttpError(502, 'image_failed', 'Görsel indirilemedi.'); });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = new URL(r.headers.get('location'), u); continue; }
+    if (!r.ok) throw new HttpError(502, 'image_failed', `Görsel indirilemedi (HTTP ${r.status}).`);
+    const type = (r.headers.get('content-type') || '').split(';')[0].trim();
+    if (!IMAGE_TYPES.test(type)) throw new HttpError(415, 'not_image', 'Adres bir görsel döndürmedi.');
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > 5_000_000) throw new HttpError(413, 'too_large', 'Görsel 5 MB’tan büyük.');
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 5_000_000) throw new HttpError(413, 'too_large', 'Görsel 5 MB’tan büyük.');
+    return { type, b64: buf.toString('base64') };
+  }
+  throw new HttpError(502, 'image_failed', 'Çok fazla yönlendirme.');
 }
 
 /* ---------- statik dosyalar ---------- */
@@ -295,6 +326,11 @@ const server = http.createServer(async (req, res) => {
       rateLimit(clientIp(req), 'capture');
       const body = await readJson(req, 64 * 1024);
       return send(res, 200, await capture(body), { 'Cache-Control': 'no-store' });
+    }
+    if (pathname === '/api/image' && req.method === 'POST') {
+      if (!BROWSER_ENABLED) throw new HttpError(503, 'browser_disabled', 'Bu sunucuda dış kaynak alma kapalı.');
+      rateLimit(clientIp(req), 'image');
+      return send(res, 200, await fetchImage(await readJson(req, 8 * 1024)), { 'Cache-Control': 'no-store' });
     }
     if (pathname === '/api/chat' && req.method === 'POST') {
       rateLimit(clientIp(req), 'chat');
