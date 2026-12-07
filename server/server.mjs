@@ -4,6 +4,7 @@
 // - POST /api/chat    : İsteği yerel Ollama'ya iletir (ücretli API yok, veri sunucudan çıkmaz)
 // - GET  /api/health  : Ön yüz hangi özelliklerin açık olduğunu buradan öğrenir
 import http from 'node:http';
+import https from 'node:https';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -141,6 +142,13 @@ async function capture({ url, slices }) {
     const resp = await page.goto(u.href, { waitUntil: 'load', timeout: 30000 }).catch(e => { throw new HttpError(502, 'nav_failed', 'Sayfa açılamadı: ' + String(e.message || e).split('\n')[0].slice(0, 160)); });
     await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => null);
     const finalUrl = page.url();
+    /* Bot koruması (Cloudflare "Just a moment", erişim engeli vb.) sayfanın kendisi yerine denetlenmesin.
+       Koruma aşılmaya çalışılmaz; kullanıcı kaynak kod moduna yönlendirilir. */
+    const pageTitle = (await page.title().catch(() => '')) || '';
+    const status = resp?.status() ?? 0;
+    if ([401, 403, 429, 503].includes(status) || /just a moment|bir dakika lütfen|attention required|access denied|erişim engellendi|captcha|checking your browser|ddos-guard/i.test(pageTitle)) {
+      throw new HttpError(422, 'blocked_by_site', `Site otomatik taramayı engelledi (HTTP ${status || '?'}${pageTitle ? ', “' + pageTitle.slice(0, 60) + '”' : ''}). Bu sayfa için sayfanın HTML kaynağını “Kaynak kod” modunda yapıştırın.`);
+    }
     if (await isPrivateHost(new URL(finalUrl).hostname, cache)) throw new HttpError(400, 'private_target', 'Sayfa yerel ağdaki bir adrese yönlendirdi; taranmadı.');
     const shots = [];
     for (let k = 0; k < n; k++) {
@@ -175,6 +183,32 @@ async function aiStatus() {
     } catch { modelInfo = { at: Date.now(), ready: false, error: 'ollama_unreachable' }; }
   }
   return { enabled: true, model: MODEL, tools: MODEL_TOOLS, maxImages: MAX_IMAGES, ready: modelInfo.ready, error: modelInfo.error };
+}
+/* Ollama'ya düz http isteği. Node'un fetch'i (undici) yanıt başlığı için 300 sn sonra vazgeçer;
+   işlemcide çalışan model bundan uzun sürebildiği için zaman aşımını burada kendimiz yönetiriz. */
+function ollamaPost(path, body, signal) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(OLLAMA_URL + path);
+    const data = Buffer.from(JSON.stringify(body));
+    const lib = u.protocol === 'https:' ? https : http;
+    const req = lib.request(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': data.length } }, res => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => {
+        clearTimeout(timer);
+        let json = {};
+        try { json = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { /* boş */ }
+        resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json });
+      });
+      res.on('error', reject);
+    });
+    const timer = setTimeout(() => { req.destroy(Object.assign(new Error('timeout'), { code: 'ai_timeout' })); }, AI_TIMEOUT_MS);
+    const onAbort = () => { clearTimeout(timer); req.destroy(Object.assign(new Error('aborted'), { code: 'cancelled' })); };
+    signal.addEventListener('abort', onAbort, { once: true });
+    req.on('error', e => { clearTimeout(timer); signal.removeEventListener('abort', onAbort); reject(e); });
+    req.on('close', () => signal.removeEventListener('abort', onAbort));
+    req.end(data);
+  });
 }
 let queue = Promise.resolve(), waiting = 0;
 function enqueue(fn) {
@@ -213,19 +247,24 @@ async function chat(body, signal) {
   const { messages, tools, json } = sanitizeChat(body);
   return enqueue(async () => {
     if (signal.aborted) throw new HttpError(499, 'cancelled', 'Durduruldu.');
-    const timeout = AbortSignal.timeout(AI_TIMEOUT_MS);
-    const r = await fetch(OLLAMA_URL + '/api/chat', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.any([signal, timeout]),
-      body: JSON.stringify({ model: MODEL, messages, tools, stream: false, format: json && !tools ? 'json' : undefined, keep_alive: '15m', options: { temperature: 0.2, num_ctx: NUM_CTX } })
-    }).catch(e => { throw signal.aborted ? new HttpError(499, 'cancelled', 'Durduruldu.') : new HttpError(502, 'ollama_unreachable', 'Yapay zekâ sunucusuna (Ollama) ulaşılamadı.'); });
-    const j = await r.json().catch(() => ({}));
+    const r = await ollamaPost('/api/chat', { model: MODEL, messages, tools, stream: false, format: json && !tools ? 'json' : undefined, keep_alive: '15m', options: { temperature: 0.2, num_ctx: NUM_CTX } }, signal)
+      .catch(e => {
+        if (signal.aborted) throw new HttpError(499, 'cancelled', 'Durduruldu.');
+        if (e.code === 'ai_timeout') throw new HttpError(504, 'ai_timeout', `Yapay zekâ ${Math.round(AI_TIMEOUT_MS / 60000)} dakikada yanıt vermedi.`);
+        throw new HttpError(502, 'ollama_unreachable', 'Yapay zekâ sunucusuna (Ollama) ulaşılamadı.');
+      });
+    const j = r.json;
     if (!r.ok) {
       const msg = String(j.error || '');
       if (/not found|pull/i.test(msg)) throw new HttpError(503, 'model_missing', `Model (${MODEL}) sunucuda yüklü değil. Sunucuda "ollama pull ${MODEL}" çalıştırın.`);
       if (/does not support tools/i.test(msg)) throw new HttpError(400, 'tools_unsupported', 'Seçili model araç çağrısını desteklemiyor; OLLAMA_TOOLS=0 yapın.');
       throw new HttpError(502, 'upstream_error', 'Yapay zekâ hata döndürdü: ' + msg.slice(0, 200));
     }
-    return { message: { role: 'assistant', content: j.message?.content || '', tool_calls: j.message?.tool_calls || undefined }, done_reason: j.done_reason, eval_count: j.eval_count };
+    const sec = ns => ns ? Math.round(ns / 1e8) / 10 : null;
+    return {
+      message: { role: 'assistant', content: j.message?.content || '', tool_calls: j.message?.tool_calls || undefined }, done_reason: j.done_reason,
+      stats: { prompt_tokens: j.prompt_eval_count, prompt_sec: sec(j.prompt_eval_duration), output_tokens: j.eval_count, output_sec: sec(j.eval_duration), total_sec: sec(j.total_duration) }
+    };
   });
 }
 

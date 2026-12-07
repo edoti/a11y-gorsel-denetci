@@ -1192,7 +1192,8 @@ const ERR = {
   ollama_unreachable: 'Sunucudaki yapay zekâya (Ollama) ulaşılamadı. Kural motorunun bulgularıyla devam edebilirsiniz.',
   busy: 'Yapay zekâ başka denetimlerle meşgul. Biraz bekleyip “Yapay zekâ analizini yinele”ye basın.',
   tools_unsupported: 'Sunucudaki model araç çağrısını desteklemiyor (OLLAMA_TOOLS=0 olmalı).',
-  ai_disabled: 'Bu sunucuda yapay zekâ kapalı; yalnızca kural motoru çalışıyor.'
+  ai_disabled: 'Bu sunucuda yapay zekâ kapalı; yalnızca kural motoru çalışıyor.',
+  ai_timeout: 'Yapay zekâ süre sınırında yanıt vermedi. Kural motorunun bulgularıyla devam edebilir ya da yineleyebilirsiniz.'
 };
 const JSON_SHAPE = JSON.stringify({
   summary: '2-4 cümlelik Türkçe özet',
@@ -1706,6 +1707,7 @@ function makeServerSample(ai) {
         let r;
         try { r = await apiPost('/api/chat', { messages, tools: toolDefs, format: 'json' }, opts.signal); }
         finally { clearInterval(tick); }
+        if (r.stats) log(`model › girdi ${r.stats.prompt_tokens ?? '?'} token (${r.stats.prompt_sec ?? '?'} sn), çıktı ${r.stats.output_tokens ?? '?'} token (${r.stats.output_sec ?? '?'} sn)`, 'tool');
         const m = r.message || {};
         if (tools && m.tool_calls?.length) {
           messages.push({ role: 'assistant', content: m.content || '', tool_calls: m.tool_calls });
@@ -1752,7 +1754,6 @@ async function runServerCapture() {
   ck('html', 'done', `${Math.round(r.html.length / 1024)} KB${r.title ? ' · ' + r.title : ''}`);
   S.liveUrl = r.url; S.html = r.html; S.capture.shots = blobs; S.capture.title = r.title || '';
   S.mode = 'html';
-  screenshot = blobs[0] || null;
   $('#s2').textContent = `${blobs.length} görüntü · HTML ${Math.round(r.html.length / 1024)} KB`;
   log('Yakalama tamamlandı; kontrast gerçek DOM üzerinde ölçülecek', 'ok');
   $('#go-3').disabled = false;
