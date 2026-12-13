@@ -1875,11 +1875,73 @@ async function aiAsk(prompt, schema, images, signal) {
 }
 aiAsk.stats = []; aiAsk.label = '';
 const SCHEMA = {
-  alt: { type: 'object', properties: { decorative: { type: 'boolean' }, alt: { type: 'string', maxLength: 150 } }, required: ['decorative', 'alt'] },
+  alt: { type: 'object', properties: { alt: { type: 'string', maxLength: 150 } }, required: ['alt'] },
+  icon: null, /* ICONS tanımlanınca doldurulur */
   label: { type: 'object', properties: { label: { type: 'string', maxLength: 60 } }, required: ['label'] },
   visual: { type: 'object', properties: { issues: { type: 'array', maxItems: 2, items: { type: 'object', properties: {
     wcag: { type: 'string', enum: ['1.4.1', '1.4.5'] }, description: { type: 'string', maxLength: 160 }, location: { type: 'string', maxLength: 80 } }, required: ['wcag', 'description', 'location'] } } }, required: ['issues'] }
 };
+/* İkon sözlüğü: koddaki ipuçları (class, id, href, svg title…) ya da modelin seçtiği şekil → erişilebilir ad.
+   Anahtar kelimeler ipucu metninin kelimeleriyle tam eşleşir; "a+b" iki kelimenin birlikte geçmesi demektir. */
+const ICONS = [
+  ['heart', 'heart fav favs favorite favourite favorites wishlist like kalp favori begen', 'Favorilere ekle', 'Add to favorites'],
+  ['search', 'search magnifier magnifying loupe arama ara', 'Ara', 'Search'],
+  ['close', 'close dismiss xmark times kapat cancel', 'Kapat', 'Close'],
+  ['menu', 'menu hamburger bars burger navbar+toggler nav+toggle', 'Menüyü aç', 'Open menu'],
+  ['cart', 'cart basket sepet shopping+bag', 'Sepet', 'Cart'],
+  ['user', 'user account profile person avatar hesap profil login', 'Hesabım', 'My account'],
+  ['home', 'home house anasayfa', 'Ana sayfa', 'Home'],
+  ['share', 'share paylas', 'Paylaş', 'Share'],
+  ['next', 'next forward ileri sonraki arrow+right chevron+right caret+right angle+right', 'Sonraki', 'Next'],
+  ['prev', 'prev previous back geri onceki arrow+left chevron+left caret+left angle+left', 'Önceki', 'Previous'],
+  ['play', 'play oynat', 'Oynat', 'Play'],
+  ['pause', 'pause duraklat', 'Duraklat', 'Pause'],
+  ['settings', 'settings setting gear cog ayarlar ayar', 'Ayarlar', 'Settings'],
+  ['edit', 'edit pencil duzenle', 'Düzenle', 'Edit'],
+  ['delete', 'delete trash remove bin sil', 'Sil', 'Delete'],
+  ['download', 'download indir', 'İndir', 'Download'],
+  ['mail', 'mail email envelope eposta mailto', 'E-posta gönder', 'Send email'],
+  ['phone', 'phone telephone call tel telefon', 'Telefonla ara', 'Call'],
+  ['plus', 'plus add ekle increase artir', 'Ekle', 'Add'],
+  ['minus', 'minus subtract decrease azalt', 'Azalt', 'Decrease'],
+  ['info', 'info information bilgi', 'Bilgi', 'Information'],
+  ['bell', 'bell notification notifications bildirim', 'Bildirimler', 'Notifications'],
+  ['facebook', 'facebook', 'Facebook', 'Facebook'],
+  ['twitter', 'twitter', 'X (Twitter)', 'X (Twitter)'],
+  ['instagram', 'instagram', 'Instagram', 'Instagram'],
+  ['linkedin', 'linkedin', 'LinkedIn', 'LinkedIn'],
+  ['youtube', 'youtube', 'YouTube', 'YouTube'],
+  ['whatsapp', 'whatsapp', 'WhatsApp', 'WhatsApp'],
+  ['github', 'github', 'GitHub', 'GitHub']
+].map(([id, keys, tr, en]) => ({ id, keys: keys.split(' ').map(k => k.split('+')), tr, en }));
+SCHEMA.icon = { type: 'object', properties: { shape: { type: 'string', enum: [...ICONS.map(i => i.id), 'other'] } }, required: ['shape'] };
+const foldTr = s => String(s || '').toLocaleLowerCase('tr').replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
+/* Kontrolün kodundaki ipuçlarını toplar: kendisinin ve çocuklarının class/id/data-*, svg <title>, <use href>, görsel dosya adı, bağlantı adresi */
+function iconHints(el) {
+  const parts = [];
+  for (const n of [el, ...el.querySelectorAll('*')].slice(0, 12)) {
+    parts.push(n.getAttribute('class'), n.id, n.getAttribute('data-icon'), n.getAttribute('data-testid'), n.getAttribute('name'));
+    const use = n.tagName?.toLowerCase() === 'use' && (n.getAttribute('href') || n.getAttribute('xlink:href'));
+    if (use) parts.push(use.split('#').pop());
+    if (n.tagName?.toLowerCase() === 'title') parts.push(n.textContent);
+    if (n.tagName === 'IMG') parts.push((n.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop().replace(/\.\w+$/, ''));
+  }
+  const href = el.getAttribute('href') || '';
+  if (/^mailto:/i.test(href)) parts.push('mailto');
+  else if (/^tel:/i.test(href)) parts.push('tel');
+  else if (href) { try { const u = new URL(href, 'https://x.invalid/'); parts.push(u.hostname.replace(/^www\./, '').split('.').slice(-2, -1)[0], u.pathname); } catch {} }
+  return foldTr(parts.filter(Boolean).join(' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
+}
+function iconFromHints(el) {
+  const words = new Set(iconHints(el).split(/[^a-z0-9]+/).filter(Boolean));
+  for (const ic of ICONS) {
+    const k = ic.keys.find(ws => ws.every(w => words.has(w)));
+    if (k) return { icon: ic, hint: k.join(' + ') };
+  }
+  const href = el.getAttribute('href');
+  if (el.tagName === 'A' && href && /^(\/|\.\/|index\.html?)$/.test(href.trim())) return { icon: ICONS.find(i => i.id === 'home'), hint: `href="${href.trim()}"` };
+  return null;
+}
 const cleanText = s => compactText(s, 150).replace(/^["'“”]+|["'“”]+$/g, '').replace(/^(resim|görsel|fotoğraf|image|picture|photo)( of)?[:,\s-]+/i, '');
 async function runTargetedAI(doc, signal) {
   const win = doc.defaultView;
@@ -1901,16 +1963,19 @@ async function runTargetedAI(doc, signal) {
   }
 
   /* 1 · Alt metin: görsel başına bir istek, model görselin kendisini görür */
-  const altCache = new Map();
+  const altCache = new Map(), namedByImg = new Set();
   let allImgs = [...doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')].filter(el => isVisible(el, win));
   /* Boşluk/ayraç görselleri (≤ 4 px) modele sorulmadan dekoratif sayılır */
+  /* Dekoratif kararı kural motorunda: küçük model bunu güvenilir veremiyor */
   allImgs = allImgs.filter(el => {
-    const r = el.getBoundingClientRect();
-    if (el.tagName === 'IMG' && (r.width <= 4 || r.height <= 4 || (el.naturalWidth && el.naturalWidth <= 4) || (el.naturalHeight && el.naturalHeight <= 4)) && !el.closest('a[href], button')) {
-      add({ type: 'attr', selector: cssPath(el), name: 'alt', value: '', wcag: '1.1.1', source: 'Kural motoru', confidence: 'high', reason: 'Boşluk ya da ayraç görseli (en fazla 4 px); dekoratif sayıldı.' });
-      return false;
-    }
-    return true;
+    const r = el.getBoundingClientRect(), ctl = el.closest('a[href], button');
+    const deco = el.tagName !== 'IMG' ? null
+      : (r.width <= 4 || r.height <= 4 || (el.naturalWidth && el.naturalWidth <= 4) || (el.naturalHeight && el.naturalHeight <= 4)) && !ctl ? 'Boşluk ya da ayraç görseli (en fazla 4 px).'
+      : /^(presentation|none)$/i.test(el.getAttribute('role') || '') || el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]') ? 'Görsel zaten erişilebilirlik ağacından gizlenmiş (role/aria-hidden).'
+      : ctl && compactText(ctl.textContent) ? `Görsel, kendi metni olan bir ${ctl.tagName === 'A' ? 'bağlantının' : 'butonun'} içinde; alt metin aynı şeyi tekrar ederdi.`
+      : null;
+    if (deco) add({ type: 'attr', selector: cssPath(el), name: 'alt', value: '', wcag: '1.1.1', source: 'Kural motoru', confidence: 'high', reason: deco + ' Dekoratif sayıldı (alt="").' });
+    return !deco;
   });
   const imgs = allImgs.slice(0, AI_LIMITS.images);
   for (const [k, el] of imgs.entries()) {
@@ -1920,52 +1985,65 @@ async function runTargetedAI(doc, signal) {
     if (altCache.has(key)) { const c = altCache.get(key); add({ ...c, selector: cssPath(el) }); counts.alt++; continue; }
     const b64 = await imageB64(el, signal);
     if (!b64) { skipped.push('görsel alınamadı: ' + compactText(el.getAttribute('src'), 60)); continue; }
-    const link = el.closest('a[href]'), linkOnly = link && !compactText(link.textContent);
+    const link = el.closest('a[href], button'), linkOnly = link && !compactText(link.textContent);
+    if (linkOnly) {
+      namedByImg.add(link); /* alt metin kontrole de ad verir; ad adımında ayrıca sorulmaz */
+      const hit = iconFromHints(link);
+      if (hit) { const v = lang === 'tr' ? hit.icon.tr : hit.icon.en; add({ type: 'attr', selector: cssPath(el), name: 'alt', value: v, wcag: '1.1.1', source: 'Kural motoru', reason: `Görsel bir kontrolün tek içeriği; ad koddaki ipucundan çıkarıldı (${hit.hint}). Doğru mu, kontrol edin.` }); counts.alt++; log(`alt metin › “${v}” (koddan)`, 'tool'); continue; }
+    }
     const prompt = [
       `Bir web sayfasındaki görsel için alt metin yazıyorsun (WCAG 1.1.1). Sayfa: "${title}".`,
       contextOf(el),
-      linkOnly ? `Görsel bir bağlantının tek içeriği (adres: ${compactText(link.getAttribute('href'), 80)}). Alt metin bağlantının nereye götürdüğünü anlatmalı.` : '',
-      'Görsel yalnızca süs, ayraç ya da boşluk ise decorative: true ve alt: "" yaz.',
-      `Değilse görselin ne gösterdiğini ${langName} olarak, 125 karakteri geçmeyen tek cümleyle yaz. "Resim", "görsel" gibi kelimelerle başlama, çevredeki metni tekrar etme.`
+      linkOnly ? (link.tagName === 'A' ? `Görsel bir bağlantının tek içeriği (adres: ${compactText(link.getAttribute('href'), 80)}). Alt metin bağlantının nereye götürdüğünü anlatmalı.` : 'Görsel bir butonun tek içeriği. Alt metin butonun ne yaptığını anlatmalı.') : '',
+      `Görselin ne gösterdiğini ${langName} olarak, 125 karakteri geçmeyen tek cümleyle yaz. "Resim", "görsel" gibi kelimelerle başlama, çevredeki metni tekrar etme.`
     ].filter(Boolean).join('\n');
     try {
       const j = await aiAsk(prompt, SCHEMA.alt, [b64], signal);
-      const deco = !!j.decorative && !linkOnly, alt = deco ? '' : cleanText(j.alt);
-      if (!deco && !alt) { skipped.push('boş alt metin'); continue; }
-      const fix = { type: 'attr', selector: cssPath(el), name: 'alt', value: alt, wcag: '1.1.1', reason: deco ? 'Yapay zekâ görseli dekoratif buldu; ekran okuyucu atlar.' : 'Yapay zekâ görselin içeriğine bakarak yazdı. Anlamı doğru mu, kontrol edin.' };
+      const alt = cleanText(j.alt);
+      if (!alt) { skipped.push('boş alt metin'); continue; }
+      const fix = { type: 'attr', selector: cssPath(el), name: 'alt', value: alt, wcag: '1.1.1', reason: 'Yapay zekâ görselin içeriğine bakarak yazdı. Anlamı doğru mu, kontrol edin; görsel yalnızca süsse alt="" yapın.' };
       add(fix); altCache.set(key, fix);
       counts.alt++;
-      log(`alt metin › ${deco ? '(dekoratif)' : '“' + alt + '”'}`, 'tool');
+      log(`alt metin › “${alt}”`, 'tool');
     } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('alt metin yanıtı okunamadı'); }
   }
 
   /* 2 · Erişilebilir ad: isimsiz butonlar ve bağlantılar */
-  const named = [...doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')].filter(el => isVisible(el, win) && !accName(el, doc)).slice(0, AI_LIMITS.names);
+  const named = [...doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')].filter(el => isVisible(el, win) && !accName(el, doc) && !namedByImg.has(el)).slice(0, AI_LIMITS.names);
   const nameCache = new Map();
   for (const [k, el] of named.entries()) {
     if (signal.aborted) throw { code: 'cancelled' };
     aiAsk.label = `kontrol adı ${k + 1}/${named.length}`;
     const nkey = compactHtml(el.outerHTML).replace(/\s+/g, ' ');
     if (nameCache.has(nkey)) { add({ ...nameCache.get(nkey), selector: cssPath(el) }); counts.name++; continue; }
+    const kind = el.tagName === 'A' ? 'bağlantı' : 'buton', wcag = kind === 'bağlantı' ? '2.4.4' : '4.1.2';
+    const nameFix = (label, extra) => { const fix = { type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag, ...extra }; add(fix); nameCache.set(nkey, fix); counts.name++; log(`ad › ${kind}: “${label}”${extra.source === 'Kural motoru' ? ' (koddan)' : ''}`, 'tool'); };
+    /* a) Koddaki ipucu: model gerekmez */
+    const hit = iconFromHints(el);
+    if (hit) { nameFix(lang === 'tr' ? hit.icon.tr : hit.icon.en, { source: 'Kural motoru', reason: `Koddaki ipucundan çıkarıldı (${hit.hint}). Kontrolün gerçek işleviyle uyuşuyor mu, kontrol edin.` }); continue; }
     const svg = el.querySelector('svg'), img = el.querySelector('img');
     const b64 = svg ? await svgB64(svg) : img ? await imageB64(img, signal) : null;
-    const kind = el.tagName === 'A' ? 'bağlantı' : 'buton';
+    /* b) Model yalnızca şekli seçer, ad sözlükten gelir */
+    if (b64) {
+      try {
+        const j = await aiAsk([`Ekteki görsel bir web sayfasındaki ${kind} ikonudur.`, 'Hangi şekli gösterdiğini listeden seç. Listede yoksa ya da emin değilsen "other" seç.'].join('\n'), SCHEMA.icon, [b64], signal);
+        const ic = ICONS.find(i => i.id === j.shape);
+        if (ic) { nameFix(lang === 'tr' ? ic.tr : ic.en, { reason: `Yapay zekâ ikonu "${ic.id}" olarak tanıdı; ad sözlükten geldi. Kontrolün gerçek işleviyle uyuşuyor mu, kontrol edin.` }); continue; }
+      } catch (e) { if (e?.code !== 'invalid_json') throw e; }
+    }
+    /* c) Tanınmayan ikon: bağlamdan serbest ad (görselsiz, hızlı) */
     const prompt = [
       `Bir web sayfasında erişilebilir adı olmayan bir ${kind} var (WCAG ${kind === 'bağlantı' ? '2.4.4' : '4.1.2'}). Sayfa: "${title}".`,
       `HTML: ${compactHtml(el.outerHTML).slice(0, 300)}`,
       el.getAttribute('href') ? `Bağlantı adresi: ${compactText(el.getAttribute('href'), 80)}` : '',
       contextOf(el),
-      b64 ? 'Ekteki görsel bu kontrolün ikonudur.' : '',
       `Ekran okuyucunun okuyacağı kısa bir ad yaz: ${langName}, 1-4 kelime, kontrolün ne işe yaradığını anlatsın (ör. "Favorilere ekle", "Menüyü aç", "Ana sayfa").`
     ].filter(Boolean).join('\n');
     try {
-      const j = await aiAsk(prompt, SCHEMA.label, b64 ? [b64] : null, signal);
+      const j = await aiAsk(prompt, SCHEMA.label, null, signal);
       const label = cleanText(j.label).slice(0, 60);
-      if (!label) { skipped.push('boş ad'); continue; }
-      const fix = { type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag: kind === 'bağlantı' ? '2.4.4' : '4.1.2', reason: 'Yapay zekâ ikon ve bağlamdan yazdı. Kontrolün gerçek işleviyle uyuşuyor mu, kontrol edin.' };
-      add(fix); nameCache.set(nkey, fix);
-      counts.name++;
-      log(`ad › ${kind}: “${label}”`, 'tool');
+      if (!label || /erişilebilir|etiket|label|button|buton/i.test(label)) { skipped.push('anlamlı ad üretilemedi: ' + cssPath(el)); continue; }
+      nameFix(label, { confidence: 'low', reason: 'İkon tanınamadı; yapay zekâ yalnızca kod ve bağlamdan tahmin etti. Kontrolün gerçek işlevine göre düzeltin.' });
     } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('ad yanıtı okunamadı'); }
   }
 
