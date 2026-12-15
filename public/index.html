@@ -135,7 +135,7 @@ button.btn.primary:hover { filter: brightness(1.08); background: var(--accent); 
 button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.88rem; }
 .frame { width: 100%; height: 420px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; display: block; }
-#work { position: absolute; left: -12000px; top: 0; width: 1024px; height: 800px; border: 0; }
+#work, .axe-frame { position: absolute; left: -12000px; top: 0; width: 1024px; height: 800px; border: 0; }
 .note { padding: 10px 12px; border-radius: 8px; background: var(--sunken); font-size: 0.9rem; }
 .note.warn { background: var(--warn-soft); }
 a.cta { color: var(--accent); font-weight: 700; }
@@ -582,7 +582,7 @@ function lineDiff(a, b) {
 const CSS_PROPS = ['color', 'background-color', 'background', 'background-image', 'border', 'border-color', 'border-width', 'border-style',
   'outline', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'text-decoration', 'text-shadow',
   'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding'];
-const ATTRS = ['alt', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'lang', 'title', 'role', 'id', 'for'];
+const ATTRS = ['alt', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'lang', 'title', 'role', 'id', 'for', 'tabindex'];
 function normalizeFixes(list) {
   const ok = [], bad = [];
   for (const f of Array.isArray(list) ? list : []) {
@@ -706,7 +706,10 @@ function setChip(id, state, text) { const c = $(id); c.dataset.state = state; c.
 const CRIT = {
   '1.1.1': 'Metin dışı içerik', '1.3.1': 'Bilgi ve ilişkiler', '1.4.1': 'Renk kullanımı', '1.4.3': 'Kontrast (minimum)', '1.4.5': 'Metin görselleri',
   '1.4.11': 'Metin dışı kontrast', '2.4.4': 'Bağlantı amacı', '2.4.6': 'Başlıklar ve etiketler', '2.4.7': 'Odak görünürlüğü', '2.5.5': 'Hedef boyutu (AAA)', '2.5.8': 'Hedef boyutu (minimum, WCAG 2.2)',
-  '3.1.1': 'Sayfa dili', '3.3.2': 'Etiketler veya talimatlar', '4.1.2': 'Ad, rol, değer'
+  '3.1.1': 'Sayfa dili', '3.3.2': 'Etiketler veya talimatlar', '4.1.2': 'Ad, rol, değer',
+  '1.2.2': 'Altyazılar (önceden kaydedilmiş)', '1.3.2': 'Anlamlı sıra', '1.3.4': 'Yönlendirme', '1.3.5': 'Giriş amacını belirleme', '1.4.2': 'Ses denetimi',
+  '1.4.4': 'Metni yeniden boyutlandırma', '1.4.10': 'Yeniden akış', '1.4.12': 'Metin aralığı', '2.1.1': 'Klavye', '2.2.1': 'Ayarlanabilir süre', '2.2.2': 'Duraklat, durdur, gizle',
+  '2.4.1': 'Blokları atlama', '2.4.2': 'Sayfa başlığı', '2.4.3': 'Odak sırası', '2.5.3': 'Addaki etiket', '3.1.2': 'Bölümlerin dili', '3.3.1': 'Hata tanımlama', '4.1.1': 'Ayrıştırma'
 };
 const SEV = { fail: 'İhlal', warn: 'Uyarı', review: 'İnceleme' };
 const KIND_TITLE = {
@@ -902,6 +905,112 @@ function scanDoc(doc, full) {
   return { issues, checked, passed };
 }
 
+/* ---------- axe-core katmanı ----------
+   axe, yapıştırılan HTML'in kopyası üzerinde ayrı bir çerçevede çalışır: sandbox="allow-scripts" (allow-same-origin YOK),
+   yani çerçeve bu sayfaya erişemez. Sayfanın kendi betikleri etkisizleştirilir; denetlenen şey, kural motorunun gördüğü
+   statik DOM ile aynıdır. Sonuçlar postMessage ile döner. */
+const AXE_CDN_VERSION = '4.14.1';
+let axeSrcP = null;
+function loadAxe() {
+  return axeSrcP ??= (async () => {
+    for (const u of ['vendor/axe.min.js', `https://cdnjs.cloudflare.com/ajax/libs/axe-core/${AXE_CDN_VERSION}/axe.min.js`]) {
+      try { const r = await fetch(u); if (r.ok) { const t = await r.text(); if (/axe\.version|axe\.run/.test(t)) return t.replace(/<\/script/gi, '<\\/script'); } } catch {}
+    }
+    return null;
+  })();
+}
+/* Kural motorunun daha iyi yaptığı ya da parça HTML'de anlamsız olan kurallar */
+const AXE_OFF = ['color-contrast', 'color-contrast-enhanced'];
+const AXE_OFF_FRAGMENT = ['html-has-lang', 'document-title', 'landmark-one-main', 'page-has-heading-one', 'region', 'bypass'];
+/* axe kuralı → kural motorundaki karşılığı (aynı öğe iki kez sayılmasın) */
+const AXE_KIND = { 'image-alt': 'alt', 'input-image-alt': 'alt', 'role-img-alt': 'alt', 'svg-img-alt': 'alt', 'area-alt': 'alt', 'button-name': 'name', 'link-name': 'name', 'input-button-name': 'name', 'label': 'label', 'select-name': 'label', 'html-has-lang': 'lang' };
+const AXE_TR = {
+  'image-alt': 'Görselin alt metni yok', 'input-image-alt': 'Görsel butonun alt metni yok', 'role-img-alt': 'role="img" öğesinin metin alternatifi yok', 'svg-img-alt': 'SVG görselin metin alternatifi yok',
+  'button-name': 'Butonun erişilebilir adı yok', 'link-name': 'Bağlantının erişilebilir adı yok', 'label': 'Form alanının etiketi yok', 'select-name': 'Açılır listenin etiketi yok',
+  'html-has-lang': 'Sayfa dili belirtilmemiş', 'html-lang-valid': 'Sayfa dili geçersiz', 'valid-lang': 'lang değeri geçersiz', 'document-title': 'Sayfa başlığı (<title>) yok',
+  'meta-viewport': 'Yakınlaştırma engellenmiş (meta viewport)', 'meta-refresh': 'Sayfa kendiliğinden yenileniyor', 'tabindex': 'Pozitif tabindex odak sırasını bozuyor',
+  'duplicate-id-aria': 'ARIA ile başvurulan kimlik (id) tekrar ediyor', 'duplicate-id-active': 'Etkin öğelerde kimlik (id) tekrar ediyor', 'frame-title': 'Çerçevenin (iframe) başlığı yok',
+  'list': 'Liste yapısı hatalı (ul/ol içinde li dışı öğe)', 'listitem': 'li öğesi bir listenin içinde değil', 'definition-list': 'Tanım listesi yapısı hatalı', 'dlitem': 'dt/dd öğesi dl içinde değil',
+  'heading-order': 'Başlık düzeyi atlanmış', 'empty-heading': 'Boş başlık', 'page-has-heading-one': 'Sayfada h1 yok', 'landmark-one-main': 'Sayfada main bölgesi yok', 'region': 'İçerik bir bölge (landmark) içinde değil',
+  'bypass': 'İçeriğe atlama yolu yok', 'aria-allowed-attr': 'Bu rolde izin verilmeyen ARIA özniteliği', 'aria-required-attr': 'Zorunlu ARIA özniteliği eksik', 'aria-valid-attr': 'Geçersiz ARIA özniteliği',
+  'aria-valid-attr-value': 'ARIA özniteliğinin değeri geçersiz', 'aria-roles': 'Geçersiz ARIA rolü', 'aria-required-children': 'ARIA rolünün zorunlu alt öğeleri yok', 'aria-required-parent': 'ARIA rolünün zorunlu üst öğesi yok',
+  'aria-hidden-focus': 'aria-hidden içinde odaklanabilir öğe var', 'aria-hidden-body': 'body öğesi aria-hidden', 'aria-command-name': 'ARIA komutunun adı yok', 'aria-input-field-name': 'ARIA giriş alanının adı yok',
+  'aria-toggle-field-name': 'ARIA aç/kapa alanının adı yok', 'aria-progressbar-name': 'İlerleme çubuğunun adı yok', 'aria-dialog-name': 'İletişim kutusunun adı yok', 'aria-tooltip-name': 'İpucunun adı yok',
+  'nested-interactive': 'Etkileşimli öğe iç içe', 'scrollable-region-focusable': 'Kaydırılabilir alan klavyeyle erişilemiyor', 'autocomplete-valid': 'autocomplete değeri geçersiz',
+  'label-title-only': 'Alan yalnızca title ile etiketlenmiş', 'label-content-name-mismatch': 'Görünür etiket erişilebilir adda yok', 'link-in-text-block': 'Metin içindeki bağlantı yalnızca renkle ayrılıyor',
+  'video-caption': 'Videonun altyazısı yok', 'audio-caption': 'Sesin metin karşılığı yok', 'object-alt': 'object öğesinin metin alternatifi yok', 'image-redundant-alt': 'Alt metin çevredeki metni tekrar ediyor',
+  'blink': 'Yanıp sönen içerik', 'marquee': 'Kayan yazı (marquee)', 'server-side-image-map': 'Sunucu taraflı görsel harita', 'landmark-unique': 'Bölge (landmark) adı tekrar ediyor',
+  'landmark-no-duplicate-main': 'Birden çok main bölgesi var', 'landmark-banner-is-top-level': 'banner bölgesi başka bir bölgenin içinde', 'landmark-contentinfo-is-top-level': 'contentinfo bölgesi başka bir bölgenin içinde',
+  'landmark-main-is-top-level': 'main bölgesi başka bir bölgenin içinde', 'landmark-complementary-is-top-level': 'complementary bölgesi başka bir bölgenin içinde', 'presentation-role-conflict': 'Sunum rolü odaklanabilir öğeyle çelişiyor',
+  'target-size': 'Dokunma hedefi çok küçük', 'summary-name': 'summary öğesinin adı yok', 'td-headers-attr': 'Tablo hücresi headers özniteliği hatalı', 'th-has-data-cells': 'Tablo başlığının veri hücresi yok',
+  'empty-table-header': 'Boş tablo başlığı'
+};
+const axeSel = t => (Array.isArray(t) ? t : [t]).map(x => Array.isArray(x) ? x.join(' ') : x).join(' ');
+async function runAxe(html, full) {
+  const src = await loadAxe();
+  if (!src) return { error: 'axe-core yüklenemedi' };
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script').forEach(x => x.setAttribute('type', 'text/x-inert'));
+  for (const el of d.querySelectorAll('*')) for (const a of [...el.attributes]) if (/^on/i.test(a.name) || (/^(href|src|action|formaction)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name);
+  d.querySelectorAll('meta[http-equiv]').forEach(m => { if (/refresh/i.test(m.getAttribute('http-equiv'))) m.setAttribute('http-equiv', 'x-inert'); });
+  const id = 'ax' + Math.random().toString(36).slice(2);
+  const opts = { resultTypes: ['violations'], rules: Object.fromEntries([...AXE_OFF, ...(full ? [] : AXE_OFF_FRAGMENT)].map(r => [r, { enabled: false }])) };
+  const lib = d.createElement('script'); lib.textContent = src;
+  const run = d.createElement('script');
+  run.textContent = `(function(){var id=${JSON.stringify(id)};function send(m){m.axeId=id;parent.postMessage(m,'*')}
+function go(){axe.run(document,${JSON.stringify(opts)}).then(function(r){send({ok:true,version:axe.version,violations:r.violations.map(function(v){return{id:v.id,impact:v.impact,tags:v.tags,help:v.help,helpUrl:v.helpUrl,count:v.nodes.length,
+nodes:v.nodes.slice(0,25).map(function(n){return{target:n.target,html:String(n.html||'').slice(0,200),summary:String(n.failureSummary||'').slice(0,300)}})}})})},function(e){send({ok:false,error:String(e&&e.message||e)})})}
+if(document.readyState==='complete')setTimeout(go,0);else addEventListener('load',go)})()`;
+  d.head.append(lib, run);
+  const doc = full ? '<!DOCTYPE html>\n' + d.documentElement.outerHTML : d.documentElement.outerHTML;
+  const frame = h('iframe', { sandbox: 'allow-scripts', title: 'axe-core çalışma alanı', 'aria-hidden': 'true', tabindex: '-1', class: 'axe-frame' });
+  return new Promise(res => {
+    const done = v => { clearTimeout(timer); removeEventListener('message', onMsg); frame.remove(); res(v); };
+    const onMsg = e => { if (e.source === frame.contentWindow && e.data?.axeId === id) done(e.data.ok ? e.data : { error: e.data.error }); };
+    const timer = setTimeout(() => done({ error: 'axe-core zaman aşımı' }), 30000);
+    addEventListener('message', onMsg);
+    frame.srcdoc = doc;
+    document.body.append(frame);
+  });
+}
+function axeIssues(res, doc, ruleIssues) {
+  const ours = new Map();
+  for (const i of ruleIssues) {
+    if (!ours.has(i.kind)) ours.set(i.kind, new Set());
+    try { doc.querySelectorAll(i.selector).forEach(e => ours.get(i.kind).add(e)); } catch {}
+  }
+  const out = [];
+  for (const v of res.violations || []) {
+    const kind = AXE_KIND[v.id];
+    const nodes = v.nodes.filter(n => {
+      if (!kind) return true;
+      let el = null; try { el = doc.querySelector(axeSel(n.target)); } catch {}
+      return !(el && ours.get(kind)?.has(el));
+    });
+    if (!nodes.length) continue;
+    const sc = v.tags.map(t => t.match(/^wcag(\d)(\d)(\d{1,2})$/)).filter(Boolean).map(m => `${m[1]}.${m[2]}.${m[3]}`);
+    const wcagRule = v.tags.some(t => /^wcag2\d?a{1,2}$/.test(t));
+    const more = v.count - v.nodes.length;
+    const sels = nodes.map(n => axeSel(n.target));
+    out.push({
+      kind: 'axe', axeId: v.id, sev: wcagRule ? 'fail' : 'warn', wcag: sc[0] || '', source: 'axe-core', impact: v.impact,
+      title: AXE_TR[v.id] || v.help, selector: sels[0], nodes: sels, helpUrl: v.helpUrl,
+      text: nodes.length > 1 || more > 0 ? `${nodes.length + Math.max(0, more)} öğe` : nodes[0].html.slice(0, 100),
+      note: [AXE_TR[v.id] ? v.help + '.' : '', wcagRule ? '' : 'WCAG ölçütü değil, en iyi uygulama.', nodes.length > 1 ? 'Öğeler: ' + sels.slice(0, 5).join(' · ') + (sels.length > 5 ? ` (+${sels.length - 5})` : '') : ''].filter(Boolean).join(' ')
+    });
+  }
+  return out;
+}
+/* Kural motoru + axe-core: tek tarama sonucu */
+async function fullScan(doc, html) {
+  const full = isFull(html);
+  const r = scanDoc(doc, full);
+  const ax = await runAxe(html, full).catch(e => ({ error: String(e?.message || e) }));
+  if (ax.violations) { const extra = axeIssues(ax, doc, r.issues); r.axe = { version: ax.version, rules: ax.violations.length, added: extra.length }; r.issues.push(...extra); }
+  else r.axe = { error: ax.error || 'axe-core çalışmadı' };
+  return r;
+}
+
 /* ---------- Düzeltme uygulama ---------- */
 const PSEUDO = /::?(hover|focus-visible|focus-within|focus|active|visited|before|after|placeholder|first-line|first-letter)\b/g;
 function applyFixes(html, fixes) {
@@ -928,12 +1037,17 @@ function applyFixes(html, fixes) {
   }
   return { html: serialize(doc, full), report };
 }
+const AXE_AUTOFIX = {
+  'tabindex': { name: 'tabindex', value: '0', wcag: '2.4.3', reason: 'Pozitif tabindex doğal odak sırasını bozar; 0 yapıldı, öğe klavyeyle erişilebilir kalır.' },
+  'scrollable-region-focusable': { name: 'tabindex', value: '0', wcag: '2.1.1', reason: 'Kaydırılabilir alan klavyeyle odaklanabilsin diye tabindex="0" eklendi.' }
+};
 function deterministicFixes(issues) {
-  return issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
+  const axeFixes = issues.filter(i => i.kind === 'axe' && AXE_AUTOFIX[i.axeId]).flatMap(i => i.nodes.map(sel => ({ type: 'attr', selector: sel, ...AXE_AUTOFIX[i.axeId], confidence: 'high', source: 'Kural motoru (axe-core)' })));
+  return [...axeFixes, ...issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
     type: 'css', selector: i.selector, property: i.suggestion.prop, value: i.suggestion.to, wcag: '1.4.3', confidence: 'high',
     reason: `${i.suggestion.from} → ${i.suggestion.to}: ${fmtRatio(i.ratio)} yerine ${fmtRatio(i.suggestion.ratio)} (gerekli ${i.required}:1). Ton korundu.`,
     source: 'Kural motoru'
-  }));
+  }))];
 }
 let renderSeq = 0;
 function renderIn(frame, html) {
@@ -970,6 +1084,7 @@ function findingEl(i) {
     kids.push(row);
   }
   if (i.note) kids.push(h('p', { class: 'f-note' }, i.note));
+  if (i.helpUrl && /^https:\/\//.test(i.helpUrl)) kids.push(h('p', { class: 'f-note' }, h('a', { href: i.helpUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Kuralın açıklaması (axe-core, İngilizce)')));
   return h('li', { class: 'finding sev-' + i.sev }, kids);
 }
 function allFindings() { return [...S.ruleIssues, ...S.claudeFindings]; }
@@ -1326,15 +1441,17 @@ async function runDetect(withClaude = true) {
   setStatus('Kural motoru tarıyor', true);
   if (S.mode === 'html') {
     doc = await renderIn($('#work'), S.html);
-    S.ruleScan = scanDoc(doc, isFull(S.html));
+    S.ruleScan = await fullScan(doc, S.html);
     S.ruleIssues = S.ruleScan.issues;
+    const ax = S.ruleScan.axe;
+    log(ax.error ? `axe-core çalışmadı (${ax.error}); yalnızca kural motoru kullanılıyor` : `axe-core ${ax.version}: ${ax.rules} kural ihlal edildi, ${ax.added} ek bulgu (kural motorunun bulduklarıyla çakışanlar elendi)`, ax.error ? 'err' : null);
   } else {
     S.ruleScan = null;
     S.ruleIssues = treeRules(S.capture.tree).issues;
   }
   renderFindings();
   const t0 = tally(S.ruleIssues);
-  log(`Kural motoru: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
+  log(`Kural motoru${S.ruleScan?.axe?.version ? ' + axe-core' : ''}: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
   $('#claude-cta').hidden = !!sample;
   if (!withClaude || !sample) {
     if (!sample) log('Claude bu görünümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');
@@ -1458,11 +1575,11 @@ async function runVerify() {
   log(`${fixes.length} onaylı düzeltme işleniyor`);
   if (source) {
     let doc = await renderIn($('#work'), source);
-    R.before = scanDoc(doc, isFull(source));
+    R.before = await fullScan(doc, source);
     let { html: fixed, report } = applyFixes(source, fixes);
     report.push(...rejected);
     doc = await renderIn($('#work'), fixed);
-    let after = scanDoc(doc, isFull(fixed));
+    let after = await fullScan(doc, fixed);
     let t = tally(after.issues);
     log(`Doğrulama 1: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme`, t.fail ? null : 'ok');
     const auto = deterministicFixes(after.issues);
@@ -1470,7 +1587,7 @@ async function runVerify() {
       log(`Kalan ${auto.length} kontrast hatası kural motoruyla kapatılıyor`);
       const r2 = applyFixes(fixed, auto); fixed = r2.html; report.push(...r2.report);
       doc = await renderIn($('#work'), fixed);
-      after = scanDoc(doc, isFull(fixed)); t = tally(after.issues);
+      after = await fullScan(doc, fixed); t = tally(after.issues);
       log(`Doğrulama 2: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme`, t.fail ? null : 'ok');
     }
     for (const r of report.filter(r => r.status !== 'uygulandı')) log(`atlandı › ${r.selector || '?'}: ${r.status}`, 'err');
@@ -1568,7 +1685,7 @@ function buildReport(R) {
   for (const i of R.findingsBefore) L.push(`| ${i.wcag} | ${SEV[i.sev]} | ${mdEsc(i.title || KIND_TITLE[i.kind])} | \`${mdEsc(i.selector || '')}\` | ${i.ratio != null ? fmtRatio(i.ratio) + ' / ' + i.required + ':1' : ''} | ${mdEsc(i.source)} |`);
   L.push('', '## Düzeltmeler', '', '| WCAG | Seçici | Değişiklik | Gerekçe | Güven | Durum |', '|---|---|---|---|---|---|');
   for (const f of R.report) L.push(`| ${f.wcag || ''} | \`${mdEsc(f.selector)}\` | \`${mdEsc(f.type === 'css' ? f.property + ': ' + f.value : f.name + '="' + f.value + '"')}\` | ${mdEsc(f.reason)} | ${f.confidence || ''} | ${f.status} |`);
-  if (R.after && R.after.issues.length) { L.push('', '## Kalan bulgular', ''); for (const i of R.after.issues) L.push(`- ${i.wcag} ${SEV[i.sev]}: ${KIND_TITLE[i.kind]} \`${i.selector}\``); }
+  if (R.after && R.after.issues.length) { L.push('', '## Kalan bulgular', ''); for (const i of R.after.issues) L.push(`- ${i.wcag || '—'} ${SEV[i.sev]}: ${i.title || KIND_TITLE[i.kind]} \`${i.selector}\`${i.source === 'axe-core' ? ' (axe-core)' : ''}`); }
   if (!R.after) L.push('', '## CSS yaması', '', '```css', R.css.trim(), '```');
   return L.join('\n') + '\n';
 }

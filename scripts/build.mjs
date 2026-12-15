@@ -1,6 +1,6 @@
 // a11y-denetci.html (claude.ai artifact kaynağı) → public/index.html (Cloudflare Pages için tam HTML belgesi)
 // Kullanım: node scripts/build.mjs
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,3 +34,15 @@ ${bodyPart}
 mkdirSync(join(root, 'public'), { recursive: true });
 writeFileSync(join(root, 'public', 'index.html'), html);
 console.log(`public/index.html yazıldı (${Math.round(html.length / 1024)} KB)`);
+
+// axe-core: tarayıcıda yalıtılmış bir çerçevede çalıştırılır (public/vendor/axe.min.js).
+// Kaynak server/node_modules; yoksa depodaki kopya kullanılır (Cloudflare Pages derleme yapmaz).
+const axeSrc = join(root, 'server', 'node_modules', 'axe-core', 'axe.min.js');
+const axeDst = join(root, 'public', 'vendor', 'axe.min.js');
+if (existsSync(axeSrc)) {
+  mkdirSync(dirname(axeDst), { recursive: true });
+  copyFileSync(axeSrc, axeDst);
+  const v = JSON.parse(readFileSync(join(root, 'server', 'node_modules', 'axe-core', 'package.json'), 'utf8')).version;
+  writeFileSync(join(root, 'public', 'vendor', 'axe.version'), v + '\n');
+  console.log(`public/vendor/axe.min.js kopyalandı (axe-core ${v})`);
+} else if (!existsSync(axeDst)) console.warn('Uyarı: axe-core bulunamadı; "cd server && npm ci" çalıştırın. axe taraması devre dışı kalır.');
