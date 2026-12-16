@@ -1,5 +1,5 @@
 # A11y Görsel Denetçi · Coolify (Docker Compose) kurulumu
-# Coolify: New Resource → Docker Compose → bu depo. "web" servisine alan adını (ör. https://a11y.eduoti.com) verin.
+# Coolify: New Resource → Docker Compose → bu depo. "web" servisine alan adını (ör. https://denetci.eduoti.com) verin.
 # Ollama yalnızca iç ağda çalışır; dışarıya port açılmaz. Model ilk açılışta "ollama-pull" ile bir kez indirilir.
 services:
   web:

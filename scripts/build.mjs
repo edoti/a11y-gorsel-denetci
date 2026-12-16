@@ -1,4 +1,4 @@
-// a11y-denetci.html (claude.ai artifact kaynağı) → public/index.html (Cloudflare Pages için tam HTML belgesi)
+// a11y-denetci.html (tek kaynak dosya) → public/index.html (yayınlanan tam HTML belgesi)
 // Kullanım: node scripts/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -1,95 +1,112 @@
 # A11y Görsel Denetçi
 
-Web sayfalarındaki erişilebilirlik ihlallerini hem kodu okuyarak hem de sayfanın görüntüsüne bakarak bulan, WCAG 2.1 AA'ya göre düzelten ve düzeltmeyi yeniden tarayarak doğrulayan ajan.
+Web sayfalarındaki erişilebilirlik engellerini bulan, kaynak kodda düzelten ve düzeltmeyi yeniden tarayarak doğrulayan araç. Sayfa hem kodundan hem de tarayıcıda çizilmiş hâlinden incelenir. Ölçülebilen her şeyi kurallar ölçer; yapay zekâ yalnızca yazılması gereken metinlerde (alternatif metin, kontrol adı, alan etiketi) devreye girer. Her düzeltmeyi kullanıcı onaylar.
+
+**Canlı sürüm:** [denetci.eduoti.com](https://denetci.eduoti.com)
 
 > **Proje #25:** Erişilebilirlik (a11y) ihlallerini görsel analiz eden kod düzenleyici
 
+![A11y Görsel Denetçi'nin çalışma yapısı](docs/sistem-yapisi.png)
+
 ## Sorun
 
-Görme engelli ve az gören kullanıcılar, düşük kontrastlı butonlar, alt metni olmayan görseller ve etiketsiz form alanları yüzünden birçok sayfayı kullanamıyor. Gri üzeri beyaz metinli bir "Sepete ekle" butonu tasarımda şık görünse de 2.16:1 kontrastla WCAG'ın istediği 4.5:1'in çok altında kalır.
+Görme engelli ve az gören kullanıcılar düşük kontrastlı düğmeler, alt metni olmayan görseller, etiketsiz form alanları ve görünmeyen klavye odağı yüzünden birçok sayfayı kullanamıyor. Gri üzerine beyaz yazılmış bir "Sepete ekle" düğmesi tasarımda şık görünse de 2.16:1 kontrastla WCAG'nin istediği 4.5:1'in çok altında kalır. axe-core gibi ücretsiz araçlar bu engellerin bir kısmını bulur ama kodu düzeltmez; odak görünürlüğü, klavye erişimi ve dar ekranda yeniden akış gibi davranışa bağlı ölçütleri ise hiç test etmez.
 
-## Çözüm: hibrit doğrulama
+## Nasıl çalışır
 
-| Katman | Görevi | Neden |
+Araç beş aşamada ilerler:
+
+1. **Hedef:** Sayfanın adresi (URL) ya da HTML kaynağı. İsteğe bağlı olarak ekran görüntüsü.
+2. **Yakalama:** Adres verildiyse sunucu sayfayı Playwright ile Chromium'da 1280×800 piksellik pencerede açar, JavaScript çalıştıktan sonraki HTML'i ve kaydırarak 1-4 ekran görüntüsü alır. Kod, tarayıcıda betikleri kapalı bir çerçevede çizilir.
+3. **Tespit:** Üç katman aynı çizilmiş sayfa üzerinde çalışır (aşağıdaki tablo).
+4. **Düzeltme planı:** Kural tabanlı düzeltmeler ve yapay zekânın yazdığı metinler, gerekçesi ve güven düzeyiyle listelenir. Kullanıcı her birini tek tek onaylar.
+5. **Doğrulama ve rapor:** Onaylanan düzeltmeler koda uygulanır, sayfa aynı üç katmanla yeniden taranır. Rapor ihlal sayısını önce ve sonra karşılaştırır, değişen satırları gösterir, düzeltilmiş HTML'i indirmeye sunar.
+
+| Katman | Denetlediği ölçütler | Nasıl |
 |---|---|---|
-| **Kural motoru** (deterministik) | Her metin öğesinin gerçek ön plan ve arka plan rengini tarayıcıda ölçer, WCAG kontrast formülünü uygular. Eksik `alt`, isimsiz buton, etiketsiz alan ve eksik `lang` gibi kontrolleri yapar. | Kontrast oranı kesin bir hesaptır; tahmin edilmemelidir. |
-| **Görsel analiz** (VLM, Claude) | Ekran görüntüsünde kuralların göremediği sorunları bulur: gradyan üstü metin, yalnızca renkle verilen bilgi, görünmeyen odak. Görselin gerçekte ne gösterdiğine bakarak alt metin yazar. Oranı kendisi tahmin etmez, kural motorunun araçlarını (`compute_contrast`, `suggest_color`) çağırır. | Bazı ihlaller yalnızca görüntüde anlaşılır. |
-| **İnsan onayı** | Her düzeltme önerisi onaylanır, düzenlenir ya da reddedilir. | Otomatik düzeltme marka ve içerik kararlarını tek başına vermemeli. |
+| **Kural motoru** | 1.4.3 metin kontrastı, 1.4.11 bileşen kontrastı, 1.1.1 metin alternatifi, 4.1.2 ve 2.4.4 erişilebilir ad, 3.3.2 etiket, 3.1.1 sayfa dili | Tarayıcının hesapladığı stillerden kesin ölçüm: saydamlık ve yarı saydam katmanlar hesaba katılır, erişilebilir ad ARIA kurallarına göre hesaplanır, WCAG muafiyetleri uygulanır. |
+| **axe-core 4.14.1** | ARIA kullanımı, belge yapısı, listeler, başlıklar ve diğer axe kuralları | Ayrı ve yalıtılmış bir çerçevede çalışır. Kontrastı kural motoru ölçtüğü için axe'nin kontrast kuralı kapalıdır; aynı öğe için bulunan sorun bir kez sayılır. |
+| **Tarayıcı testleri** | 2.4.7 odak görünürlüğü, 2.1.1 klavye erişimi, 1.4.10 yeniden akış, 1.4.12 metin aralığı, 2.4.11 odağın örtülmemesi | Davranış çizilmiş sayfada ölçülür: odaklı ve odaksız görünüm karşılaştırılır, çerçeve 320 piksele daraltılır, WCAG metin aralığı uygulanıp kırpılan metin aranır. |
 
-## Süreç
+**Düzeltmeler** yalnızca CSS özelliği ya da öznitelik değiştirir; öğe silinmez, sayfanın JavaScript'ine dokunulmaz. Kontrast düzeltmesi rengin tonunu korur, yalnızca açıklığını değiştirir (ör. düğme arka planı `#B0B0B0` → `#757575`, oran 2.16:1 → 4.60:1). Saydamlık yüzünden soluk görünen metinde önce `opacity` 1 yapılır. Bütün düzeltmeler bir izin listesinden geçer; tehlikeli değerler (`url(`, `@import`, `expression` vb.) reddedilir.
 
-1. **Hedef:** Canlı adres (URL) ya da kaynak kod (HTML)
-2. **Yakalama:** Ekran görüntüleri, erişilebilirlik ağacı, görünür metin
-3. **Tespit:** Kural motoru, ardından Claude görsel analizi
-4. **Düzeltme planı:** Onay kutulu, düzenlenebilir öneriler
-5. **Doğrulama ve rapor:** Düzeltmeler uygulanır, sonuç yeniden taranır; önce/sonra karşılaştırması, kod farkı, CSS yaması ve Markdown rapor üretilir
+**Yapay zekâ** sunucuda [Ollama](https://ollama.com) ile çalışan açık bir modeldir (varsayılan `gemma3:4b`). Ücretli API kullanılmaz, denetlenen sayfalar sunucudan dışarı çıkmaz. Model ihlal aramaz ve saymaz; yalnızca kuralın yazamadığı metni yazar:
 
-Kontrast düzeltmeleri rengin tonunu korur, yalnızca açıklığı değiştirir. Örnek: buton arka planı `#B0B0B0` → `#757575`, oran 2.16:1 → 4.60:1.
+- **Alternatif metin:** Model görselin kendisini, yakındaki başlık ve çevre metinle birlikte görür.
+- **İkonlu kontroller:** Model ikonun şeklini kapalı bir listeden seçer; ad sayfanın diline göre bir sözlükten gelir.
+- **Alan etiketi:** Bağlamdan kısa bir ad yazılır.
+- **Görsel inceleme:** Ekran görüntüsünde yalnızca renkle verilen bilgi (1.4.1) ve görsel içine gömülmüş metin (1.4.5) aranır. En fazla iki öneri verilir; bunlar ihlal sayısına katılmaz.
 
-## İki katmanlı yayın (API anahtarı yok)
+Bir görselin dekoratif olup olmadığına model değil kurallar karar verir; küçük model bu kararı tutarlı veremiyor.
 
-| Katman | Adres | Çalışan özellikler |
-|---|---|---|
-| Herkese açık site | [a11y.eduoti.com](https://a11y.eduoti.com) (Cloudflare Pages) | Kural motoru, kaynak kod denetimi, düzeltme, doğrulama, rapor indirme |
-| Yapay zeka katmanı | [claude.ai artifact](https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2) | Claude görsel analizi, canlı URL taraması, tarama geçmişi |
+## Değerlendirme
 
-Claude, Anthropic API ya da anahtar kullanılmadan, sayfayı açan kişinin claude.ai hesabı üzerinden çalışır. Herkese açık sitede Claude gerektiren adımlarda "Claude ile aç" bağlantısı görünür.
+Araç dört etiketli sette axe-core ve HTML_CodeSniffer ile karşılaştırıldı. Ayrıntılar, yöntem ve sınırlar: [`eval/RESULTS.md`](eval/RESULTS.md).
 
-## Üçüncü katman: kendi sunucunuz (Coolify, ücretli API yok)
+| | A11y Görsel Denetçi | axe-core | HTML_CodeSniffer |
+|---|---|---|---|
+| Elle etiketlenmiş 24 sayfa (odak, klavye, yeniden akış, metin aralığı): yakalanan engel | **9/12** | 1/12 | 0/12 |
+| W3C ACT test örnekleri: yakalanan engel | 99/113 | 99/113 | 34/113 |
+| W3C ACT: temiz sayfada yanlış alarm | 4/227 | 4/227 | 25/227 |
+| Ayrılmış 18 sayfa: yakalanan engel / yanlış alarm | **10/10 · 0/8** | 9/10 · 0/8 | 7/10 · 3/8 |
 
-Aynı uygulama kendi sunucunuzda tüm özellikleriyle çalışır. Yapay zekâ olarak sunucuda [Ollama](https://ollama.com) ile açık kaynak bir görsel model çalışır. Anthropic ya da başka bir ücretli API kullanılmaz, denetlenen sayfalar sunucudan dışarı çıkmaz.
+Otomatik düzeltmeler bağımsız yargıçlarla (axe-core, HTML_CodeSniffer ve ayrı tarayıcı ölçümleri) yeniden ölçüldü. Engel görülen 32 sayfanın 32'sinde düzeltmeden sonra engel kalktı; hiçbir düzeltme yeni bir WCAG ihlali doğurmadı. Ücretsiz araçların hiçbiri kod düzeltmediği için bu ölçüm yalnızca bu araç için anlamlı.
 
-| Özellik | Nasıl çalışır |
-|---|---|
-| Canlı adres taraması | Sayfa sunucudaki Chromium'da (Playwright) açılır. JavaScript çalıştıktan sonraki HTML ve ekran görüntüleri alınır. Kontrast bu gerçek DOM üzerinde **kesin** ölçülür, düzeltmeler bu koda uygulanıp yeniden taranarak doğrulanır. |
-| Yapay zekâ analizi | Ekran görüntüleri ve HTML yerel modele gönderilir. Model alt metin, görsel sorun ve düzeltme önerir. Öneriler aynı güvenlik filtresinden geçer. |
-| Kod düzeltme | Onaylanan düzeltmeler HTML'e uygulanır. Düzeltilmiş HTML, CSS yaması, rapor ve JSON indirilebilir. |
-| Güvenlik | Yerel ağ ve sunucu adresleri taranamaz (SSRF koruması). Ollama dışarıya açılmaz. IP başına saatlik sınır vardır. |
+## Kurulum
 
-### Coolify ile kurulum
+### Coolify
 
 1. Coolify'da **New Resource → Docker Compose** yolunu izleyip bu depoyu seçin. Coolify `docker-compose.yml` dosyasını kendisi bulur.
-2. `web` servisine alan adını verin (ör. `https://a11y.eduoti.com`). Port: `3000`.
+2. `web` servisine alan adını verin (ör. `https://denetci.eduoti.com`). Port: `3000`.
 3. İsteğe bağlı ortam değişkenleri:
 
    | Değişken | Varsayılan | Açıklama |
    |---|---|---|
    | `OLLAMA_MODEL` | `gemma3:4b` | Görsel destekli model. 8 GB RAM için `gemma3:4b`, 16 GB ve üzeri için `qwen2.5vl:7b` ya da `gemma3:12b` |
-   | `OLLAMA_TOOLS` | `0` | Model araç çağrısını destekliyorsa `1`: kontrastı model değil kural motorunun aracı ölçer |
-   | `MAX_IMAGES` | `2` | Modele gönderilen ekran görüntüsü sayısı |
-   | `RATE_CHAT_PER_HOUR` / `RATE_CAPTURE_PER_HOUR` | `60` / `30` | IP başına saatlik sınır |
+   | `OLLAMA_NUM_THREAD` | `6` | Modelin kullanacağı işlemci çekirdeği; sunucudaki vCPU sayısını yazın |
+   | `MAX_IMAGES` | `2` | Bir istekte modele gönderilen en fazla görsel sayısı |
+   | `RATE_CHAT_PER_HOUR` / `RATE_CAPTURE_PER_HOUR` | `300` / `30` | IP başına saatlik yapay zekâ ve sayfa yakalama sınırı |
 
 4. **Deploy.** İlk açılışta `ollama-pull` servisi modeli bir kez indirir (gemma3:4b için yaklaşık 3,3 GB). Üst köşedeki rozet "Yapay zekâ hazır" olduğunda kullanıma hazırdır.
 
-GPU yoksa model işlemcide çalışır ve bir analiz birkaç dakika sürebilir. NVIDIA GPU varsa `docker-compose.yml` içindeki `deploy` bloğunu açın.
+GPU yoksa model işlemcide çalışır; yapay zekâ adımı birkaç dakika sürebilir. NVIDIA GPU varsa `docker-compose.yml` içindeki `deploy` bloğunu açın.
 
-Coolify olmadan da çalışır:
+### Docker
 
 ```bash
 docker compose up -d --build
 ```
 
-Yerelde geliştirme (Docker'sız, sistemdeki Chrome ile):
+### Yerel geliştirme (Docker'sız, sistemdeki Chrome ile)
 
 ```bash
 cd server && npm install
 PLAYWRIGHT_CHANNEL=chrome OLLAMA_URL=http://localhost:11434 node server.mjs
 ```
 
-Aynı `public/index.html` üç yerde de çalışır. Sayfa açıldığında önce Claude'un içinde olup olmadığına, sonra `/api/health` ile kendi sunucusunda olup olmadığına bakar. İkisi de yoksa Cloudflare Pages'teki gibi yalnızca kural motoruyla çalışır.
+### Statik yayın (isteğe bağlı)
+
+`public/` klasörü sunucu olmadan da yayınlanabilir (ör. Cloudflare Pages: build komutu boş, çıktı klasörü `public`). Sayfa açılınca `/api/health` ile sunucu arar; bulamazsa yalnızca kural motoruyla çalışır. Bu sürümde HTML yapıştırılarak denetim, düzeltme ve doğrulama yapılabilir; adresten yakalama ve yapay zekâ adımları sunucu ister.
+
+## Güvenlik
+
+- Denetlenen sayfanın betikleri hiçbir aşamada çalıştırılmaz.
+- Yerel ağa, sunucunun kendisine ya da DNS'te özel IP adresine çıkan adresler taranmaz (SSRF koruması). Denetim sayfanın her alt isteğinde ve her yönlendirmeden sonra yinelenir.
+- Ollama dışarıya açılmaz, yalnızca iç ağda çalışır.
+- IP başına saatlik istek sınırı, yapay zekâ kuyruğu sınırı ve zaman aşımı vardır. Yakalanan HTML 3 MB, görseller 5 MB ile sınırlıdır.
+- Bot korumasıyla karşılaşıldığında koruma aşılmaya çalışılmaz; kullanıcı kaynak kod moduna yönlendirilir.
 
 ## Dosyalar
 
 | Dosya | Açıklama |
 |---|---|
-| `a11y-denetci.html` | Tek kaynak dosya. claude.ai artifact'ı olarak yayınlanır. |
-| `scripts/build.mjs` | Kaynağı Cloudflare için tam bir HTML belgesine çevirir (`public/index.html`). |
-| `public/vendor/axe.min.js` | axe-core (MPL-2.0). Derleme sırasında `server/node_modules` içinden kopyalanır; Cloudflare Pages derleme yapmadığı için depoda da durur. Kural motorunun yanında, yalıtılmış bir çerçevede (`sandbox="allow-scripts"`, aynı köken yok) çalışır. Kontrastı kural motoru ölçtüğü için axe'ın kontrast kuralı kapalıdır; iki motorun aynı öğe için bulduğu sorunlar bir kez sayılır. |
-| Katman 2 (tarayıcı testleri) | Kaynak kodun işlendiği çerçevede ölçülür: klavye odağının görünürlüğü (2.4.7; `:focus` kuralları sınıfa çevrilerek taklit edilir, odak taşınmaz), odağın sabit öğelerin altında kalması (2.4.11), fareyle çalışıp klavyeyle ulaşılamayan öğeler (2.1.1), 320 px'te yatay kaydırma (1.4.10) ve WCAG metin aralığında kırpılan metin (1.4.12). Odak, yeniden akış ve metin aralığı için CSS düzeltmesi önerilir; doğrulama aynı testleri yeniden çalıştırır. |
-| `public/` | Cloudflare Pages'in yayınladığı klasör: `index.html`, `_headers` (güvenlik başlıkları), `favicon.svg`. |
-| `eval/` | Değerlendirme: elle etiketlenmiş 24 sayfa, W3C ACT test örnekleri ve GOV.UK araç denetimi üzerinde Denetçi'yi axe-core ve HTML_CodeSniffer ile karşılaştırır; düzeltmelerin tutup tutmadığını bağımsız ölçümlerle sınar. Sonuçlar: [`eval/RESULTS.md`](eval/RESULTS.md). |
-| `server/server.mjs` | Kendi sunucunuz için arka uç: statik site, `/api/capture` (Playwright), `/api/chat` (Ollama), `/api/health`. |
-| `Dockerfile`, `docker-compose.yml` | Coolify ya da Docker ile kurulum: uygulama + Ollama + modeli indiren tek seferlik servis. |
+| `a11y-denetci.html` | Uygulamanın tek kaynak dosyası: arayüz, kural motoru, tarayıcı testleri, düzeltme ve doğrulama. |
+| `scripts/build.mjs` | Kaynaktan yayınlanacak `public/index.html` dosyasını üretir, axe-core'u `public/vendor/` klasörüne kopyalar. |
+| `public/` | Yayınlanan klasör: `index.html`, `vendor/axe.min.js` (axe-core, MPL-2.0), `_headers` (güvenlik başlıkları), `favicon.svg`. |
+| `server/server.mjs` | Arka uç: statik site, `/api/capture` (Playwright ile sayfa yakalama), `/api/image` (görsel indirme), `/api/chat` (Ollama), `/api/health`. |
+| `Dockerfile`, `docker-compose.yml` | Uygulama + Ollama + modeli indiren tek seferlik servis. |
+| `eval/` | Değerlendirme: etiketli setler (`cases/`, `cases-heldout/`), çalıştırma ve puanlama betikleri, sonuçlar ([`RESULTS.md`](eval/RESULTS.md)). |
+| `docs/` | Sistem yapısı şekli (SVG ve PNG). |
 
 Kaynakta değişiklik yaptıktan sonra:
 
@@ -97,30 +114,16 @@ Kaynakta değişiklik yaptıktan sonra:
 node scripts/build.mjs
 ```
 
-## Cloudflare Pages'e yayın
+Değerlendirmeyi yeniden çalıştırmak için (yaklaşık 15 dakika):
 
-1. Cloudflare panelinde **Workers & Pages → Create → Pages → Connect to Git** yolunu izleyin.
-2. GitHub hesabınızı bağlayıp bu depoyu seçin.
-3. Ayarlar:
-   - **Framework preset:** None
-   - **Build command:** boş bırakın
-   - **Build output directory:** `public`
-4. **Save and Deploy.** Site `https://<proje-adı>.pages.dev` adresinde yayına girer.
-5. Bundan sonra `main` dalına yapılan her push otomatik olarak yeniden yayınlanır.
-
-### Özel alan adı: a11y.eduoti.com
-
-`eduoti.com` aynı Cloudflare hesabında olduğu için DNS kaydı elle girilmez:
-
-1. Pages projesinde **Custom domains → Set up a custom domain** yolunu izleyin.
-2. `a11y.eduoti.com` yazıp **Continue → Activate domain** düğmelerine basın. Cloudflare, `a11y` için `a11y-gorsel-denetci.pages.dev` adresine giden CNAME kaydını kendisi ekler ve SSL sertifikasını verir.
-3. Durum **Active** olunca site `https://a11y.eduoti.com` adresinde açılır.
-
-CNAME kaydını Pages'e eklemeden önce elle girmeyin; aksi halde site 522 hatası verir.
+```bash
+cd eval && npm install && node run.mjs && node score.mjs
+```
 
 ## Standartlar
 
-- **W3C WCAG 2.1 AA:** 1.1.1 metin dışı içerik, 1.3.1 bilgi ve ilişkiler, 1.4.3 kontrast (minimum), 1.4.11 metin dışı kontrast, 2.4.4 bağlantı amacı, 3.1.1 sayfa dili, 4.1.2 ad, rol, değer
+- **W3C WCAG 2.1 AA:** 1.1.1 metin dışı içerik, 1.3.1 bilgi ve ilişkiler, 1.4.3 kontrast (minimum), 1.4.10 yeniden akış, 1.4.11 metin dışı kontrast, 1.4.12 metin aralığı, 2.1.1 klavye, 2.4.4 bağlantı amacı, 2.4.7 odak görünürlüğü, 3.1.1 sayfa dili, 3.3.2 etiketler veya talimatlar, 4.1.2 ad, rol, değer
+- **W3C WCAG 2.2 AA:** 2.4.11 odağın örtülmemesi (minimum)
 - **ADA Title III:** ABD'de kamuya açık işletmelerin siteleri; fiili ölçüt WCAG 2.1 AA
 - **AB Web Erişilebilirlik Direktifi 2016/2102:** EN 301 549 üzerinden WCAG 2.1 AA
 
@@ -129,4 +132,6 @@ Kontrast formülü: `(L1 + 0.05) / (L2 + 0.05)`, burada `L = 0.2126 R + 0.7152 G
 ## Akademik kaynaklar
 
 - W3C, *Web Content Accessibility Guidelines (WCAG) 2.1*, Technical Specifications
+- W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, Technical Specifications
+- W3C, *Accessibility Conformance Testing (ACT) Rules*
 - Rothman et al. (2024), *Transformers for NLP*
