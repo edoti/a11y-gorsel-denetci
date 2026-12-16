@@ -258,7 +258,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     <div>
       <p class="eyebrow">WCAG 2.1 AA · ADA Title III · EN 301 549</p>
       <h1>A11y Görsel Denetçi</h1>
-      <p class="lede">Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, görsel sorunları Claude yakalar, her düzeltmeyi siz onaylarsınız.</p>
+      <p class="lede" id="lede">Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, görsel sorunları Claude yakalar, her düzeltmeyi siz onaylarsınız.</p>
     </div>
     <div class="chips">
       <span class="chip" id="chip-claude" data-state="wait" role="status"><span class="dot"></span><span>Claude kontrol ediliyor</span></span>
@@ -356,7 +356,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
         <div class="drop" id="drop">
           <img id="shot-img" alt="Eklenen ekran görüntüsünün küçük önizlemesi" hidden>
           <div class="drop-text">
-            <span><strong>İsteğe bağlı.</strong> Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Claude bunu görsel analiz için kullanır.</span>
+            <span id="shot-hint"><strong>İsteğe bağlı.</strong> Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Claude bunu görsel analiz için kullanır.</span>
             <div class="row">
               <label class="btn small" for="shot-file">Dosya seç</label>
               <input type="file" id="shot-file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -1935,7 +1935,7 @@ async function showResults(R) {
   $('#fix-rows').replaceChildren(...(R.report.length ? R.report : [null]).map(r => r ? h('tr', {},
     h('td', {}, h('code', {}, r.wcag || '—')), h('td', {}, h('code', {}, r.selector || '—')),
     h('td', {}, h('code', {}, r.type === 'css' ? `${r.property}: ${r.value}` : r.type === 'attr' ? `${r.name}="${r.value}"` : '—')),
-    h('td', {}, r.reason || ''), h('td', {}, r.source || 'Claude'),
+    h('td', {}, r.reason || ''), h('td', {}, r.source || aiName),
     h('td', { class: /uygulandı|yamada/.test(r.status) ? 'st-ok' : 'st-skip' }, r.status + (r.count > 1 ? ` (${r.count} öğe)` : ''))
   ) : h('tr', {}, h('td', { colspan: '6' }, 'Onaylanan düzeltme yok.'))));
   $('#compare').hidden = !R.after;
@@ -2217,7 +2217,10 @@ function initServerMode(srv) {
   $('#claude-cta').textContent = 'Bu sunucuda yapay zekâ kapalı; bulgular yalnızca kural motorundan geliyor.';
   browserOk = !!srv.browser;
   setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır · sunucuda' : 'URL taraması kapalı');
-  setChip('#chip-db', 'off', 'Geçmiş Claude içinde');
+  $('#chip-db').hidden = true; /* tarama geçmişi yalnızca Claude içindeki sürümde var */
+  /* Claude içindeki ilk sürümden kalan metinler: bu sunucuda Claude yok, yerel model var */
+  $('#lede').textContent = 'Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, alt metin ve adları bu sunucudaki yapay zekâ yazar, her düzeltmeyi siz onaylarsınız.';
+  $('#shot-hint').replaceChildren(h('strong', {}, 'İsteğe bağlı.'), ' Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Yapay zekâ bunu renk ve metin görseli incelemesinde kullanır.');
   if (browserOk) {
     $('#mode-url-card span:not(.tag)').textContent = 'Sayfa sunucudaki tarayıcıda açılır; JavaScript çalıştıktan sonraki gerçek HTML üzerinde kontrast kesin ölçülür.';
     $('#mode-url-tag').textContent = 'Sunucunuzda çalışır';
