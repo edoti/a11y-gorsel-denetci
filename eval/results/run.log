@@ -1,9 +1,5 @@
 Chromium 158.0.8127.108 · axe-core 4.14.1 · HTML_CodeSniffer 2.5.1 · 4 işçi
 
-el: 24 sayfa
-  20/24
-  24/24
-
 act: 340 sayfa (20 atlandı)
   20/340
   40/340
@@ -35,5 +31,12 @@ govuk: 142 sayfa
 
 held: 18 sayfa
   18/18
+
+Ham sonuçlar: eval/results/raw.json · özet için: node score.mjs
+Chromium 158.0.8127.108 · axe-core 4.14.1 · HTML_CodeSniffer 2.5.1 · 4 işçi
+
+el: 24 sayfa
+  20/24
+  24/24
 
 Ham sonuçlar: eval/results/raw.json · özet için: node score.mjs

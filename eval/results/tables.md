@@ -1,4 +1,4 @@
-<!-- node score.mjs ile üretildi: 2026-12-16T20:08:26.225Z -->
+<!-- node score.mjs ile üretildi: 2026-12-16T20:28:38.922Z -->
 ## Elle etiketlenmiş set
 
 | Araç | Yakalanan engel (duyarlılık) | Temiz sayfada yanlış alarm | Kesinlik | Uyarılar dahil duyarlılık |
@@ -79,8 +79,8 @@
 
 | Araç | Hata olarak buldu | Hata ya da uyarı olarak buldu | Kaynak |
 |---|---|---|---|
-| Denetçi (tümü) | 32/142 (23%) | 45/142 (32%) | bu çalıştırma |
-| Denetçi, axe’siz | 20/142 (14%) | 25/142 (18%) | bu çalıştırma |
+| Denetçi (tümü) | 33/142 (23%) | 45/142 (32%) | bu çalıştırma |
+| Denetçi, axe’siz | 21/142 (15%) | 25/142 (18%) | bu çalıştırma |
 | axe-core | 25/142 (18%) | 42/142 (30%) | bu çalıştırma |
 | HTML_CodeSniffer | 38/142 (27%) | 58/142 (41%) | bu çalıştırma |
 | WAVE | 25/142 (18%) | 45/142 (32%) | GOV.UK yayımlanmış sonuç |

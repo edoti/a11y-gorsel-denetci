@@ -81,7 +81,7 @@ Kural kırılımı `results/tables.md`'de. Öne çıkanlar:
 
    Metnin çevresini saran yumuşak gölge (hale) zemin olarak hesaba katılıyor; sert alt gölge katılmıyor. Adı `aria-label` ile verilmiş bir düğmedeki 1–2 karakterlik işaret ("X") simge sayılıp 3:1 ile ölçülüyor (1.4.11).
 3. **Opaklık düzeltilmiyordu.** Eski düzeltme, saydam metnin ekranda görünen rengini koyulaştırmaya çalışıyordu; siyah metin için önerdiği renk (#757575) aslında daha açıktı ve engel sürüyordu. Artık önce `opacity` değeri düşük olan öğe (metnin kendisi ya da bir atası) `opacity:1` yapılıyor, yetmezse renk de ayarlanıyor.
-4. **Eksik etiket 1.3.1 olarak işaretleniyordu.** Artık 4.1.2. Eski etiket, aynı öğedeki axe bulgusunu da eliyordu. Ölçüt düzelince başka iki yanlış alarm görünür oldu, onlar da düzeltildi: gizli ya da `role="none"` alanlar atlanıyor. Yalnızca placeholder'ı olan alan artık 4.1.2 hatası değil: placeholder erişilebilir ad veriyor (axe ve ACT de böyle sayıyor). Görünür etiketi olmadığı için 3.3.2 uyarısı veriliyor. Bu yüzden GOV.UK'nin "placeholder var, etiket yok" sayfası hatadan uyarıya geçti.
+4. **Eksik etiket 1.3.1 olarak işaretleniyordu.** Artık 4.1.2. Eski etiket, aynı öğedeki axe bulgusunu da eliyordu. Ölçüt düzelince başka iki yanlış alarm görünür oldu, onlar da düzeltildi: gizli ya da `role="none"` alanlar atlanıyor. Yalnızca placeholder'ı olan alan artık 4.1.2 değil, 3.3.2 hatası: placeholder erişilebilir ad veriyor (axe ve ACT de böyle sayıyor), ama yazmaya başlayınca kaybolduğu için etiket yerine geçmiyor. Bu alanlara artık otomatik düzeltme önerilmiyor. Eskiden placeholder metni `aria-label`'a kopyalanıyordu; adı zaten olan alanda bu hiçbir şeyi değiştirmiyordu. Görünür etiket eklemek tasarım kararı.
 
 | | İlk ölçüm | Düzeltmelerden sonra |
 |---|---|---|
@@ -90,7 +90,7 @@ Kural kırılımı `results/tables.md`'de. Öne çıkanlar:
 | ACT: kural motorunun kendi yanlış alarmı | 20/224 | 0/227 |
 | Ayrılmış set: yakalanan / yanlış alarm | 9/10 · 4/8 | 10/10 · 0/8 |
 | Elle etiketlenmiş set | 9/12 · 0/12 | 9/12 · 0/12 |
-| GOV.UK: hata / hata ya da uyarı | 33 · 45 | 32 · 45 |
+| GOV.UK: hata / hata ya da uyarı | 33 · 45 | 33 · 45 |
 | Düzeltme oranı | 27/28 | 32/32 |
 | Temiz sayfaya önerilen düzeltme | 17/236 | 12/247 |
 
@@ -99,7 +99,8 @@ Kural kırılımı `results/tables.md`'de. Öne çıkanlar:
 **Bunu nasıl okumalı:**
 - ACT'deki iyileşme iyimser bir tahmin; düzeltmeler doğrudan ACT örneklerine bakılarak yazıldı.
 - Ayrılmış set bağımsız kanıt, ama küçük (18 sayfa) ve düzeltmeleri yazan kişi tarafından hazırlandı. Kuralı aşırı geniş yazmayı yakalamak için "hâlâ engel" örnekleri içeriyor: sert gölge, görünen `aria-hidden` metin, rakamlı dizi, odaklanabilir `role="none"` görsel. Bunların hepsi hâlâ yakalanıyor.
-- GOV.UK düzeltmelerde hiç kullanılmadı; orada değişen tek sayfa yukarıdaki placeholder sayfası.
+- Ayrılmış set yazılıp çalıştırıldıktan sonra ACT'deki yanlış alarmlara bakılarak üç değişiklik daha yapıldı: düğmedeki 1–2 karakterlik işaretin 3:1 ile ölçülmesi, placeholder'lı alanın 3.3.2'ye taşınması, gizli ve `role="none"` alanların atlanması. Ayrılmış sette bunlara ait örnek yok, bağımsız olarak doğrulanmadılar. İşaret kuralı tek bir ACT örneğinden çıkarıldı ve "hâlâ engel" karşılığı yok.
+- GOV.UK düzeltmelerde hiç kullanılmadı; sonuçları değişmedi.
 
 Eski motorun ayrılmış setteki sonucu `results/held-eski-motor-*.json` dosyalarında; `node run.mjs --sets held --public <eski derleme>/public --out held-eski-motor-raw.json` ile üretildi.
 
@@ -107,8 +108,8 @@ Eski motorun ayrılmış setteki sonucu `results/held-eski-motor-*.json` dosyala
 
 | Araç | Hata olarak buldu | Hata ya da uyarı olarak buldu | Kaynak |
 |---|---|---|---|
-| Denetçi (tümü) | 32 (%23) | 45 (%32) | bu çalıştırma |
-| Denetçi, axe'siz | 20 (%14) | 25 (%18) | bu çalıştırma |
+| Denetçi (tümü) | 33 (%23) | 45 (%32) | bu çalıştırma |
+| Denetçi, axe'siz | 21 (%15) | 25 (%18) | bu çalıştırma |
 | axe-core 4.14.1 | 25 (%18) | 42 (%30) | bu çalıştırma |
 | HTML_CodeSniffer 2.5.1 | 38 (%27) | 58 (%41) | bu çalıştırma |
 | WAVE | 25 (%18) | 45 (%32) | yayımlanmış, 2017–18 |

@@ -843,13 +843,15 @@ function haloColor(cs, size) {
   return null;
 }
 /* WCAG 1.4.3 muafiyeti: devre dışı bir bileşenin etiketi de etkin olmayan bileşenin parçasıdır */
+let disabledLabelIds = new WeakMap();
 function labelsDisabled(el, doc) {
   const lab = el.closest('label');
   if (lab?.control && isDisabled(lab.control)) return true;
-  for (let n = el; n && n.nodeType === 1 && n !== doc.body; n = n.parentElement) {
-    if (!n.id) continue;
-    for (const t of doc.querySelectorAll('[aria-labelledby]')) if (t.getAttribute('aria-labelledby').split(/\s+/).includes(n.id) && isDisabled(t)) return true;
-  }
+  /* Devre dışı kontrollerin aria-labelledby ile başvurduğu kimlikler: belge başına bir kez toplanır */
+  let ids = disabledLabelIds.get(doc);
+  if (!ids) { ids = new Set([...doc.querySelectorAll('[aria-labelledby]')].filter(isDisabled).flatMap(t => t.getAttribute('aria-labelledby').split(/\s+/))); disabledLabelIds.set(doc, ids); }
+  if (!ids.size) return false;
+  for (let n = el; n && n.nodeType === 1 && n !== doc.body; n = n.parentElement) if (n.id && ids.has(n.id)) return true;
   return false;
 }
 /* Harf ya da rakam içermeyen dizi (ör. "----====***") dil metni değildir; 1.4.3 kapsamı dışında */
@@ -914,7 +916,7 @@ function styleSig(el, win) {
   sigCache.set(el, s); return s;
 }
 function scanDoc(doc, full) {
-  sigCache = new WeakMap();
+  sigCache = new WeakMap(); disabledLabelIds = new WeakMap();
   const win = doc.defaultView;
   const issues = []; let checked = 0, passed = 0;
   const seen = new Set();
@@ -971,9 +973,9 @@ function scanDoc(doc, full) {
   for (const el of doc.body.querySelectorAll('input, select, textarea')) {
     if (el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) continue;
     if (!isVisible(el, win) || hiddenFromAT(el) || presentational(el) || hasLabel(el, doc)) continue;
-    /* Placeholder erişilebilir ad verir (4.1.2 karşılanır) ama görünür etiket değildir: 3.3.2 uyarısı */
+    /* Placeholder erişilebilir ad verir (4.1.2 karşılanır) ama görünür etiket değildir: 3.3.2 ihlali */
     const ph = squash(el.getAttribute('placeholder'));
-    push({ kind: 'label', sev: ph ? 'warn' : 'fail', wcag: ph ? '3.3.2' : '4.1.2', selector: selectorFor(el, doc, x => !hasLabel(x, doc) && !squash(x.getAttribute('placeholder')) === !ph),
+    push({ kind: 'label', sev: 'fail', wcag: ph ? '3.3.2' : '4.1.2', selector: selectorFor(el, doc, x => !hasLabel(x, doc) && !squash(x.getAttribute('placeholder')) === !ph),
       text: ph ? 'placeholder: ' + ph : el.outerHTML.slice(0, 80), note: ph ? 'Placeholder yazmaya başlayınca kaybolur; görünür bir etiket gerekir.' : 'Ekran okuyucu alanın ne istediğini söyleyemez.' });
   }
   if (full && !doc.documentElement.getAttribute('lang')?.trim())
