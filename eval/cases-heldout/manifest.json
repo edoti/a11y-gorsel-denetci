@@ -1,0 +1,167 @@
+[
+ {
+  "id": "img-labelledby-multi",
+  "file": "img-labelledby-multi.html",
+  "sc": [
+   "1.1.1"
+  ],
+  "expected": "passed",
+  "title": "Görsel: aria-labelledby iki kimliğe bağlı"
+ },
+ {
+  "id": "img-labelledby-missing",
+  "file": "img-labelledby-missing.html",
+  "sc": [
+   "1.1.1"
+  ],
+  "expected": "failed",
+  "title": "Görsel: aria-labelledby olmayan kimliğe bağlı"
+ },
+ {
+  "id": "img-aria-hidden-parent",
+  "file": "img-aria-hidden-parent.html",
+  "sc": [
+   "1.1.1"
+  ],
+  "expected": "passed",
+  "title": "Görsel: aria-hidden kapsayıcı içinde"
+ },
+ {
+  "id": "img-role-none-focusable",
+  "file": "img-role-none-focusable.html",
+  "sc": [
+   "1.1.1"
+  ],
+  "expected": "failed",
+  "title": "Görsel: role=\"none\" ama odaklanabilir"
+ },
+ {
+  "id": "img-title-blank",
+  "file": "img-title-blank.html",
+  "sc": [
+   "1.1.1"
+  ],
+  "expected": "failed",
+  "title": "Görsel: title yalnızca boşluk"
+ },
+ {
+  "id": "link-svg-title",
+  "file": "link-svg-title.html",
+  "sc": [
+   "2.4.4",
+   "4.1.2"
+  ],
+  "expected": "passed",
+  "title": "Bağlantı: SVG içinde title"
+ },
+ {
+  "id": "link-only-hidden-icon",
+  "file": "link-only-hidden-icon.html",
+  "sc": [
+   "2.4.4",
+   "4.1.2"
+  ],
+  "expected": "failed",
+  "title": "Bağlantı: tek içerik aria-hidden simge"
+ },
+ {
+  "id": "link-sr-only-text",
+  "file": "link-sr-only-text.html",
+  "sc": [
+   "2.4.4",
+   "4.1.2"
+  ],
+  "expected": "passed",
+  "title": "Bağlantı: görsel olarak gizli metin"
+ },
+ {
+  "id": "button-display-none-text",
+  "file": "button-display-none-text.html",
+  "sc": [
+   "4.1.2"
+  ],
+  "expected": "failed",
+  "title": "Buton: metni display:none"
+ },
+ {
+  "id": "button-img-alt",
+  "file": "button-img-alt.html",
+  "sc": [
+   "4.1.2"
+  ],
+  "expected": "passed",
+  "title": "Buton: içindeki görselin alt metni var"
+ },
+ {
+  "id": "contrast-opacity-ancestor",
+  "file": "contrast-opacity-ancestor.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "failed",
+  "title": "Kontrast: atadaki opacity metni soluklaştırıyor"
+ },
+ {
+  "id": "contrast-drop-shadow",
+  "file": "contrast-drop-shadow.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "failed",
+  "title": "Kontrast: sert alt gölge haleye dönüşmez"
+ },
+ {
+  "id": "contrast-halo",
+  "file": "contrast-halo.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "passed",
+  "title": "Kontrast: koyu hale metni zeminden ayırıyor"
+ },
+ {
+  "id": "contrast-label-for-disabled",
+  "file": "contrast-label-for-disabled.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "passed",
+  "title": "Kontrast: devre dışı alanın for ile bağlı etiketi"
+ },
+ {
+  "id": "contrast-aria-hidden-visible",
+  "file": "contrast-aria-hidden-visible.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "failed",
+  "title": "Kontrast: aria-hidden ama görünen soluk metin"
+ },
+ {
+  "id": "contrast-symbols-digits",
+  "file": "contrast-symbols-digits.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "failed",
+  "title": "Kontrast: rakam içeren dizi dil metnidir"
+ },
+ {
+  "id": "label-aria-labelledby",
+  "file": "label-aria-labelledby.html",
+  "sc": [
+   "4.1.2"
+  ],
+  "expected": "passed",
+  "title": "Etiket: aria-labelledby ile ad"
+ },
+ {
+  "id": "label-select-none",
+  "file": "label-select-none.html",
+  "sc": [
+   "4.1.2"
+  ],
+  "expected": "failed",
+  "title": "Etiket: açılır listenin adı yok"
+ }
+]
