@@ -1,0 +1,338 @@
+{
+ "meta": {
+  "date": "2026-12-16T19:57:37.702Z",
+  "chromium": "158.0.8127.108",
+  "axe": "4.14.1",
+  "htmlcs": "2.5.1",
+  "denetciBuild": "4.14.1"
+ },
+ "el": null,
+ "held": {
+  "overall": {
+   "denetci": {
+    "fail": {
+     "tp": 9,
+     "fn": 1,
+     "fp": 4,
+     "tn": 4,
+     "recall": 0.9,
+     "fpr": 0.5,
+     "precision": 0.6923076923076923
+    },
+    "withWarnings": {
+     "tp": 9,
+     "fn": 1,
+     "fp": 4,
+     "tn": 4,
+     "recall": 0.9,
+     "fpr": 0.5,
+     "precision": 0.6923076923076923
+    }
+   },
+   "denetci-oz": {
+    "fail": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 4,
+     "tn": 4,
+     "recall": 0.7,
+     "fpr": 0.5,
+     "precision": 0.6363636363636364
+    },
+    "withWarnings": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 4,
+     "tn": 4,
+     "recall": 0.7,
+     "fpr": 0.5,
+     "precision": 0.6363636363636364
+    }
+   },
+   "axe": {
+    "fail": {
+     "tp": 9,
+     "fn": 1,
+     "fp": 0,
+     "tn": 8,
+     "recall": 0.9,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "htmlcs": {
+    "fail": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 3,
+     "tn": 5,
+     "recall": 0.7,
+     "fpr": 0.375,
+     "precision": 0.7
+    },
+    "withWarnings": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 3,
+     "tn": 5,
+     "recall": 0.7,
+     "fpr": 0.375,
+     "precision": 0.7
+    }
+   }
+  },
+  "groups": {
+   "1.1.1": {
+    "denetci": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 2,
+     "tn": 0,
+     "recall": 1,
+     "fpr": 1,
+     "precision": 0.6
+    },
+    "denetci-oz": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 2,
+     "tn": 0,
+     "recall": 1,
+     "fpr": 1,
+     "precision": 0.6
+    },
+    "axe": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 1,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0.5,
+     "precision": 0.75
+    }
+   },
+   "1.4.3": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 2,
+     "tn": 0,
+     "recall": 1,
+     "fpr": 1,
+     "precision": 0.6666666666666666
+    },
+    "denetci-oz": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 2,
+     "tn": 0,
+     "recall": 1,
+     "fpr": 1,
+     "precision": 0.6666666666666666
+    },
+    "axe": {
+     "tp": 3,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 1,
+     "fp": 2,
+     "tn": 0,
+     "recall": 0.75,
+     "fpr": 1,
+     "precision": 0.6
+    }
+   },
+   "2.4.4": {
+    "denetci": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "4.1.2": {
+    "denetci": {
+     "tp": 1,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0.5,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 1,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0.5,
+     "fpr": 0,
+     "precision": 1
+    }
+   }
+  }
+ },
+ "act": null,
+ "actSkipped": 0,
+ "govuk": null,
+ "fix": {
+  "pages": 4,
+  "verifiable": 4,
+  "fixed": 3,
+  "partial": 0,
+  "regressions": 0,
+  "list": [
+   {
+    "set": "held",
+    "id": "contrast-opacity-ancestor",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [
+     "1.4.3"
+    ],
+    "reg": [],
+    "status": "kaldı"
+   },
+   {
+    "set": "held",
+    "id": "contrast-drop-shadow",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-aria-hidden-visible",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-symbols-digits",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   }
+  ],
+  "bySC": {
+   "1.4.3": {
+    "n": 4,
+    "fixed": 3
+   }
+  },
+  "cleanPages": 8,
+  "cleanTouched": 2,
+  "cleanSC": {
+   "1.4.3": 2
+  },
+  "cleanList": [
+   {
+    "id": "contrast-halo",
+    "fixes": [
+     "Kural motoru|1.4.3|body > main > p|background-color=#767676"
+    ]
+   },
+   {
+    "id": "contrast-label-for-disabled",
+    "fixes": [
+     "Kural motoru|1.4.3|body > main > label|color=#757575"
+    ]
+   }
+  ]
+ },
+ "judges": {
+  "ok": 0,
+  "n": 0
+ },
+ "timing": {
+  "held": {
+   "n": 18,
+   "avgMs": 1941
+  }
+ },
+ "errors": []
+}

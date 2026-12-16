@@ -5,7 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const raw = JSON.parse(await fs.readFile(path.join(HERE, 'results/raw.json'), 'utf8'));
+/* --in: başka bir ham sonuç dosyası · --prefix: çıktı adlarının önüne eklenir (ör. before-) */
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const PREFIX = arg('prefix', '');
+const raw = JSON.parse(await fs.readFile(path.join(HERE, 'results', arg('in', 'raw.json')), 'utf8'));
 const TOOLS = ['denetci', 'denetci-oz', 'axe', 'htmlcs'];
 const NAME = { denetci: 'Denetçi (tümü)', 'denetci-oz': 'Denetçi, axe’siz', axe: 'axe-core', htmlcs: 'HTML_CodeSniffer' };
 
@@ -111,7 +114,7 @@ function fixRate() {
   for (const l of out.list) for (const w of l.target || []) { bySC[w] ??= { n: 0, fixed: 0 }; bySC[w].n++; if (!l.left.includes(w)) bySC[w].fixed++; }
   out.bySC = bySC;
   /* Ters yön: temiz sayfaya (passed/inapplicable) önerilen düzeltmeler */
-  const clean = Object.entries(raw.sets).flatMap(([set, s]) => ['el', 'act'].includes(set) ? s.results.filter(r => r.expected !== 'failed') : []);
+  const clean = Object.entries(raw.sets).flatMap(([set, s]) => ['el', 'act', 'held'].includes(set) ? s.results.filter(r => r.expected !== 'failed') : []);
   const touched = clean.filter(r => r.denetci.plan > 0);
   const cleanSC = {}; for (const r of touched) for (const w of new Set(r.denetci.fixes.map(f => f.split('|')[1]))) cleanSC[w] = (cleanSC[w] || 0) + 1;
   out.cleanPages = clean.length; out.cleanTouched = touched.length; out.cleanSC = cleanSC;
@@ -134,14 +137,15 @@ function judgeAccuracy() {
 }
 
 const el = labeledTables('el', r => r.sc[0]);
+const held = labeledTables('held', r => r.sc[0]);
 const act = labeledTables('act', r => `${r.rule} ${r.title.slice(0, 48)} (${r.sc.join(', ')})`);
 const gv = govuk(), fx = fixRate(), ja = judgeAccuracy();
 const timing = {}; for (const [k, s] of Object.entries(raw.sets)) { const ms = s.results.map(r => r.ms); timing[k] = { n: ms.length, avgMs: Math.round(ms.reduce((a, b) => a + b, 0) / (ms.length || 1)) }; }
 const errors = Object.values(raw.sets).flatMap(s => s.results.filter(r => r.denetci.error).map(r => r.id + ': ' + r.denetci.error));
-const summary = { meta: raw.meta, el: el.json, act: act.json, actSkipped: raw.sets.act?.skipped?.length || 0, govuk: gv.json, fix: fx.json, judges: ja.json, timing, errors };
-await fs.writeFile(path.join(HERE, 'results/summary.json'), JSON.stringify(summary, null, 1));
-const md = `<!-- node score.mjs ile üretildi: ${raw.meta.date} -->\n## Elle etiketlenmiş set\n\n${el.md}\n## W3C ACT test örnekleri\n\n${act.md}\n## GOV.UK araç denetimi\n\n${gv.md}\n## Düzeltme oranı\n\n${fx.md}\n## Bağımsız yargıçların doğruluğu\n\n${ja.md}\n`;
-await fs.writeFile(path.join(HERE, 'results/tables.md'), md);
+const summary = { meta: raw.meta, el: el.json, held: held.json, act: act.json, actSkipped: raw.sets.act?.skipped?.length || 0, govuk: gv.json, fix: fx.json, judges: ja.json, timing, errors };
+await fs.writeFile(path.join(HERE, `results/${PREFIX}summary.json`), JSON.stringify(summary, null, 1));
+const md = `<!-- node score.mjs ile üretildi: ${raw.meta.date} -->\n## Elle etiketlenmiş set\n\n${el.md}\n${held.md ? `## Ayrılmış set (kural motoru düzeltmelerinden sonra yazıldı)\n\n${held.md}\n` : ''}## W3C ACT test örnekleri\n\n${act.md}\n## GOV.UK araç denetimi\n\n${gv.md}\n## Düzeltme oranı\n\n${fx.md}\n## Bağımsız yargıçların doğruluğu\n\n${ja.md}\n`;
+await fs.writeFile(path.join(HERE, `results/${PREFIX}tables.md`), md);
 console.log(md);
 if (errors.length) console.log('Denetçi hataları:', errors);
 console.log('Yalnız Denetçi’nin bulduğu GOV.UK engelleri:', gv.json?.onlyDenetci);

@@ -15,7 +15,7 @@
  * axe + HTML_CodeSniffer + bu dosyadaki bağımsız tarayıcı ölçümleriyle (gerçek Tab ile odak,
  * 320 px yeniden akış, metin aralığı, bileşen kenarlığı) yeniden yargılanır.
  *
- * Kullanım:  cd eval && npm install && node run.mjs [--sets el,act,govuk] [--workers 4]
+ * Kullanım:  cd eval && npm install && node run.mjs [--sets el,act,govuk,held] [--workers 4] [--public dizin] [--out dosya.json] [--merge]
  * Yerelde sistem Chrome'u için: PLAYWRIGHT_CHANNEL=chrome node run.mjs
  */
 import { chromium } from 'playwright';
@@ -27,11 +27,14 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC = path.join(HERE, '..', 'public');
 const CACHE = path.join(HERE, '.cache');
 const OUT = path.join(HERE, 'results');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const SETS = arg('sets', 'el,act,govuk').split(',');
+const SETS = arg('sets', 'el,act,govuk,held').split(',');
+/* --public: başka bir derlemeyi ölçmek için (ör. düzeltme öncesi sürüm) · --out: ham sonuç dosyası · --merge: dosyadaki diğer setleri koru */
+const PUBLIC = path.resolve(arg('public', path.join(HERE, '..', 'public')));
+const OUT_FILE = arg('out', 'raw.json');
+const MERGE = process.argv.includes('--merge');
 const WORKERS = +arg('workers', 4);
 const LIMIT = +arg('limit', 0);
 
@@ -83,9 +86,10 @@ async function pool(items, n, fn) {
 const scOf = s => (String(s || '').match(/\d\.\d{1,2}\.\d{1,2}/) || [''])[0];
 
 /* ---------- setler ---------- */
-async function loadEl() {
-  const m = JSON.parse(await fs.readFile(path.join(HERE, 'cases/manifest.json'), 'utf8'));
-  return Promise.all(m.map(async c => ({ set: 'el', id: c.id, title: c.title, sc: c.sc, expected: c.expected, html: await fs.readFile(path.join(HERE, 'cases', c.file), 'utf8') })));
+/* el: Katman 2 için elle yazılmış sayfalar · held: kural motoru düzeltmelerinden sonra yazılan, ayarlamada kullanılmamış sayfalar */
+async function loadEl(set = 'el', dir = 'cases') {
+  const m = JSON.parse(await fs.readFile(path.join(HERE, dir, 'manifest.json'), 'utf8'));
+  return Promise.all(m.map(async c => ({ set, id: c.id, title: c.title, sc: c.sc, expected: c.expected, html: await fs.readFile(path.join(HERE, dir, c.file), 'utf8') })));
 }
 async function inlineCss(html, pageUrl) {
   const links = [...html.matchAll(/<link\b[^>]*rel=["']?stylesheet["']?[^>]*>/gi)];
@@ -314,16 +318,18 @@ async function evalCase(c, w) {
     r.fix = { before: await judgeSet(judge, c.html), after: await judgeSet(judge, d.fixed) };
   }
   /* Yargıçların kendi doğruluğu: elle etiketli sette her sayfada */
-  if (c.set === 'el') r.judge = r.fix?.before || await judgeSet(judge, c.html);
+  if (c.set === 'el' || c.set === 'held') r.judge = r.fix?.before || await judgeSet(judge, c.html);
   r.ms = Date.now() - t0;
   return r;
 }
 
 await fs.mkdir(OUT, { recursive: true });
-const all = { meta: { date: new Date().toISOString(), chromium: chromeVersion, axe: AXE_VERSION, htmlcs: HTMLCS_VERSION, denetciBuild: (await fs.readFile(path.join(PUBLIC, 'vendor/axe.version'), 'utf8').catch(() => '')).trim() }, sets: {} };
+const prev = MERGE ? JSON.parse(await fs.readFile(path.join(OUT, OUT_FILE), 'utf8').catch(() => '{}')) : {};
+const all = { meta: { date: new Date().toISOString(), chromium: chromeVersion, axe: AXE_VERSION, htmlcs: HTMLCS_VERSION, denetciBuild: (await fs.readFile(path.join(PUBLIC, 'vendor/axe.version'), 'utf8').catch(() => '')).trim() }, sets: { ...(prev.sets || {}) } };
 for (const set of SETS) {
   let cases, extra = {};
   if (set === 'el') cases = await loadEl();
+  else if (set === 'held') cases = await loadEl('held', 'cases-heldout');
   else if (set === 'act') { const a = await loadAct(); cases = a.cases; extra.skipped = a.skipped; }
   else if (set === 'govuk') {
     const g = await loadGovuk(); cases = g.cases;
@@ -335,7 +341,7 @@ for (const set of SETS) {
   let done = 0;
   const res = await pool(cases, WORKERS, async (c, w) => { const r = await evalCase(c, w); if (++done % 20 === 0 || done === cases.length) process.stdout.write(`  ${done}/${cases.length}\n`); return r; });
   all.sets[set] = { ...extra, results: res };
-  await fs.writeFile(path.join(OUT, 'raw.json'), JSON.stringify(all, null, 1));
+  await fs.writeFile(path.join(OUT, OUT_FILE), JSON.stringify(all, null, 1));
 }
 await browser.close(); server.close();
-console.log('\nHam sonuçlar: eval/results/raw.json · özet için: node score.mjs');
+console.log(`\nHam sonuçlar: eval/results/${OUT_FILE} · özet için: node score.mjs`);

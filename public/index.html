@@ -790,21 +790,85 @@ function selectorFor(el, doc, same) {
   }
   return cssPath(el);
 }
-function accName(el, doc) {
-  const al = el.getAttribute('aria-label'); if (al && al.trim()) return al.trim();
-  const lb = el.getAttribute('aria-labelledby');
-  if (lb) { const t = lb.split(/\s+/).map(id => doc.getElementById(id)?.textContent || '').join(' ').trim(); if (t) return t; }
-  const t = (el.textContent || '').trim(); if (t) return t;
-  for (const img of el.querySelectorAll('img[alt]')) if (img.alt.trim()) return img.alt.trim();
-  if (el.tagName === 'INPUT' && el.value) return el.value;
-  const ti = el.getAttribute('title'); if (ti && ti.trim()) return ti.trim();
-  return '';
+/* ---------- Erişilebilir ad (accname 1.2'nin sadeleştirilmiş hâli) ----------
+   Sıra: aria-labelledby → aria-label → yerel ad (alt, value) → içerik → title.
+   aria-hidden ve görünmeyen alt öğeler ada katılmaz. */
+const squash = s => (s || '').replace(/\s+/g, ' ').trim();
+const hiddenFromAT = el => !!el.closest('[aria-hidden="true"]');
+function focusable(el) {
+  if (el.hasAttribute('tabindex')) return true;
+  if (/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return !el.disabled;
+  return el.tagName === 'A' && el.hasAttribute('href');
 }
+/* role="none|presentation" yalnızca öğe odaklanamıyorsa geçerlidir (ARIA çatışma kuralı) */
+const presentational = el => /^(none|presentation)\b/i.test((el.getAttribute('role') || '').trim()) && !focusable(el);
+function ariaName(el, doc) {
+  const lb = el.getAttribute('aria-labelledby');
+  if (lb) { const t = squash(lb.split(/\s+/).map(id => doc.getElementById(id)?.textContent || '').join(' ')); if (t) return t; }
+  return squash(el.getAttribute('aria-label'));
+}
+const isImageEl = el => el.tagName === 'IMG' || el.tagName === 'AREA' || (el.tagName === 'INPUT' && /^image$/i.test(el.type));
+/* Görselin metin alternatifi: alt yoksa aria-label, aria-labelledby ve title da ad verir */
+const imageName = (el, doc) => ariaName(el, doc) || squash(el.getAttribute('alt')) || squash(el.getAttribute('title'));
+function contentName(node, doc, win) {
+  let s = '';
+  for (const c of node.childNodes) {
+    if (c.nodeType === 3) { s += c.textContent; continue; }
+    if (c.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(c.tagName) || c.getAttribute('aria-hidden') === 'true') continue;
+    const cs = win?.getComputedStyle(c);
+    if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) continue;
+    s += ' ' + (isImageEl(c) ? imageName(c, doc) : ariaName(c, doc) || contentName(c, doc, win) || squash(c.getAttribute('title'))) + ' ';
+  }
+  return squash(s);
+}
+function accName(el, doc) {
+  const a = ariaName(el, doc); if (a) return a;
+  if (isImageEl(el)) return imageName(el, doc);
+  if (el.tagName === 'INPUT') {
+    if (el.value?.trim()) return el.value.trim();
+    if (/^(submit|reset)$/i.test(el.type)) return el.type; /* tarayıcının varsayılan adı ("Gönder", "Sıfırla") */
+  }
+  return contentName(el, doc, doc.defaultView) || squash(el.getAttribute('title'));
+}
+/* 1.1.1 kapsamı: erişilebilirlik ağacında olan, görünen ve hiçbir yoldan metin alternatifi almamış görsel */
+const needsAlt = (el, doc, win) => !el.hasAttribute('alt') && isVisible(el, win) && !hiddenFromAT(el) && !presentational(el) && !imageName(el, doc);
 function hasLabel(el, doc) {
   if (el.getAttribute('aria-label')?.trim() || el.getAttribute('aria-labelledby') || el.getAttribute('title')?.trim()) return true;
   if (el.closest('label')) return true;
   if (el.id) { try { if (doc.querySelector(`label[for="${CSS.escape(el.id)}"]`)) return true; } catch { } }
   return false;
+}
+/* text-shadow içinde harfi saran bir gölge var mı: bulanık, kaymasız ya da az kaymalı (hale). Varsa rengini döndürür. */
+function haloColor(cs, size) {
+  const ts = cs.textShadow;
+  if (!ts || ts === 'none') return null;
+  for (const p of ts.split(/,(?![^(]*\))/)) {
+    const m = p.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/i), c = m && parseColor(m[0]);
+    if (!c || c[3] < 0.5) continue;
+    const [x = 0, y = 0, blur = 0] = (p.replace(m[0], '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+    if (blur > 0 && blur <= Math.max(6, size / 2) && Math.abs(x) <= blur && Math.abs(y) <= blur) return c;
+  }
+  return null;
+}
+/* WCAG 1.4.3 muafiyeti: devre dışı bir bileşenin etiketi de etkin olmayan bileşenin parçasıdır */
+function labelsDisabled(el, doc) {
+  const lab = el.closest('label');
+  if (lab?.control && isDisabled(lab.control)) return true;
+  for (let n = el; n && n.nodeType === 1 && n !== doc.body; n = n.parentElement) {
+    if (!n.id) continue;
+    for (const t of doc.querySelectorAll('[aria-labelledby]')) if (t.getAttribute('aria-labelledby').split(/\s+/).includes(n.id) && isDisabled(t)) return true;
+  }
+  return false;
+}
+/* Harf ya da rakam içermeyen dizi (ör. "----====***") dil metni değildir; 1.4.3 kapsamı dışında */
+const ownText = el => el.tagName === 'INPUT' ? el.value || '' : [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
+const isLanguageText = el => /[\p{L}\p{N}]/u.test(ownText(el));
+/* Adı aria ile verilmiş bir kontroldeki 1-2 karakterlik işaret ("X", "›") simgedir: 1.4.11 gereği 3:1 yeter */
+function isIconGlyph(el, doc) {
+  const t = squash(ownText(el)).toLowerCase(), ctl = el.closest('button, a[href], [role=button], [role=link]');
+  if (!ctl || !t || t.length > 2) return false;
+  const n = ariaName(ctl, doc).toLowerCase();
+  return !!n && !n.includes(t);
 }
 function contrastFor(el, win) {
   const cs = win.getComputedStyle(el);
@@ -822,19 +886,33 @@ function contrastFor(el, win) {
     const worstStop = stops.length ? stops.reduce((w, c) => contrast(fg, c) < contrast(fg, w) ? c : w) : bi.color;
     return { review: true, fg, bg: worstStop, ratio: worst, required, hasUrl: /url\(/i.test(bi.image) };
   }
-  const ratio = contrast(fg, bi.color);
+  let ratio = contrast(fg, bi.color), halo = false;
+  /* Metnin etrafını saran yumuşak gölge (hale) harfi zeminden ayırır: gölge rengi zemin sayılır */
+  const hc = ratio < required ? haloColor(cs, size) : null;
+  if (hc) { const hr = contrast(fg, blend(hc, bi.color)); if (hr > ratio) { ratio = hr; halo = true; } }
   let suggestion = null;
   if (ratio < required) {
-    const a = adjustToTarget(fg, bi.color, required);
-    let best = a ? { prop: 'color', from: hex(fg), to: hex(a.rgb), ratio: a.ratio, delta: a.delta } : null;
-    const own = parseColor(cs.backgroundColor);
-    if (own && own[3] >= 0.99) {
-      const b = adjustToTarget(own, fg, required);
-      if (b && (!best || b.delta < best.delta)) best = { prop: 'background-color', from: hex(own), to: hex(b.rgb), ratio: b.ratio, delta: b.delta };
+    /* Saydamlık varsa önce onu kaldır: yalnızca rengi koyulaştırmak soluk metni düzeltmez */
+    let base = fg, opacityTargets = null;
+    if (op < 1) {
+      opacityTargets = [];
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) if (parseFloat(win.getComputedStyle(n).opacity) < 1) opacityTargets.push(cssPath(n));
+      base = blend(parseColor(cs.color) || [0, 0, 0, 1], bi.color);
+      const r1 = contrast(base, bi.color);
+      if (r1 >= required) suggestion = { prop: 'opacity', from: op.toFixed(2), to: '1', fgTo: hex(base), ratio: r1, opacityTargets };
     }
-    suggestion = best;
+    if (!suggestion) {
+      const a = adjustToTarget(base, bi.color, required);
+      let best = a ? { prop: 'color', from: hex(base), to: hex(a.rgb), ratio: a.ratio, delta: a.delta } : null;
+      const own = parseColor(cs.backgroundColor);
+      if (own && own[3] >= 0.99) {
+        const b = adjustToTarget(own, base, required);
+        if (b && (!best || b.delta < best.delta)) best = { prop: 'background-color', from: hex(own), to: hex(b.rgb), ratio: b.ratio, delta: b.delta };
+      }
+      suggestion = best && opacityTargets ? { ...best, opacityTargets, opacityFrom: op.toFixed(2) } : best;
+    }
   }
-  return { fg, bg: bi.color, ratio, required, suggestion, opacity: op };
+  return { fg, bg: bi.color, ratio, required, suggestion, opacity: op, halo };
 }
 let sigCache = new WeakMap();
 function styleSig(el, win) {
@@ -855,9 +933,11 @@ function scanDoc(doc, full) {
     if (SKIP.has(el.tagName.toUpperCase()) || el.closest('svg')) continue;
     const isBtnInput = el.tagName === 'INPUT' && /^(submit|button|reset)$/i.test(el.type) && el.value;
     if (!hasDirectText(el) && !isBtnInput) continue;
-    if (!isVisible(el, win) || isDisabled(el)) continue;
-    checked++;
+    if (!isVisible(el, win) || isDisabled(el) || labelsDisabled(el, doc) || !isLanguageText(el)) continue;
     const r = contrastFor(el, win);
+    /* aria-hidden ve zeminle aynı renkte metin: bilerek gizlenmiş, görünür metin değil */
+    if (hiddenFromAT(el) && r.ratio != null && r.ratio < 1.5) continue;
+    checked++;
     const sameSig = x => styleSig(x, win) === styleSig(el, win);
     if (r.review) {
       if (!r.hasUrl && r.ratio != null && r.ratio >= r.required) { passed++; continue; }
@@ -865,10 +945,10 @@ function scanDoc(doc, full) {
         note: r.hasUrl ? 'Metin bir arka plan görselinin üstünde; oran ancak ekran görüntüsünden değerlendirilebilir.' : 'Metin gradyan üstünde. En kötü gradyan durağına göre oran gösteriliyor.' });
       continue;
     }
-    if (r.ratio >= r.required) { passed++; continue; }
+    if (r.ratio >= r.required || (r.ratio >= 3 && isIconGlyph(el, doc))) { passed++; continue; }
     push({ kind: 'contrast', sev: 'fail', wcag: '1.4.3', selector: selectorFor(el, doc, sameSig), text: snippet(el), fg: hex(r.fg), bg: hex(r.bg),
       ratio: r.ratio, required: r.required, suggestion: r.suggestion,
-      note: [r.required === 3 ? 'Büyük metin: 3:1 eşiği uygulandı.' : '', r.opacity < 1 ? `Metin ${Math.round(r.opacity * 100)}% opaklıkla çiziliyor; oran saydamlık hesaba katılarak ölçüldü.` : ''].filter(Boolean).join(' ') || null });
+      note: [r.required === 3 ? 'Büyük metin: 3:1 eşiği uygulandı.' : '', r.opacity < 1 ? `Metin ${Math.round(r.opacity * 100)}% opaklıkla çiziliyor; oran saydamlık hesaba katılarak ölçüldü.` : '', r.halo ? 'Metin gölgesi (hale) zemin sayıldı.' : ''].filter(Boolean).join(' ') || null });
   }
   for (const el of doc.body.querySelectorAll('button, input[type=submit], input[type=button], [role=button]')) {
     if (!isVisible(el, win) || isDisabled(el)) continue;
@@ -885,21 +965,24 @@ function scanDoc(doc, full) {
       text: snippet(el), fg: hex(own), bg: hex(parentBg), ratio: r, required: 3, block: true, note: 'Buton yüzeyi çevresinden ayırt edilemiyor. Buton yalnızca metniyle tanınıyorsa bu bir uyarıdır.' });
   }
   for (const el of doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')) {
+    if (!needsAlt(el, doc, win)) continue;
     const src = el.getAttribute('src') || '';
-    push({ kind: 'alt', sev: 'fail', wcag: '1.1.1', selector: selectorFor(el, doc, x => !x.hasAttribute('alt')), text: src.startsWith('data:') ? 'gömülü görsel (data URI)' : src.slice(0, 80),
+    push({ kind: 'alt', sev: 'fail', wcag: '1.1.1', selector: selectorFor(el, doc, x => needsAlt(x, doc, win)), text: src.startsWith('data:') ? 'gömülü görsel (data URI)' : src.slice(0, 80),
       note: 'Ekran okuyucu dosya adını okur ya da görseli atlar. Anlamlı bir alt metin ya da dekoratifse alt="" gerekir.' });
   }
   for (const el of doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')) {
-    if (!isVisible(el, win) || accName(el, doc)) continue;
+    if (!isVisible(el, win) || hiddenFromAT(el) || presentational(el) || accName(el, doc)) continue;
     const isLink = el.tagName === 'A';
-    push({ kind: 'name', sev: 'fail', wcag: isLink ? '2.4.4' : '4.1.2', selector: selectorFor(el, doc, x => !accName(x, doc)),
+    push({ kind: 'name', sev: 'fail', wcag: isLink ? '2.4.4' : '4.1.2', selector: selectorFor(el, doc, x => !hiddenFromAT(x) && !presentational(x) && !accName(x, doc)),
       text: el.querySelector('svg') ? 'yalnızca ikon (SVG)' : el.outerHTML.slice(0, 80), note: 'Ekran okuyucu bu kontrolün ne işe yaradığını söyleyemez.' });
   }
   for (const el of doc.body.querySelectorAll('input, select, textarea')) {
     if (el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) continue;
-    if (!isVisible(el, win) || hasLabel(el, doc)) continue;
-    push({ kind: 'label', sev: 'fail', wcag: '1.3.1', selector: selectorFor(el, doc, x => !hasLabel(x, doc)),
-      text: el.getAttribute('placeholder') ? 'placeholder: ' + el.getAttribute('placeholder') : el.outerHTML.slice(0, 80), note: 'Placeholder etiket yerine geçmez (3.3.2).' });
+    if (!isVisible(el, win) || hiddenFromAT(el) || presentational(el) || hasLabel(el, doc)) continue;
+    /* Placeholder erişilebilir ad verir (4.1.2 karşılanır) ama görünür etiket değildir: 3.3.2 uyarısı */
+    const ph = squash(el.getAttribute('placeholder'));
+    push({ kind: 'label', sev: ph ? 'warn' : 'fail', wcag: ph ? '3.3.2' : '4.1.2', selector: selectorFor(el, doc, x => !hasLabel(x, doc) && !squash(x.getAttribute('placeholder')) === !ph),
+      text: ph ? 'placeholder: ' + ph : el.outerHTML.slice(0, 80), note: ph ? 'Placeholder yazmaya başlayınca kaybolur; görünür bir etiket gerekir.' : 'Ekran okuyucu alanın ne istediğini söyleyemez.' });
   }
   if (full && !doc.documentElement.getAttribute('lang')?.trim())
     push({ kind: 'lang', sev: 'fail', wcag: '3.1.1', selector: 'html', text: '<html> öğesinde lang yok', note: 'Ekran okuyucu metni yanlış dilin telaffuz kurallarıyla okur.' });
@@ -1265,11 +1348,16 @@ function deterministicFixes(issues) {
   const axeFixes = issues.filter(i => i.kind === 'axe' && AXE_AUTOFIX[i.axeId]).flatMap(i => i.nodes.map(sel => ({ type: 'attr', selector: sel, ...AXE_AUTOFIX[i.axeId], confidence: 'high', source: 'Kural motoru (axe-core)' })));
   const l2Fixes = issues.filter(i => i.autofix?.length).flatMap(i => i.autofix.map(f => ({ ...f, wcag: i.wcag, confidence: i.kind === 'focus' ? 'high' : 'medium', source: 'Tarayıcı testi',
     reason: i.kind === 'focus' ? 'Klavye odağı için belirgin, 3:1 kontrastlı bir çerçeve; yalnızca klavyeyle gelindiğinde görünür.' : i.kind === 'spacing' ? 'Kutunun yüksekliği metne göre büyüyebilsin; artırılmış metin aralığında kesilmez.' : 'Öğe dar ekrana sığsın; yatay kaydırma kalksın.' })));
-  return [...axeFixes, ...l2Fixes, ...issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
-    type: 'css', selector: i.selector, property: i.suggestion.prop, value: i.suggestion.to, wcag: '1.4.3', confidence: 'high',
-    reason: `${i.suggestion.from} → ${i.suggestion.to}: ${fmtRatio(i.ratio)} yerine ${fmtRatio(i.suggestion.ratio)} (gerekli ${i.required}:1). Ton korundu.`,
-    source: 'Kural motoru'
-  }))];
+  const seen = new Set(), contrastFixes = [];
+  const push = f => { const k = f.selector + '|' + f.property; if (!seen.has(k)) { seen.add(k); contrastFixes.push(f); } };
+  for (const i of issues.filter(i => i.kind === 'contrast' && i.suggestion)) {
+    const s = i.suggestion, op = s.prop === 'opacity' ? s.from : s.opacityFrom;
+    for (const sel of s.opacityTargets || []) push({ type: 'css', selector: sel, property: 'opacity', value: '1', wcag: '1.4.3', confidence: 'high', source: 'Kural motoru',
+      reason: `Saydamlık metni soluklaştırıyordu (etkin opaklık ${op}); 1 yapıldı.${s.prop === 'opacity' ? ` Oran ${fmtRatio(i.ratio)} → ${fmtRatio(s.ratio)} (gerekli ${i.required}:1).` : ''}` });
+    if (s.prop !== 'opacity') push({ type: 'css', selector: i.selector, property: s.prop, value: s.to, wcag: '1.4.3', confidence: 'high', source: 'Kural motoru',
+      reason: `${s.from} → ${s.to}: ${fmtRatio(i.ratio)} yerine ${fmtRatio(s.ratio)} (gerekli ${i.required}:1). Ton korundu.` });
+  }
+  return [...axeFixes, ...l2Fixes, ...contrastFixes];
 }
 let renderSeq = 0;
 function renderIn(frame, html) {
@@ -1299,9 +1387,9 @@ function findingEl(i) {
           h('br'), `gerekli ${i.required}:1 · ${i.fg} / ${i.bg}`)));
     if (i.suggestion) {
       const s = i.suggestion;
-      const nfg = s.prop === 'color' ? s.to : i.fg, nbg = s.prop === 'color' ? i.bg : s.to;
+      const nfg = s.prop === 'color' ? s.to : s.prop === 'opacity' ? s.fgTo : i.fg, nbg = s.prop === 'background-color' ? s.to : i.bg;
       row.append(h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
-        h('span', { class: 'sw' }, swatch(nfg, nbg), h('span', { class: 'ratio' }, h('b', { class: 'good' }, fmtRatio(s.ratio)), h('br'), `öneri: ${s.prop === 'color' ? 'metin' : 'arka plan'} ${s.to}`)));
+        h('span', { class: 'sw' }, swatch(nfg, nbg), h('span', { class: 'ratio' }, h('b', { class: 'good' }, fmtRatio(s.ratio)), h('br'), s.prop === 'opacity' ? 'öneri: opaklık 1' : `öneri: ${s.prop === 'color' ? 'metin' : 'arka plan'} ${s.to}${s.opacityTargets ? ', opaklık 1' : ''}`)));
     }
     kids.push(row);
   }
@@ -2295,24 +2383,22 @@ async function runTargetedAI(doc, signal) {
 
   /* 0 · Kurallarla çözülenler (yapay zekâ gerekmez) */
   if (S.ruleIssues.some(i => i.kind === 'lang')) add({ type: 'attr', selector: 'html', name: 'lang', value: lang, wcag: '3.1.1', source: 'Kural motoru', confidence: lang === 'tr' ? 'high' : 'low', reason: `Sayfa metninden tahmin edilen dil: ${langName}.` });
-  const fields = [...doc.body.querySelectorAll('input, select, textarea')].filter(el => !(el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) && isVisible(el, win) && !hasLabel(el, doc));
+  const fields = [...doc.body.querySelectorAll('input, select, textarea')].filter(el => !(el.tagName === 'INPUT' && /^(hidden|submit|button|reset|image)$/i.test(el.type)) && isVisible(el, win) && !hiddenFromAT(el) && !presentational(el) && !hasLabel(el, doc));
   const needLabel = [];
   for (const el of fields) {
-    const ph = el.getAttribute('placeholder')?.trim();
-    if (ph) add({ type: 'attr', selector: cssPath(el), name: 'aria-label', value: ph, wcag: '1.3.1', source: 'Kural motoru', reason: 'Placeholder metni erişilebilir ad olarak kullanıldı. Görünür bir <label> eklemek daha iyidir (3.3.2).' });
-    else needLabel.push(el);
+    /* Placeholder zaten ad veriyor; görünür etiket (3.3.2) tasarım kararıdır, otomatik eklenmez */
+    if (!el.getAttribute('placeholder')?.trim()) needLabel.push(el);
   }
 
   /* 1 · Alt metin: görsel başına bir istek, model görselin kendisini görür */
   const altCache = new Map(), namedByImg = new Set();
-  let allImgs = [...doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')].filter(el => isVisible(el, win));
+  let allImgs = [...doc.querySelectorAll('img:not([alt]), input[type=image]:not([alt])')].filter(el => needsAlt(el, doc, win));
   /* Boşluk/ayraç görselleri (≤ 4 px) modele sorulmadan dekoratif sayılır */
   /* Dekoratif kararı kural motorunda: küçük model bunu güvenilir veremiyor */
   allImgs = allImgs.filter(el => {
     const r = el.getBoundingClientRect(), ctl = el.closest('a[href], button');
     const deco = el.tagName !== 'IMG' ? null
       : (r.width <= 4 || r.height <= 4 || (el.naturalWidth && el.naturalWidth <= 4) || (el.naturalHeight && el.naturalHeight <= 4)) && !ctl ? 'Boşluk ya da ayraç görseli (en fazla 4 px).'
-      : /^(presentation|none)$/i.test(el.getAttribute('role') || '') || el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]') ? 'Görsel zaten erişilebilirlik ağacından gizlenmiş (role/aria-hidden).'
       : ctl && compactText(ctl.textContent) ? `Görsel, kendi metni olan bir ${ctl.tagName === 'A' ? 'bağlantının' : 'butonun'} içinde; alt metin aynı şeyi tekrar ederdi.`
       : null;
     if (deco) add({ type: 'attr', selector: cssPath(el), name: 'alt', value: '', wcag: '1.1.1', source: 'Kural motoru', confidence: 'high', reason: deco + ' Dekoratif sayıldı (alt="").' });
@@ -2350,7 +2436,7 @@ async function runTargetedAI(doc, signal) {
   }
 
   /* 2 · Erişilebilir ad: isimsiz butonlar ve bağlantılar */
-  const named = [...doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')].filter(el => isVisible(el, win) && !accName(el, doc) && !namedByImg.has(el)).slice(0, AI_LIMITS.names);
+  const named = [...doc.body.querySelectorAll('button, a[href], [role=button], input[type=submit], input[type=button]')].filter(el => isVisible(el, win) && !hiddenFromAT(el) && !presentational(el) && !accName(el, doc) && !namedByImg.has(el)).slice(0, AI_LIMITS.names);
   const nameCache = new Map();
   for (const [k, el] of named.entries()) {
     if (signal.aborted) throw { code: 'cancelled' };
@@ -2392,12 +2478,12 @@ async function runTargetedAI(doc, signal) {
   for (const [k, el] of needLabel.slice(0, AI_LIMITS.labels).entries()) {
     if (signal.aborted) throw { code: 'cancelled' };
     aiAsk.label = `alan etiketi ${k + 1}/${Math.min(needLabel.length, AI_LIMITS.labels)}`;
-    const prompt = [`Bir web formunda etiketsiz bir alan var (WCAG 1.3.1). Sayfa: "${title}".`, `HTML: ${compactHtml(el.outerHTML).slice(0, 300)}`, contextOf(el),
+    const prompt = [`Bir web formunda etiketsiz bir alan var (WCAG 4.1.2). Sayfa: "${title}".`, `HTML: ${compactHtml(el.outerHTML).slice(0, 300)}`, contextOf(el),
       `Alanın amacını anlatan kısa bir etiket yaz: ${langName}, 1-4 kelime (ör. "E-posta adresi", "Arama").`].filter(Boolean).join('\n');
     try {
       const j = await aiAsk(prompt, SCHEMA.label, null, signal);
       const label = cleanText(j.label).slice(0, 60);
-      if (label) { add({ type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag: '1.3.1', reason: 'Yapay zekâ bağlamdan yazdı. Görünür bir <label> eklemek daha iyidir.' }); counts.label++; }
+      if (label) { add({ type: 'attr', selector: cssPath(el), name: 'aria-label', value: label, wcag: '4.1.2', reason: 'Yapay zekâ bağlamdan yazdı. Görünür bir <label> eklemek daha iyidir.' }); counts.label++; }
     } catch (e) { if (e?.code !== 'invalid_json') throw e; skipped.push('etiket yanıtı okunamadı'); }
   }
 

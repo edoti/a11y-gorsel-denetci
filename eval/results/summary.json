@@ -1,6 +1,6 @@
 {
  "meta": {
-  "date": "2026-12-16T15:56:31.846Z",
+  "date": "2026-12-16T20:08:26.225Z",
   "chromium": "158.0.8127.108",
   "axe": "4.14.1",
   "htmlcs": "2.5.1",
@@ -358,46 +358,284 @@
    }
   }
  },
- "act": {
+ "held": {
   "overall": {
    "denetci": {
     "fail": {
-     "tp": 94,
-     "fn": 19,
-     "fp": 24,
-     "tn": 200,
-     "recall": 0.831858407079646,
-     "fpr": 0.10714285714285714,
-     "precision": 0.7966101694915254
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
     },
     "withWarnings": {
-     "tp": 97,
-     "fn": 16,
-     "fp": 26,
-     "tn": 198,
-     "recall": 0.8584070796460177,
-     "fpr": 0.11607142857142858,
-     "precision": 0.7886178861788617
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
     }
    },
    "denetci-oz": {
     "fail": {
-     "tp": 33,
-     "fn": 80,
-     "fp": 20,
-     "tn": 204,
-     "recall": 0.2920353982300885,
-     "fpr": 0.08928571428571429,
-     "precision": 0.6226415094339622
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
     },
     "withWarnings": {
-     "tp": 36,
-     "fn": 77,
-     "fp": 22,
-     "tn": 202,
-     "recall": 0.3185840707964602,
-     "fpr": 0.09821428571428571,
-     "precision": 0.6206896551724138
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "axe": {
+    "fail": {
+     "tp": 9,
+     "fn": 1,
+     "fp": 0,
+     "tn": 8,
+     "recall": 0.9,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 10,
+     "fn": 0,
+     "fp": 0,
+     "tn": 8,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "htmlcs": {
+    "fail": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 3,
+     "tn": 5,
+     "recall": 0.7,
+     "fpr": 0.375,
+     "precision": 0.7
+    },
+    "withWarnings": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 3,
+     "tn": 5,
+     "recall": 0.7,
+     "fpr": 0.375,
+     "precision": 0.7
+    }
+   }
+  },
+  "groups": {
+   "1.1.1": {
+    "denetci": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 1,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0.5,
+     "precision": 0.75
+    }
+   },
+   "1.4.3": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 3,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 1,
+     "fp": 2,
+     "tn": 0,
+     "recall": 0.75,
+     "fpr": 1,
+     "precision": 0.6
+    }
+   },
+   "2.4.4": {
+    "denetci": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "4.1.2": {
+    "denetci": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 1,
+     "fn": 1,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0.5,
+     "fpr": 0,
+     "precision": 1
+    }
+   }
+  }
+ },
+ "act": {
+  "overall": {
+   "denetci": {
+    "fail": {
+     "tp": 99,
+     "fn": 14,
+     "fp": 4,
+     "tn": 223,
+     "recall": 0.8761061946902655,
+     "fpr": 0.01762114537444934,
+     "precision": 0.9611650485436893
+    },
+    "withWarnings": {
+     "tp": 102,
+     "fn": 11,
+     "fp": 6,
+     "tn": 221,
+     "recall": 0.9026548672566371,
+     "fpr": 0.02643171806167401,
+     "precision": 0.9444444444444444
+    }
+   },
+   "denetci-oz": {
+    "fail": {
+     "tp": 38,
+     "fn": 75,
+     "fp": 0,
+     "tn": 227,
+     "recall": 0.336283185840708,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 41,
+     "fn": 72,
+     "fp": 2,
+     "tn": 225,
+     "recall": 0.36283185840707965,
+     "fpr": 0.00881057268722467,
+     "precision": 0.9534883720930233
     }
    },
    "axe": {
@@ -405,18 +643,18 @@
      "tp": 99,
      "fn": 14,
      "fp": 4,
-     "tn": 220,
+     "tn": 223,
      "recall": 0.8761061946902655,
-     "fpr": 0.017857142857142856,
+     "fpr": 0.01762114537444934,
      "precision": 0.9611650485436893
     },
     "withWarnings": {
      "tp": 102,
      "fn": 11,
      "fp": 10,
-     "tn": 214,
+     "tn": 217,
      "recall": 0.9026548672566371,
-     "fpr": 0.044642857142857144,
+     "fpr": 0.04405286343612335,
      "precision": 0.9107142857142857
     }
    },
@@ -425,18 +663,18 @@
      "tp": 34,
      "fn": 79,
      "fp": 25,
-     "tn": 199,
+     "tn": 202,
      "recall": 0.3008849557522124,
-     "fpr": 0.11160714285714286,
+     "fpr": 0.11013215859030837,
      "precision": 0.576271186440678
     },
     "withWarnings": {
      "tp": 42,
      "fn": 71,
      "fp": 34,
-     "tn": 190,
+     "tn": 193,
      "recall": 0.37168141592920356,
-     "fpr": 0.15178571428571427,
+     "fpr": 0.14977973568281938,
      "precision": 0.5526315789473685
     }
    }
@@ -484,20 +722,20 @@
     "denetci": {
      "tp": 5,
      "fn": 0,
-     "fp": 6,
-     "tn": 7,
+     "fp": 0,
+     "tn": 13,
      "recall": 1,
-     "fpr": 0.46153846153846156,
-     "precision": 0.45454545454545453
+     "fpr": 0,
+     "precision": 1
     },
     "denetci-oz": {
      "tp": 3,
      "fn": 2,
-     "fp": 6,
-     "tn": 7,
+     "fp": 0,
+     "tn": 13,
      "recall": 0.6,
-     "fpr": 0.46153846153846156,
-     "precision": 0.3333333333333333
+     "fpr": 0,
+     "precision": 1
     },
     "axe": {
      "tp": 5,
@@ -598,20 +836,20 @@
     "denetci": {
      "tp": 3,
      "fn": 0,
-     "fp": 4,
-     "tn": 5,
+     "fp": 0,
+     "tn": 9,
      "recall": 1,
-     "fpr": 0.4444444444444444,
-     "precision": 0.42857142857142855
+     "fpr": 0,
+     "precision": 1
     },
     "denetci-oz": {
      "tp": 2,
      "fn": 1,
-     "fp": 4,
-     "tn": 5,
+     "fp": 0,
+     "tn": 9,
      "recall": 0.6666666666666666,
-     "fpr": 0.4444444444444444,
-     "precision": 0.3333333333333333
+     "fpr": 0,
+     "precision": 1
     },
     "axe": {
      "tp": 3,
@@ -788,20 +1026,20 @@
     "denetci": {
      "tp": 5,
      "fn": 0,
-     "fp": 1,
-     "tn": 11,
+     "fp": 0,
+     "tn": 12,
      "recall": 1,
-     "fpr": 0.08333333333333333,
-     "precision": 0.8333333333333334
+     "fpr": 0,
+     "precision": 1
     },
     "denetci-oz": {
      "tp": 5,
      "fn": 0,
-     "fp": 1,
-     "tn": 11,
+     "fp": 0,
+     "tn": 12,
      "recall": 1,
-     "fpr": 0.08333333333333333,
-     "precision": 0.8333333333333334
+     "fpr": 0,
+     "precision": 1
     },
     "axe": {
      "tp": 5,
@@ -864,20 +1102,20 @@
     "denetci": {
      "tp": 6,
      "fn": 4,
-     "fp": 6,
-     "tn": 16,
+     "fp": 0,
+     "tn": 22,
      "recall": 0.6,
-     "fpr": 0.2727272727272727,
-     "precision": 0.5
+     "fpr": 0,
+     "precision": 1
     },
     "denetci-oz": {
      "tp": 6,
      "fn": 4,
-     "fp": 6,
-     "tn": 16,
+     "fp": 0,
+     "tn": 22,
      "recall": 0.6,
-     "fpr": 0.2727272727272727,
-     "precision": 0.5
+     "fpr": 0,
+     "precision": 1
     },
     "axe": {
      "tp": 7,
@@ -1054,37 +1292,37 @@
     "denetci": {
      "tp": 11,
      "fn": 0,
-     "fp": 4,
-     "tn": 11,
+     "fp": 1,
+     "tn": 15,
      "recall": 1,
-     "fpr": 0.26666666666666666,
-     "precision": 0.7333333333333333
+     "fpr": 0.0625,
+     "precision": 0.9166666666666666
     },
     "denetci-oz": {
      "tp": 10,
      "fn": 1,
-     "fp": 3,
-     "tn": 12,
+     "fp": 0,
+     "tn": 16,
      "recall": 0.9090909090909091,
-     "fpr": 0.2,
-     "precision": 0.7692307692307693
+     "fpr": 0,
+     "precision": 1
     },
     "axe": {
      "tp": 11,
      "fn": 0,
      "fp": 1,
-     "tn": 14,
+     "tn": 15,
      "recall": 1,
-     "fpr": 0.06666666666666667,
+     "fpr": 0.0625,
      "precision": 0.9166666666666666
     },
     "htmlcs": {
      "tp": 2,
      "fn": 9,
      "fp": 1,
-     "tn": 14,
+     "tn": 15,
      "recall": 0.18181818181818182,
-     "fpr": 0.06666666666666667,
+     "fpr": 0.0625,
      "precision": 0.6666666666666666
     }
    },
@@ -1166,22 +1404,22 @@
    },
    "e086e5 Form field has non-empty accessible name (4.1.2)": {
     "denetci": {
-     "tp": 4,
-     "fn": 5,
+     "tp": 9,
+     "fn": 0,
      "fp": 2,
      "tn": 11,
-     "recall": 0.4444444444444444,
+     "recall": 1,
      "fpr": 0.15384615384615385,
-     "precision": 0.6666666666666666
+     "precision": 0.8181818181818182
     },
     "denetci-oz": {
-     "tp": 0,
-     "fn": 9,
+     "tp": 5,
+     "fn": 4,
      "fp": 0,
      "tn": 13,
-     "recall": 0,
+     "recall": 0.5555555555555556,
      "fpr": 0,
-     "precision": 0
+     "precision": 1
     },
     "axe": {
      "tp": 9,
@@ -1283,7 +1521,7 @@
      "tp": 1,
      "fn": 0,
      "fp": 0,
-     "tn": 3,
+     "tn": 5,
      "recall": 1,
      "fpr": 0,
      "precision": 1
@@ -1292,7 +1530,7 @@
      "tp": 1,
      "fn": 0,
      "fp": 0,
-     "tn": 3,
+     "tn": 5,
      "recall": 1,
      "fpr": 0,
      "precision": 1
@@ -1301,7 +1539,7 @@
      "tp": 0,
      "fn": 1,
      "fp": 0,
-     "tn": 3,
+     "tn": 5,
      "recall": 0,
      "fpr": 0,
      "precision": 0
@@ -1310,7 +1548,7 @@
      "tp": 0,
      "fn": 1,
      "fp": 0,
-     "tn": 3,
+     "tn": 5,
      "recall": 0,
      "fpr": 0,
      "precision": 0
@@ -1318,16 +1556,16 @@
    }
   }
  },
- "actSkipped": 23,
+ "actSkipped": 20,
  "govuk": {
   "n": 142,
   "measured": {
    "denetci": {
-    "error": 33,
+    "error": 32,
     "errorOrWarning": 45
    },
    "denetci-oz": {
-    "error": 21,
+    "error": 20,
     "errorOrWarning": 25
    },
    "axe": {
@@ -2273,8 +2511,8 @@
      "fae": "error",
      "aslint": "error"
     },
-    "denetci": "error",
-    "denetci-oz": "error",
+    "denetci": "warning",
+    "denetci-oz": "warning",
     "axe": "notfound",
     "htmlcs": "error"
    },
@@ -4783,9 +5021,9 @@
   ]
  },
  "fix": {
-  "pages": 31,
-  "verifiable": 28,
-  "fixed": 27,
+  "pages": 35,
+  "verifiable": 32,
+  "fixed": 32,
   "partial": 0,
   "regressions": 0,
   "list": [
@@ -4927,11 +5165,9 @@
     "target": [
      "1.4.3"
     ],
-    "left": [
-     "1.4.3"
-    ],
+    "left": [],
     "reg": [],
-    "status": "kaldı"
+    "status": "giderildi"
    },
    {
     "set": "act",
@@ -5088,6 +5324,46 @@
     "left": [],
     "reg": [],
     "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-opacity-ancestor",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-drop-shadow",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-aria-hidden-visible",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "held",
+    "id": "contrast-symbols-digits",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
    }
   ],
   "bySC": {
@@ -5104,21 +5380,20 @@
     "fixed": 3
    },
    "1.4.3": {
-    "n": 12,
-    "fixed": 11
+    "n": 16,
+    "fixed": 16
    },
    "2.1.1": {
     "n": 3,
     "fixed": 3
    }
   },
-  "cleanPages": 236,
-  "cleanTouched": 17,
+  "cleanPages": 247,
+  "cleanTouched": 12,
   "cleanSC": {
    "1.4.10": 12,
    "1.4.12": 1,
-   "2.1.1": 1,
-   "1.4.3": 6
+   "2.1.1": 1
   },
   "cleanList": [
    {
@@ -5195,24 +5470,6 @@
     ]
    },
    {
-    "id": "afw4f7 · Inapplicable Example 3",
-    "fixes": [
-     "Kural motoru|1.4.3|body > p|color=#757575"
-    ]
-   },
-   {
-    "id": "afw4f7 · Inapplicable Example 6",
-    "fixes": [
-     "Kural motoru|1.4.3|body > label|color=#767676"
-    ]
-   },
-   {
-    "id": "afw4f7 · Inapplicable Example 7",
-    "fixes": [
-     "Kural motoru|1.4.3|label#my_pets_name|color=#767676"
-    ]
-   },
-   {
     "id": "afw4f7 · Passed Example 2",
     "fixes": [
      "Tarayıcı testi|1.4.10|body > p|max-width=100%",
@@ -5220,22 +5477,9 @@
     ]
    },
    {
-    "id": "afw4f7 · Passed Example 4",
-    "fixes": [
-     "Kural motoru|1.4.3|body > p|background-color=#767676"
-    ]
-   },
-   {
     "id": "afw4f7 · Passed Example 7",
     "fixes": [
-     "Tarayıcı testi|1.4.10|body > p|overflow-wrap=anywhere",
-     "Kural motoru|1.4.3|body > p|background-color=#757575"
-    ]
-   },
-   {
-    "id": "afw4f7 · Passed Example 7",
-    "fixes": [
-     "Kural motoru|1.4.3|body > button|color=#757575"
+     "Tarayıcı testi|1.4.10|body > p|overflow-wrap=anywhere"
     ]
    }
   ]
@@ -5247,15 +5491,19 @@
  "timing": {
   "el": {
    "n": 24,
-   "avgMs": 2092
+   "avgMs": 1566
   },
   "act": {
-   "n": 337,
-   "avgMs": 5613
+   "n": 340,
+   "avgMs": 4339
   },
   "govuk": {
    "n": 142,
-   "avgMs": 6317
+   "avgMs": 6296
+  },
+  "held": {
+   "n": 18,
+   "avgMs": 7538
   }
  },
  "errors": []

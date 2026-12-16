@@ -1,22 +1,24 @@
 # Değerlendirme sonuçları
 
-İlk ölçüm: 16 Aralık 2026 · Chromium 158 · axe-core 4.14.1 · HTML_CodeSniffer 2.5.1 · Denetçi `0a0dec9` (yapay zekâ kapalı)
+Güncel ölçüm: 16 Aralık 2026, kural motoru düzeltmelerinden sonra · Chromium 158 · axe-core 4.14.1 · HTML_CodeSniffer 2.5.1 · yapay zekâ kapalı
+İlk ölçüm: aynı gün, Denetçi `0a0dec9`. Özeti `results/ilk-olcum-summary.json`'da; farklar aşağıdaki "Kural motoru düzeltmeleri" bölümünde.
 
-Bu sayfa Denetçi'nin neyi yakaladığını, neyi kaçırdığını ve düzeltmelerinin gerçekten işe yarayıp yaramadığını üç etiketli sette ölçer. Tüm tablolar `results/tables.md`'de, ham veri `results/raw.json`'da.
+Bu sayfa Denetçi'nin neyi yakaladığını, neyi kaçırdığını ve düzeltmelerinin gerçekten işe yarayıp yaramadığını dört etiketli sette ölçer. Tüm tablolar `results/tables.md`'de, ham veri `results/raw.json`'da.
 
 ## Kısa sonuç
 
 - **axe-core'un göremediği yerde Denetçi önde.** Elle etiketlenmiş sette (odak görünürlüğü, klavye, 320 px yeniden akış, metin aralığı) Denetçi 12 engelin 9'unu yanlış alarm vermeden yakaladı. axe-core 1'ini, HTML_CodeSniffer hiçbirini yakalamadı.
-- **Klasik denetimlerde Denetçi, içindeki axe-core kadar iyi değil.** W3C ACT örneklerinde axe-core tek başına engellerin %88'ini %2 yanlış alarmla yakaladı; Denetçi %83'ünü %11 yanlış alarmla. Fark Denetçi'nin kendi kural motorundan geliyor: erişilebilir ad hesaplaması ve kontrastta hatalar var (aşağıda).
-- **Düzeltmeler tutuyor, ama yanlış alarmlar da düzeltmeye dönüşüyor.** Bağımsız yargıçların da engel gördüğü 28 sayfanın 27'sinde, otomatik düzeltmeden sonra engel kayboldu. Hiçbir düzeltme yeni bir WCAG ihlali doğurmadı. Öte yandan temiz 236 sayfanın 17'sinde de düzeltme önerildi; bunların 6'sı kontrastın yanlış alarmlarından geliyor ve gereksiz. Ücretsiz araçların hiçbiri kod düzeltmiyor; bu ölçüm yalnızca Denetçi için anlamlı.
-- **GOV.UK setinde** Denetçi 142 test sayfasının 45'inde kontrol sayfasında olmayan bir bulgu çıkardı; axe-core 42'sinde, HTML_CodeSniffer 58'inde. Bulguların engelle ilgisine insan bakmadı. Yayımlanmış WAVE ve Lighthouse sonuçlarıyla aynı ölçekte değil (aşağıda).
+- **Klasik denetimlerde Denetçi artık axe-core düzeyinde.** W3C ACT örneklerinde ikisi de 113 engelin 99'unu yakaladı, ikisi de temiz sayfalarda 4 yanlış alarm verdi. Bu 4 alarm axe'nin kendi bulguları; Denetçi'nin kural motoru ACT'de hiç yanlış alarm vermedi. İlk ölçümde Denetçi 94 engel yakalıyor ve 24 yanlış alarm veriyordu; aradaki fark, ölçümün bulduğu dört kural motoru hatasının düzeltilmesinden geliyor. ACT bu düzeltmelerde kullanıldığı için artık "görülmüş" bir set. Düzeltmelerden sonra yazılan 18 sayfalık ayrılmış sette Denetçi 10 engelin 10'unu yanlış alarmsız yakaladı (eski motor 9/10, 4 yanlış alarm); axe-core 9/10.
+- **Düzeltmeler tutuyor.** Bağımsız yargıçların da engel gördüğü 32 sayfanın hepsinde otomatik düzeltmeden sonra engel kayboldu. Hiçbir düzeltme yeni bir WCAG ihlali doğurmadı. Temiz 247 sayfanın 12'sine düzeltme önerildi; hepsi yeniden akış, metin aralığı ya da klavyede ve gereksiz oldukları bu veriyle gösterilemiyor (aşağıda). Kontrasttaki gereksiz düzeltmeler (ilk ölçümde 6) kalmadı. Ücretsiz araçların hiçbiri kod düzeltmiyor; bu ölçüm yalnızca Denetçi için anlamlı.
+- **GOV.UK setinde** Denetçi 142 test sayfasının 45'inde kontrol sayfasında olmayan bir bulgu çıkardı; axe-core 42'sinde, HTML_CodeSniffer 58'inde. Bu set düzeltmelerde kullanılmadı; sonuç ilk ölçümle aynı. Bulguların engelle ilgisine insan bakmadı. Yayımlanmış WAVE ve Lighthouse sonuçlarıyla aynı ölçekte değil (aşağıda).
 
 ## Setler
 
 | Set | Sayfa | Etiketin kaynağı |
 |---|---|---|
 | Elle etiketlenmiş (`cases/`) | 24 (12 engel, 12 temiz) | Bu depoda yazıldı. Etiketler araçlar çalıştırılmadan önce ayrı bir commit'le donduruldu (`2959e8d`). |
-| W3C ACT test örnekleri | 337 (113 engel, 224 temiz) | W3C ACT kurallarından 23'ü. Açıklayıcılık gibi insan yargısı isteyen kurallar alınmadı. Betikli (13), gömülü içerikli (5) ve indirilemeyen (5) örnekler atlandı. |
+| W3C ACT test örnekleri | 340 (113 engel, 227 temiz) | W3C ACT kurallarından 23'ü. Açıklayıcılık gibi insan yargısı isteyen kurallar alınmadı. Betikli (15) ve gömülü içerikli (5) örnekler atlandı. İlk ölçümde indirilemeyen 5 örnek bu kez indi; 3'ü eklendi, 2'si betikli. |
+| Ayrılmış set (`cases-heldout/`) | 18 (10 engel, 8 temiz) | Kural motoru düzeltmelerinden sonra yazıldı, etiketler çalıştırmadan önce donduruldu (`e83d318`). Düzeltilen dört hatanın ACT'de olmayan çeşitlemeleri; aşırı muafiyeti yakalamak için "hâlâ engel" örnekleri de var. |
 | GOV.UK accessibility-tool-audit | 142 engel | GDS erişilebilirlik ekibi, MIT lisanslı. Yayımlanmış WAVE, Lighthouse, Siteimprove sonuçları 2017–2018 tarihli. |
 
 ## Araçlar
@@ -56,33 +58,57 @@ Bu set küçük ve Denetçi'nin güçlü olduğu alanlara göre yazıldı. Yakal
 
 | Araç | Yakalanan engel | Temiz sayfada yanlış alarm | Kesinlik |
 |---|---|---|---|
-| Denetçi (tümü) | 94/113 (%83) | 24/224 (%11) | %80 |
-| Denetçi, axe'siz | 33/113 (%29) | 20/224 (%9) | %62 |
-| axe-core | 99/113 (%88) | 4/224 (%2) | %96 |
-| HTML_CodeSniffer | 34/113 (%30) | 25/224 (%11) | %58 |
+| Denetçi (tümü) | 99/113 (%88) | 4/227 (%2) | %96 |
+| Denetçi, axe'siz | 38/113 (%34) | 0/227 (%0) | %100 |
+| axe-core | 99/113 (%88) | 4/227 (%2) | %96 |
+| HTML_CodeSniffer | 34/113 (%30) | 25/227 (%11) | %58 |
 
 Kural kırılımı `results/tables.md`'de. Öne çıkanlar:
 
 - **Odak görünürlüğü (oj04fd):** yalnızca Denetçi yakaladı (1/1).
-- **Kontrast (afw4f7):** Denetçi 6/10 yakaladı ve 6 yanlış alarm verdi; axe-core 7/10, yanlış alarm yok. Denetçi, axe'nin kontrast kuralını kendi motoruyla değiştirdiği için burada geriye düşüyor.
-- **Form alanı adı (e086e5):** Denetçi 4/9, axe-core 9/9. Denetçi engeli buluyor ama 1.3.1 olarak etiketliyor ve aynı öğedeki axe bulgusunu (4.1.2) tekrar sayılmasın diye eliyor.
-- **Görsel adı (23a2a8, 59796f, c487ae):** Denetçi 14 yanlış alarm verdi, axe-core 1.
+- **Kontrast (afw4f7):** Denetçi 6/10, yanlış alarm yok; axe-core 7/10. Denetçi'nin kaçırdığı 4 örneğin 3'ü metnin arka plan görselinin üstünde olduğu örnekler; Denetçi bunları "elle bakın" olarak işaretliyor, hata saymıyor.
+- **Form alanı adı (e086e5):** Denetçi de axe-core da 9/9. İkisinin de 2 yanlış alarmı axe'nin `aria-required-attr` kuralından.
 
-### Bulunan hatalar (düzeltilmedi; ölçüm donmuş hâliyle duruyor)
+## Kural motoru düzeltmeleri (ikinci ölçüm)
 
-1. **Erişilebilir ad hesaplanmıyor.** Alternatif metin ve ad kuralları yalnızca `alt` özniteliğine ve görünür metne bakıyor. `title`, `aria-label`, `aria-labelledby`, `role="presentation"` ve `aria-hidden="true"` yok sayılıyor. ACT'deki yanlış alarmların çoğu buradan geliyor.
-2. **Kontrastta istisnalar eksik.** `aria-hidden` metin, devre dışı bırakılmış alanın etiketi ve dil içermeyen metin (sembol dizisi) kapsam dışı olmalı. `text-shadow` hesaba katılmıyor.
-3. **Opaklık düzeltilmiyor.** `opacity:.3` olan metinde Denetçi rengi koyulaştırıyor ama opaklık kaldığı için engel sürüyor. Düzeltmenin yargıçlarca tutmadığı tek sayfa bu.
-4. **Eksik etiket 1.3.1 olarak işaretleniyor.** Etiketsiz form alanı 4.1.2'yi de ihlal ediyor; axe ve ACT bu ölçütü kullanıyor.
+İlk ölçüm kural motorunda dört hata buldu. Hepsi düzeltildi, ardından dört set yeniden ölçüldü.
 
-Bu hatalar düzeltildiğinde ACT seti artık "görülmüş" sayılır. Sonraki ölçümde iyileşmeyi göstermek için GOV.UK seti ve yeni yazılacak elle etiketli sayfalar ayrı tutulmalı.
+1. **Erişilebilir ad hesaplanmıyordu.** Alternatif metin ve ad kuralları yalnızca `alt`'a ve görünür metne bakıyordu. Artık sadeleştirilmiş bir accname hesabı var: `aria-labelledby`, `aria-label`, `alt`, içerik ve `title` sırayla deneniyor. `aria-hidden` ya da görünmeyen alt öğeler ada katılmıyor. `role="none|presentation"` öğe odaklanamıyorsa geçerli sayılıyor, gizli görseller atlanıyor.
+2. **Kontrastta muafiyetler eksikti.** Artık kapsam dışı olanlar:
+   - zeminle neredeyse aynı renkte ve `aria-hidden` olan metin (görünür ama soluk `aria-hidden` metin hâlâ hata),
+   - devre dışı alanın etiketi (`label` içinde, `for` ya da `aria-labelledby` ile bağlı),
+   - harf ya da rakam içermeyen diziler.
+
+   Metnin çevresini saran yumuşak gölge (hale) zemin olarak hesaba katılıyor; sert alt gölge katılmıyor. Adı `aria-label` ile verilmiş bir düğmedeki 1–2 karakterlik işaret ("X") simge sayılıp 3:1 ile ölçülüyor (1.4.11).
+3. **Opaklık düzeltilmiyordu.** Eski düzeltme, saydam metnin ekranda görünen rengini koyulaştırmaya çalışıyordu; siyah metin için önerdiği renk (#757575) aslında daha açıktı ve engel sürüyordu. Artık önce `opacity` değeri düşük olan öğe (metnin kendisi ya da bir atası) `opacity:1` yapılıyor, yetmezse renk de ayarlanıyor.
+4. **Eksik etiket 1.3.1 olarak işaretleniyordu.** Artık 4.1.2. Eski etiket, aynı öğedeki axe bulgusunu da eliyordu. Ölçüt düzelince başka iki yanlış alarm görünür oldu, onlar da düzeltildi: gizli ya da `role="none"` alanlar atlanıyor. Yalnızca placeholder'ı olan alan artık 4.1.2 hatası değil: placeholder erişilebilir ad veriyor (axe ve ACT de böyle sayıyor). Görünür etiketi olmadığı için 3.3.2 uyarısı veriliyor. Bu yüzden GOV.UK'nin "placeholder var, etiket yok" sayfası hatadan uyarıya geçti.
+
+| | İlk ölçüm | Düzeltmelerden sonra |
+|---|---|---|
+| ACT: yakalanan engel (Denetçi) | 94/113 | 99/113 |
+| ACT: temiz sayfada yanlış alarm (Denetçi) | 24/224 | 4/227 (hepsi axe'nin) |
+| ACT: kural motorunun kendi yanlış alarmı | 20/224 | 0/227 |
+| Ayrılmış set: yakalanan / yanlış alarm | 9/10 · 4/8 | 10/10 · 0/8 |
+| Elle etiketlenmiş set | 9/12 · 0/12 | 9/12 · 0/12 |
+| GOV.UK: hata / hata ya da uyarı | 33 · 45 | 32 · 45 |
+| Düzeltme oranı | 27/28 | 32/32 |
+| Temiz sayfaya önerilen düzeltme | 17/236 | 12/247 |
+
+İki set arasında yalnızca ortak olan 337 ACT örneği karşılaştırıldığında da sonuç aynı: yakalanan 94 → 99, yanlış alarm 24 → 4.
+
+**Bunu nasıl okumalı:**
+- ACT'deki iyileşme iyimser bir tahmin; düzeltmeler doğrudan ACT örneklerine bakılarak yazıldı.
+- Ayrılmış set bağımsız kanıt, ama küçük (18 sayfa) ve düzeltmeleri yazan kişi tarafından hazırlandı. Kuralı aşırı geniş yazmayı yakalamak için "hâlâ engel" örnekleri içeriyor: sert gölge, görünen `aria-hidden` metin, rakamlı dizi, odaklanabilir `role="none"` görsel. Bunların hepsi hâlâ yakalanıyor.
+- GOV.UK düzeltmelerde hiç kullanılmadı; orada değişen tek sayfa yukarıdaki placeholder sayfası.
+
+Eski motorun ayrılmış setteki sonucu `results/held-eski-motor-*.json` dosyalarında; `node run.mjs --sets held --public <eski derleme>/public --out held-eski-motor-raw.json` ile üretildi.
 
 ## 3. GOV.UK araç denetimi
 
 | Araç | Hata olarak buldu | Hata ya da uyarı olarak buldu | Kaynak |
 |---|---|---|---|
-| Denetçi (tümü) | 33 (%23) | 45 (%32) | bu çalıştırma |
-| Denetçi, axe'siz | 21 (%15) | 25 (%18) | bu çalıştırma |
+| Denetçi (tümü) | 32 (%23) | 45 (%32) | bu çalıştırma |
+| Denetçi, axe'siz | 20 (%14) | 25 (%18) | bu çalıştırma |
 | axe-core 4.14.1 | 25 (%18) | 42 (%30) | bu çalıştırma |
 | HTML_CodeSniffer 2.5.1 | 38 (%27) | 58 (%41) | bu çalıştırma |
 | WAVE | 25 (%18) | 45 (%32) | yayımlanmış, 2017–18 |
@@ -112,22 +138,22 @@ Denetçi'nin otomatik düzeltmelerini uygulayıp sonucu Denetçi'nin kendisiyle 
 
 | | Sayı |
 |---|---|
-| Otomatik düzeltme uygulanan engelli sayfa | 31 |
-| Yargıçların da engel gördüğü (doğrulanabilir) | 28 |
-| Düzeltmeden sonra engel tamamen kalkan | 27 (%96) |
+| Otomatik düzeltme uygulanan engelli sayfa | 35 |
+| Yargıçların da engel gördüğü (doğrulanabilir) | 32 |
+| Düzeltmeden sonra engel tamamen kalkan | 32 (%100) |
 | Düzeltmenin yeni bir ölçüt ihlali doğurduğu | 0 |
-| Temiz sayfaya düzeltme önerilen | 17/236 |
+| Temiz sayfaya düzeltme önerilen | 12/247 |
 
 | Ölçüt | Doğrulanabilir | Giderilen |
 |---|---|---|
-| 1.4.3 Kontrast | 12 | 11 |
+| 1.4.3 Kontrast (4'ü ayrılmış setten) | 16 | 16 |
 | 2.4.7 Odak görünürlüğü | 5 | 5 |
 | 1.4.10 Yeniden akış | 5 | 5 |
 | 1.4.12 Metin aralığı | 3 | 3 |
 | 2.1.1 Klavye (kaydırılabilir alan, tabindex) | 3 | 3 |
 
-**Temiz sayfalara önerilen düzeltmeler (17 sayfa):**
-- 6'sı kontrastta (1.4.3): `aria-hidden` metin, devre dışı alanın etiketi, `text-shadow` ve sembol dizisi. Aynı ölçütte oldukları için gereksiz değişiklik sayılmalı.
+**Temiz sayfalara önerilen düzeltmeler (12 sayfa):**
+- İlk ölçümdeki 6 gereksiz kontrast düzeltmesi kalmadı.
 - 12'si yeniden akışta (1.4.10), çoğu ACT 0ssw9k'nin sabit genişlikli kaydırma bölümlerinde. Bu sayfalar yalnızca ACT kuralının ölçütü (2.1.1) için temiz; 320 px'te gerçekten taşıyor olabilirler. Gereksiz olduklarını bu veriyle söyleyemeyiz.
 
 **Yargıçların kendi doğruluğu:** elle etiketli 24 sayfanın 20'sinde etiketle uyuştu. Kaçırdıkları:
@@ -151,4 +177,4 @@ node run.mjs            # yaklaşık 15 dakika; ilk çalıştırmada setleri ind
 node score.mjs          # results/summary.json ve results/tables.md
 ```
 
-Yerelde sistem Chrome'u ile: `PLAYWRIGHT_CHANNEL=chrome node run.mjs`. Tek set için: `--sets el`. W3C sunucusu hızlı isteklerde 429 döndüğü için indirmeler tek tek yapılır.
+Yerelde sistem Chrome'u ile: `PLAYWRIGHT_CHANNEL=chrome node run.mjs`. Tek set için: `--sets el` (setler: `el`, `act`, `govuk`, `held`). Başka bir derlemeyi ölçmek için `--public <dizin> --out <dosya>.json`, puanlamak için `node score.mjs --in <dosya>.json --prefix <ön-ek>`. W3C sunucusu hızlı isteklerde 429 döndüğü için indirmeler tek tek yapılır.
