@@ -1,0 +1,218 @@
+[
+ {
+  "id": "focus-outline-none-link",
+  "file": "focus-outline-none-link.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "failed",
+  "title": "Odak: outline yok (bağlantı)"
+ },
+ {
+  "id": "focus-outline-zero-button",
+  "file": "focus-outline-zero-button.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "failed",
+  "title": "Odak: outline 0 (düğme)"
+ },
+ {
+  "id": "focus-outline-none-input",
+  "file": "focus-outline-none-input.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "failed",
+  "title": "Odak: outline yok (alan)"
+ },
+ {
+  "id": "focus-default",
+  "file": "focus-default.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "passed",
+  "title": "Odak: tarayıcı varsayılanı"
+ },
+ {
+  "id": "focus-box-shadow",
+  "file": "focus-box-shadow.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "passed",
+  "title": "Odak: gölge ile"
+ },
+ {
+  "id": "focus-custom-outline",
+  "file": "focus-custom-outline.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "passed",
+  "title": "Odak: özel outline"
+ },
+ {
+  "id": "focus-background",
+  "file": "focus-background.html",
+  "sc": [
+   "2.4.7"
+  ],
+  "expected": "passed",
+  "title": "Odak: arka plan değişimi"
+ },
+ {
+  "id": "mouse-onclick-div",
+  "file": "mouse-onclick-div.html",
+  "sc": [
+   "2.1.1"
+  ],
+  "expected": "failed",
+  "title": "Klavye: tıklanan div"
+ },
+ {
+  "id": "mouse-onclick-span-button",
+  "file": "mouse-onclick-span-button.html",
+  "sc": [
+   "2.1.1"
+  ],
+  "expected": "failed",
+  "title": "Klavye: rolü düğme ama odaklanamıyor"
+ },
+ {
+  "id": "mouse-div-keyboard-ok",
+  "file": "mouse-div-keyboard-ok.html",
+  "sc": [
+   "2.1.1"
+  ],
+  "expected": "passed",
+  "title": "Klavye: düzgün yapılmış özel düğme"
+ },
+ {
+  "id": "mouse-real-button",
+  "file": "mouse-real-button.html",
+  "sc": [
+   "2.1.1"
+  ],
+  "expected": "passed",
+  "title": "Klavye: gerçek düğme"
+ },
+ {
+  "id": "reflow-fixed-width",
+  "file": "reflow-fixed-width.html",
+  "sc": [
+   "1.4.10"
+  ],
+  "expected": "failed",
+  "title": "Yeniden akış: sabit genişlik"
+ },
+ {
+  "id": "reflow-long-url",
+  "file": "reflow-long-url.html",
+  "sc": [
+   "1.4.10"
+  ],
+  "expected": "failed",
+  "title": "Yeniden akış: kırılmayan uzun sözcük"
+ },
+ {
+  "id": "reflow-responsive",
+  "file": "reflow-responsive.html",
+  "sc": [
+   "1.4.10"
+  ],
+  "expected": "passed",
+  "title": "Yeniden akış: esnek düzen"
+ },
+ {
+  "id": "reflow-table-scroll",
+  "file": "reflow-table-scroll.html",
+  "sc": [
+   "1.4.10"
+  ],
+  "expected": "passed",
+  "title": "Yeniden akış: kaydırmalı veri tablosu (istisna)"
+ },
+ {
+  "id": "spacing-fixed-height",
+  "file": "spacing-fixed-height.html",
+  "sc": [
+   "1.4.12"
+  ],
+  "expected": "failed",
+  "title": "Metin aralığı: sabit yükseklik"
+ },
+ {
+  "id": "spacing-nowrap-button",
+  "file": "spacing-nowrap-button.html",
+  "sc": [
+   "1.4.12"
+  ],
+  "expected": "failed",
+  "title": "Metin aralığı: taşmayı gizleyen düğme"
+ },
+ {
+  "id": "spacing-min-height",
+  "file": "spacing-min-height.html",
+  "sc": [
+   "1.4.12"
+  ],
+  "expected": "passed",
+  "title": "Metin aralığı: esnek yükseklik"
+ },
+ {
+  "id": "obscured-sticky",
+  "file": "obscured-sticky.html",
+  "sc": [
+   "2.4.11"
+  ],
+  "expected": "failed",
+  "title": "Odak gizlenmesi: yapışkan başlık"
+ },
+ {
+  "id": "obscured-scroll-padding",
+  "file": "obscured-scroll-padding.html",
+  "sc": [
+   "2.4.11"
+  ],
+  "expected": "passed",
+  "title": "Odak gizlenmesi: scroll-padding ile"
+ },
+ {
+  "id": "contrast-overlay",
+  "file": "contrast-overlay.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "failed",
+  "title": "Kontrast: yarı saydam katman"
+ },
+ {
+  "id": "contrast-ok",
+  "file": "contrast-ok.html",
+  "sc": [
+   "1.4.3"
+  ],
+  "expected": "passed",
+  "title": "Kontrast: yeterli"
+ },
+ {
+  "id": "nontext-input-border",
+  "file": "nontext-input-border.html",
+  "sc": [
+   "1.4.11"
+  ],
+  "expected": "failed",
+  "title": "Bileşen kontrastı: soluk kenarlık"
+ },
+ {
+  "id": "nontext-input-ok",
+  "file": "nontext-input-ok.html",
+  "sc": [
+   "1.4.11"
+  ],
+  "expected": "passed",
+  "title": "Bileşen kontrastı: yeterli kenarlık"
+ }
+]
