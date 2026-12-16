@@ -8,15 +8,15 @@ Bu sayfa Denetçi'nin neyi yakaladığını, neyi kaçırdığını ve düzeltme
 
 - **axe-core'un göremediği yerde Denetçi önde.** Elle etiketlenmiş sette (odak görünürlüğü, klavye, 320 px yeniden akış, metin aralığı) Denetçi 12 engelin 9'unu yanlış alarm vermeden yakaladı. axe-core 1'ini, HTML_CodeSniffer hiçbirini yakalamadı.
 - **Klasik denetimlerde Denetçi, içindeki axe-core kadar iyi değil.** W3C ACT örneklerinde axe-core tek başına engellerin %88'ini %2 yanlış alarmla yakaladı; Denetçi %83'ünü %11 yanlış alarmla. Fark Denetçi'nin kendi kural motorundan geliyor: erişilebilir ad hesaplaması ve kontrastta hatalar var (aşağıda).
-- **Düzeltmeler tutuyor.** Bağımsız yargıçların da engel gördüğü 28 sayfanın 27'sinde, Denetçi'nin otomatik düzeltmesinden sonra engel kayboldu. Hiçbir düzeltme yeni bir WCAG ihlali doğurmadı. Ücretsiz araçların hiçbiri kod düzeltmiyor; bu sütun yalnızca Denetçi'de var.
-- **GOV.UK setinde** Denetçi 142 engelin 45'ini (%32) buldu. Bu sayı WAVE'in yayımlanmış sonucuyla aynı. Yöntem farkı nedeniyle doğrudan karşılaştırılamaz (aşağıda).
+- **Düzeltmeler tutuyor, ama yanlış alarmlar da düzeltmeye dönüşüyor.** Bağımsız yargıçların da engel gördüğü 28 sayfanın 27'sinde, otomatik düzeltmeden sonra engel kayboldu. Hiçbir düzeltme yeni bir WCAG ihlali doğurmadı. Öte yandan temiz 236 sayfanın 17'sinde de düzeltme önerildi; bunların 6'sı kontrastın yanlış alarmlarından geliyor ve gereksiz. Ücretsiz araçların hiçbiri kod düzeltmiyor; bu ölçüm yalnızca Denetçi için anlamlı.
+- **GOV.UK setinde** Denetçi 142 test sayfasının 45'inde kontrol sayfasında olmayan bir bulgu çıkardı; axe-core 42'sinde, HTML_CodeSniffer 58'inde. Bulguların engelle ilgisine insan bakmadı. Yayımlanmış WAVE ve Lighthouse sonuçlarıyla aynı ölçekte değil (aşağıda).
 
 ## Setler
 
 | Set | Sayfa | Etiketin kaynağı |
 |---|---|---|
 | Elle etiketlenmiş (`cases/`) | 24 (12 engel, 12 temiz) | Bu depoda yazıldı. Etiketler araçlar çalıştırılmadan önce ayrı bir commit'le donduruldu (`2959e8d`). |
-| W3C ACT test örnekleri | 337 (113 engel, 224 temiz) | W3C'nin onaylı ACT kurallarının 23'ü. Açıklayıcılık gibi insan yargısı isteyen kurallar alınmadı. Betikli (13), gömülü içerikli (5) ve indirilemeyen (5) örnekler atlandı. |
+| W3C ACT test örnekleri | 337 (113 engel, 224 temiz) | W3C ACT kurallarından 23'ü. Açıklayıcılık gibi insan yargısı isteyen kurallar alınmadı. Betikli (13), gömülü içerikli (5) ve indirilemeyen (5) örnekler atlandı. |
 | GOV.UK accessibility-tool-audit | 142 engel | GDS erişilebilirlik ekibi, MIT lisanslı. Yayımlanmış WAVE, Lighthouse, Siteimprove sonuçları 2017–2018 tarihli. |
 
 ## Araçlar
@@ -50,7 +50,7 @@ Temiz kontrollerdeki zor örnekler (gölgeyle odak, arka plan rengiyle odak, kay
 
 **Kaçırılanlar:** `white-space:nowrap; overflow:hidden` olan düğmede metin aralığı; form alanının soluk kenarlığı (1.4.11); yapışkan başlığın altında kalan odak (2.4.11; yalnızca geri Tab'la ortaya çıkıyor).
 
-Bu set küçük ve Denetçi'nin güçlü olduğu alanlara göre yazıldı. Sonuç "Denetçi bu ölçütleri test ediyor, diğerleri etmiyor" olarak okunmalı, genel bir başarı oranı olarak değil.
+Bu set küçük ve Denetçi'nin güçlü olduğu alanlara göre yazıldı. Yakalanan 9 engelin 5'i (`outline:none` bağlantı, tıklanan `div`, sabit yükseklikli kutu, 600 px kutu, uzun adres) Katman 2 geliştirilirken kullanılan test sayfasındakilere çok benziyor; etiketler önceden dondurulmuş olsa da bu bir örtüşme. Bağımsız kanıt: ACT'nin odak görünürlüğü örneği (oj04fd) ve GOV.UK'nin odak ve sahte düğme sayfaları; üçünü de yalnızca Denetçi yakaladı. Sonuç "Denetçi bu ölçütleri test ediyor, diğerleri etmiyor" olarak okunmalı, genel bir başarı oranı olarak değil.
 
 ## 2. W3C ACT test örnekleri
 
@@ -92,15 +92,16 @@ Bu hatalar düzeltildiğinde ACT seti artık "görülmüş" sayılır. Sonraki �
 
 **Yöntem farkı:**
 - **Bu çalıştırmada:** her test sayfası, aynı şablondaki boş bir kontrol sayfasıyla karşılaştırıldı. Kontrolde olmayan herhangi bir bulgu "buldu" sayıldı; bulgunun engelle ilgili olup olmadığına insan bakmadı. Bu yöntem bulunan sayısını şişirebilir; en çok HTML_CodeSniffer'ı şişirir, çünkü her sayfada çok sayıda genel uyarı veriyor.
-- **GOV.UK'nin yayımlanmış sonuçlarında:** her bulguyu bir insan değerlendirmiş.
+- **Betikler kaldırıldı:** araçlar aynı HTML'i görsün diye test sayfalarındaki betikler çıkarıldı. Akordeon, lightbox, araç ipucu ve ESC tuşu gibi JavaScript'e bağlı engeller bu çalıştırmada hiç yok.
+- **GOV.UK'nin yayımlanmış sonuçlarında:** her bulguyu bir insan değerlendirmiş ve sayfalar betikleriyle birlikte test edilmiş.
 
 Bu yüzden ölçülen ve yayımlanmış satırlar aynı ölçekte değil. Ölçülen dört satır ise kendi aralarında karşılaştırılabilir.
 
-**Yalnızca Denetçi'nin bulduğu GOV.UK engelleri** (axe-core ve HTML_CodeSniffer hiçbir şey bulmadı):
-- Klavye odağı görsel olarak belirtilmiyor
-- Sahte düğmeye klavyeyle ulaşılamıyor
-- Metin büyütülünce içerik okunamıyor
-- Görselin metin alternatifi eksik
+**Yalnızca Denetçi'nin bulduğu GOV.UK engelleri** (axe-core ve HTML_CodeSniffer hiçbir şey bulmadı). Bulgular tek tek elle kontrol edildi:
+- *Klavye odağı görsel olarak belirtilmiyor:* doğru; `a.no-outline` için 2.4.7.
+- *Sahte düğmeye klavyeyle ulaşılamıyor:* doğru; `div#webchat` için 2.1.1 uyarısı.
+- *Metin büyütülünce içerik okunamıyor:* ilgili; aynı paragrafta metin aralığı testi kırpılma buldu (1.4.12). Engelin asıl ölçütü 1.4.4.
+- *Görselin metin alternatifi kısmi:* şans eseri; bulgu alternatif metinle değil, geniş görselin 320 px'te taşmasıyla (1.4.10) ilgili. Gerçek bir yakalama sayılmamalı.
 
 ## 4. Düzeltme oranı
 
@@ -115,6 +116,7 @@ Denetçi'nin otomatik düzeltmelerini uygulayıp sonucu Denetçi'nin kendisiyle 
 | Yargıçların da engel gördüğü (doğrulanabilir) | 28 |
 | Düzeltmeden sonra engel tamamen kalkan | 27 (%96) |
 | Düzeltmenin yeni bir ölçüt ihlali doğurduğu | 0 |
+| Temiz sayfaya düzeltme önerilen | 17/236 |
 
 | Ölçüt | Doğrulanabilir | Giderilen |
 |---|---|---|
@@ -123,6 +125,10 @@ Denetçi'nin otomatik düzeltmelerini uygulayıp sonucu Denetçi'nin kendisiyle 
 | 1.4.10 Yeniden akış | 5 | 5 |
 | 1.4.12 Metin aralığı | 3 | 3 |
 | 2.1.1 Klavye (kaydırılabilir alan, tabindex) | 3 | 3 |
+
+**Temiz sayfalara önerilen düzeltmeler (17 sayfa):**
+- 6'sı kontrastta (1.4.3): `aria-hidden` metin, devre dışı alanın etiketi, `text-shadow` ve sembol dizisi. Aynı ölçütte oldukları için gereksiz değişiklik sayılmalı.
+- 12'si yeniden akışta (1.4.10), çoğu ACT 0ssw9k'nin sabit genişlikli kaydırma bölümlerinde. Bu sayfalar yalnızca ACT kuralının ölçütü (2.1.1) için temiz; 320 px'te gerçekten taşıyor olabilirler. Gereksiz olduklarını bu veriyle söyleyemeyiz.
 
 **Yargıçların kendi doğruluğu:** elle etiketli 24 sayfanın 20'sinde etiketle uyuştu. Kaçırdıkları:
 - 2.1.1'in iki sayfası: klavye için yargıç yazılmadı; o düzeltmeler axe'ye dayanıyor.

@@ -110,7 +110,13 @@ function fixRate() {
   const bySC = {};
   for (const l of out.list) for (const w of l.target || []) { bySC[w] ??= { n: 0, fixed: 0 }; bySC[w].n++; if (!l.left.includes(w)) bySC[w].fixed++; }
   out.bySC = bySC;
-  let md = `| | Sayı |\n|---|---|\n| Denetçi’nin otomatik düzeltme uyguladığı engelli sayfa | ${out.pages} |\n| Bağımsız yargıçların da engeli gördüğü (doğrulanabilir) | ${out.verifiable} |\n| Düzeltmeden sonra yargıçlara göre engel tamamen giden | ${out.fixed} (${pct(out.fixed, out.verifiable)}) |\n| Kısmen giden | ${out.partial} |\n| Düzeltmenin yeni bir ölçüt ihlali doğurduğu sayfa | ${out.regressions} |\n`;
+  /* Ters yön: temiz sayfaya (passed/inapplicable) önerilen düzeltmeler */
+  const clean = Object.entries(raw.sets).flatMap(([set, s]) => ['el', 'act'].includes(set) ? s.results.filter(r => r.expected !== 'failed') : []);
+  const touched = clean.filter(r => r.denetci.plan > 0);
+  const cleanSC = {}; for (const r of touched) for (const w of new Set(r.denetci.fixes.map(f => f.split('|')[1]))) cleanSC[w] = (cleanSC[w] || 0) + 1;
+  out.cleanPages = clean.length; out.cleanTouched = touched.length; out.cleanSC = cleanSC;
+  out.cleanList = touched.map(r => ({ id: r.id, fixes: r.denetci.fixes }));
+  let md = `| | Sayı |\n|---|---|\n| Denetçi’nin otomatik düzeltme uyguladığı engelli sayfa | ${out.pages} |\n| Bağımsız yargıçların da engeli gördüğü (doğrulanabilir) | ${out.verifiable} |\n| Düzeltmeden sonra yargıçlara göre engel tamamen giden | ${out.fixed} (${pct(out.fixed, out.verifiable)}) |\n| Kısmen giden | ${out.partial} |\n| Düzeltmenin yeni bir ölçüt ihlali doğurduğu sayfa | ${out.regressions} |\n| Temiz sayfadan düzeltme önerilen (gereksiz değişiklik) | ${out.cleanTouched}/${out.cleanPages} · ${Object.entries(out.cleanSC).map(([k, v]) => `${k}: ${v}`).join(', ')} |\n`;
   md += `\n| Ölçüt | Doğrulanabilir | Giderilen |\n|---|---|---|\n` + Object.entries(bySC).sort().map(([k, v]) => `| ${k} | ${v.n} | ${v.fixed} (${pct(v.fixed, v.n)}) |`).join('\n') + '\n';
   return { md, json: out };
 }

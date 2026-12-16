@@ -5111,7 +5111,134 @@
     "n": 3,
     "fixed": 3
    }
-  }
+  },
+  "cleanPages": 236,
+  "cleanTouched": 17,
+  "cleanSC": {
+   "1.4.10": 12,
+   "1.4.12": 1,
+   "2.1.1": 1,
+   "1.4.3": 6
+  },
+  "cleanList": [
+   {
+    "id": "0ssw9k · Inapplicable Example 1",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 2",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 2",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 3",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 3",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 4",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Inapplicable Example 5",
+    "fixes": [
+     "Tarayıcı testi|1.4.12|body > section|height=auto",
+     "Tarayıcı testi|1.4.12|body > section|min-height=270px",
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box",
+     "Kural motoru (axe-core)|2.1.1|section|tabindex=0"
+    ]
+   },
+   {
+    "id": "0ssw9k · Passed Example 1",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Passed Example 2",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "0ssw9k · Passed Example 2",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > section|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > section|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "afw4f7 · Inapplicable Example 3",
+    "fixes": [
+     "Kural motoru|1.4.3|body > p|color=#757575"
+    ]
+   },
+   {
+    "id": "afw4f7 · Inapplicable Example 6",
+    "fixes": [
+     "Kural motoru|1.4.3|body > label|color=#767676"
+    ]
+   },
+   {
+    "id": "afw4f7 · Inapplicable Example 7",
+    "fixes": [
+     "Kural motoru|1.4.3|label#my_pets_name|color=#767676"
+    ]
+   },
+   {
+    "id": "afw4f7 · Passed Example 2",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > p|max-width=100%",
+     "Tarayıcı testi|1.4.10|body > p|box-sizing=border-box"
+    ]
+   },
+   {
+    "id": "afw4f7 · Passed Example 4",
+    "fixes": [
+     "Kural motoru|1.4.3|body > p|background-color=#767676"
+    ]
+   },
+   {
+    "id": "afw4f7 · Passed Example 7",
+    "fixes": [
+     "Tarayıcı testi|1.4.10|body > p|overflow-wrap=anywhere",
+     "Kural motoru|1.4.3|body > p|background-color=#757575"
+    ]
+   },
+   {
+    "id": "afw4f7 · Passed Example 7",
+    "fixes": [
+     "Kural motoru|1.4.3|body > button|color=#757575"
+    ]
+   }
+  ]
  },
  "judges": {
   "ok": 20,

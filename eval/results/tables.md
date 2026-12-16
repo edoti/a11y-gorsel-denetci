@@ -103,6 +103,7 @@
 | Düzeltmeden sonra yargıçlara göre engel tamamen giden | 27 (96%) |
 | Kısmen giden | 0 |
 | Düzeltmenin yeni bir ölçüt ihlali doğurduğu sayfa | 0 |
+| Temiz sayfadan düzeltme önerilen (gereksiz değişiklik) | 17/236 · 1.4.10: 12, 1.4.12: 1, 2.1.1: 1, 1.4.3: 6 |
 
 | Ölçüt | Doğrulanabilir | Giderilen |
 |---|---|---|
