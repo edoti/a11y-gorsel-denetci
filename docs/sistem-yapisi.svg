@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3C4A63"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8642A"/></marker></defs>
+<rect width="1400" height="1040" fill="#fff"/>
+<path d="M50,105 L24,105 L24,450 L48,450" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M50,155 L38,155 L38,355 L48,355" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M290,205 L300,205 L300,592 L292,592" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M290,355 L300,355" fill="none" stroke="#3C4A63" stroke-width="1.6"  />
+<path d="M170,395 L170,418" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M170,480 L170,508" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M290,532 L330,532 L330,420 L761,420" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M290,532 L330,532 L330,420 L761,420" fill="none" stroke="#3C4A63" stroke-width="1.6"  />
+<path d="M407,420 L407,398" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M584,420 L584,398" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M761,420 L761,398" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="488" y="438" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >DOM, hesaplanmış stiller</text>
+<path d="M442,145 L442,188" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M619,145 L619,188" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M796,145 L796,188" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="812" y="172" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >Bilgi temsili</text>
+<path d="M477,395 L477,453" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M477,395 L477,453" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M654,395 L654,453" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M654,395 L654,453" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M831,395 L831,453" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M831,395 L831,453" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M879,482 L920,482 L920,145 L958,145" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M920,290 L958,290" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="884" y="500" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >Bulgular</text>
+<path d="M170,615 L170,650 L932,650 L932,330 L958,330" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M170,615 L170,650 L932,650 L932,330 L958,330" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="560" y="644" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >Ekran görüntüsü, görsel dosyaları</text>
+<path d="M1350,145 L1364,145 L1364,405 L1352,405" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M1155,355 L1155,373" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M1230,435 L1230,753" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="1238" y="600" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >Onaylanan düzeltmeler</text>
+<path d="M1110,790 L1072,790" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M900,755 L900,560 L620,560 L620,512" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M900,755 L900,560 L620,560 L620,512" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<text x="628" y="552" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#33415C" >Sonuç: önce / sonra karşılaştırması</text>
+<path d="M950,825 L950,845" fill="none" stroke="#3C4A63" stroke-width="1.6"  />
+<path d="M460,845 L1120,845" fill="none" stroke="#3C4A63" stroke-width="1.6"  />
+<path d="M460,845 L460,866" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M680,845 L680,866" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M900,845 L900,866" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M1120,845 L1120,866" fill="none" stroke="#3C4A63" stroke-width="1.6"  marker-end="url(#a)"/>
+<path d="M360,905 L322,905" fill="none" stroke="#3C4A63" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="326" y="897" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-style="italic" fill="#33415C" >ölçüm</text>
+<path d="M322,740 L345,740 L345,300 L358,300" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M322,740 L345,740 L345,300 L358,300" fill="none" stroke="#C8642A" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#af)"/>
+<text x="341" y="628" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-style="italic" fill="#C8642A" transform="rotate(-90 341 628)">Geri bildirim</text>
+<rect x="30" y="20" width="280" height="42" fill="#FFE84D" stroke="#333" stroke-width="1.4"/>
+<text x="182" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Hedef</text>
+<circle cx="34" cy="24" r="17" fill="#1F2D5A"/><text x="34" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">1</text>
+<rect x="50" y="85" width="240" height="40" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="170" y="108.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1E2A40">HTML kaynağı (yapıştırılan)</text>
+<rect x="50" y="135" width="240" height="40" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="170" y="158.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1E2A40">Canlı sayfa adresi (URL)</text>
+<rect x="50" y="185" width="240" height="40" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="170" y="208.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1E2A40">Ekran görüntüsü (isteğe bağlı)</text>
+<rect x="50" y="250" width="240" height="42" fill="#FFE84D" stroke="#333" stroke-width="1.4"/>
+<text x="182" y="277" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Yakalama</text>
+<circle cx="54" cy="254" r="17" fill="#1F2D5A"/><text x="54" y="260" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">2</text>
+<rect x="50" y="315" width="240" height="80" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="170" y="342.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Sunucu: Playwright (Chromium)</text>
+<text x="170" y="359.27500000000003" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1280 px pencerede açar, &lt;base&gt; ekler,</text>
+<text x="170" y="374.27500000000003" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">kaydırarak 1-4 ekran görüntüsü alır</text>
+<rect x="50" y="420" width="240" height="60" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="170" y="444.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Çalışma çerçevesi</text>
+<text x="170" y="461.27500000000003" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">aynı kökenli iframe, betikler kapalı</text>
+<rect x="50" y="510" width="240" height="45" rx="10" fill="#5DB36F" stroke="#2E7D3F" stroke-width="1.6"/>
+<text x="170" y="535.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0E2A15">DOM + hesaplanmış stiller</text>
+<rect x="50" y="570" width="240" height="45" rx="10" fill="#5DB36F" stroke="#2E7D3F" stroke-width="1.6"/>
+<text x="170" y="595.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0E2A15">Ekran görüntüleri</text>
+<rect x="340" y="20" width="560" height="42" fill="#FFE84D" stroke="#333" stroke-width="1.4"/>
+<text x="632" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Tespit (üç katman)</text>
+<circle cx="344" cy="24" r="17" fill="#1F2D5A"/><text x="344" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">3</text>
+<rect x="360" y="85" width="520" height="60" rx="10" fill="#E5F0DC" stroke="#7A9A5E" stroke-width="1.6"/>
+<text x="620" y="109.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Bilgi tabanı</text>
+<text x="620" y="126.275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">WCAG 2.2 AA ölçütleri ve eşikleri (4.5:1, 3:1) · erişilebilir ad kuralları · muafiyetler · ikon sözlüğü</text>
+<rect x="360" y="190" width="165" height="205" rx="12" fill="#F9D3B8" stroke="#C8642A" stroke-width="1.6"/>
+<text x="442.5" y="213" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F5FAD">(Katman 1)</text>
+<text x="442.5" y="231" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Kural motoru</text>
+<text x="442.5" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.3 metin kontrastı</text>
+<text x="442.5" y="273" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">(opaklık, gölge, muafiyet)</text>
+<text x="442.5" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.11 bileşen kontrastı</text>
+<text x="442.5" y="307" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.1.1 metin alternatifi</text>
+<text x="442.5" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">4.1.2 · 2.4.4 erişilebilir ad</text>
+<text x="442.5" y="341" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">3.3.2 etiket · 3.1.1 dil</text>
+<rect x="537" y="190" width="165" height="205" rx="12" fill="#F9D3B8" stroke="#C8642A" stroke-width="1.6"/>
+<text x="619.5" y="213" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F5FAD">(Katman 1b)</text>
+<text x="619.5" y="231" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">axe-core 4.14.1</text>
+<text x="619.5" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">yalıtılmış çerçevede</text>
+<text x="619.5" y="273" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">(sandbox, betik yok)</text>
+<text x="619.5" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">ARIA, yapı, liste, başlık</text>
+<text x="619.5" y="307" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">renk kontrastı kapalı</text>
+<text x="619.5" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">aynı öğe iki kez</text>
+<text x="619.5" y="341" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">sayılmaz</text>
+<rect x="714" y="190" width="165" height="205" rx="12" fill="#F9D3B8" stroke="#C8642A" stroke-width="1.6"/>
+<text x="796.5" y="213" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1F5FAD">(Katman 2)</text>
+<text x="796.5" y="231" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Tarayıcı testleri</text>
+<text x="796.5" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">2.4.7 odak görünürlüğü</text>
+<text x="796.5" y="273" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">2.1.1 yalnız fareyle</text>
+<text x="796.5" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">çalışan öğe</text>
+<text x="796.5" y="307" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.10 320 px akış</text>
+<text x="796.5" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.12 metin aralığı</text>
+<text x="796.5" y="341" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">2.4.11 örtülen odak</text>
+<rect x="360" y="455" width="519" height="55" rx="10" fill="#5DB36F" stroke="#2E7D3F" stroke-width="1.6"/>
+<text x="619.5" y="477.05" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0E2A15">Bulgu listesi</text>
+<text x="619.5" y="493.77500000000003" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#0E2A15">ölçüt · önem (ihlal / uyarı / elle bakın) · kaynak · seçici</text>
+<rect x="940" y="20" width="430" height="42" fill="#FFE84D" stroke="#333" stroke-width="1.4"/>
+<text x="1167" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Düzeltme planı</text>
+<circle cx="944" cy="24" r="17" fill="#1F2D5A"/><text x="944" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">4</text>
+<rect x="960" y="85" width="390" height="120" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="1155" y="115.725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Kural tabanlı düzeltmeler</text>
+<text x="1155" y="132.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.3 renk ya da opacity:1 (ton korunur)</text>
+<text x="1155" y="148.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">2.4.7 klavye odağı çerçevesi</text>
+<text x="1155" y="164.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.4.12 min-height · 1.4.10 max-width</text>
+<text x="1155" y="180.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">2.1.1 tabindex · dekoratif görsel alt=&quot;&quot; · lang</text>
+<rect x="960" y="225" width="390" height="130" rx="10" fill="#E6DEF5" stroke="#7A5FB0" stroke-width="1.6"/>
+<text x="1155" y="252.725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Hedefli yapay zekâ (Ollama gemma3:4b)</text>
+<text x="1155" y="269.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">kendi sunucuda, ücretli API yok</text>
+<text x="1155" y="285.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">1.1.1 alt metin: model görseli görür</text>
+<text x="1155" y="301.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">4.1.2 ikonlu kontrol: model şekli seçer,</text>
+<text x="1155" y="317.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">ad sözlükten gelir · alan etiketi bağlamdan</text>
+<text x="1155" y="333.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">görsel inceleme: en çok 2 öneri</text>
+<rect x="960" y="375" width="390" height="60" rx="10" fill="#F3F5F9" stroke="#7C879C" stroke-width="1.6"/>
+<text x="1155" y="399.725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Kullanıcı onayı</text>
+<text x="1155" y="416.52500000000003" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">her düzeltme ayrı: gerekçe ve güven düzeyiyle</text>
+<rect x="360" y="690" width="440" height="42" fill="#FFE84D" stroke="#333" stroke-width="1.4"/>
+<text x="592" y="717" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#111">Doğrulama ve rapor</text>
+<circle cx="364" cy="694" r="17" fill="#1F2D5A"/><text x="364" y="700" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff">5</text>
+<rect x="830" y="755" width="240" height="70" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="950" y="784.725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Yeniden tarama</text>
+<text x="950" y="801.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">aynı üç katman, ikinci geçiş</text>
+<rect x="1110" y="755" width="240" height="70" rx="10" fill="#DCE9F7" stroke="#5B7DB1" stroke-width="1.6"/>
+<text x="1230" y="784.725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Düzeltmeleri uygula</text>
+<text x="1230" y="801.525" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">CSS (!important) ve öznitelik</text>
+<rect x="360" y="868" width="200" height="66" rx="10" fill="#FBE6BF" stroke="#C69214" stroke-width="1.6"/>
+<text x="460" y="895.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Bulgu raporu</text>
+<text x="460" y="912.275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">ihlal sayısı: önce → sonra</text>
+<circle cx="368" cy="872" r="13" fill="#D7261E"/><text x="368" y="877" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">1</text>
+<rect x="580" y="868" width="200" height="66" rx="10" fill="#FBE6BF" stroke="#C69214" stroke-width="1.6"/>
+<text x="680" y="895.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Kod farkı</text>
+<text x="680" y="912.275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">değişen her satır</text>
+<circle cx="588" cy="872" r="13" fill="#D7261E"/><text x="588" y="877" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">2</text>
+<rect x="800" y="868" width="200" height="66" rx="10" fill="#FBE6BF" stroke="#C69214" stroke-width="1.6"/>
+<text x="900" y="895.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Düzeltilmiş HTML</text>
+<text x="900" y="912.275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">indirilebilir dosya</text>
+<circle cx="808" cy="872" r="13" fill="#D7261E"/><text x="808" y="877" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">3</text>
+<rect x="1020" y="868" width="200" height="66" rx="10" fill="#FBE6BF" stroke="#C69214" stroke-width="1.6"/>
+<text x="1120" y="895.55" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14203A">Ajan günlüğü</text>
+<text x="1120" y="912.275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">adımlar ve süreler</text>
+<circle cx="1028" cy="872" r="13" fill="#D7261E"/><text x="1028" y="877" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fff">4</text>
+<rect x="30" y="700" width="292" height="235" rx="10" fill="#FFF7EE" stroke="#C8642A" stroke-width="1.6"/>
+<text x="176" y="748.225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#14203A">Değerlendirme (eval/)</text>
+<text x="176" y="765.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">Etiketli setler:</text>
+<text x="176" y="783.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">elle yazılmış 24 · W3C ACT 340</text>
+<text x="176" y="801.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">GOV.UK 142 · ayrılmış 18</text>
+<text x="176" y="819.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">Bağımsız yargıçlar:</text>
+<text x="176" y="837.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">axe-core, HTML_CodeSniffer,</text>
+<text x="176" y="855.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">gerçek Tab, 320 px, kırpılma</text>
+<text x="176" y="873.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">Ölçülen: yakalama, yanlış alarm,</text>
+<text x="176" y="891.025" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1E2A40">düzeltme oranı</text>
+<text x="30" y="975" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-style="normal" fill="#4A5568" >Çalışma ortamları: kendi sunucu (Coolify, Docker: Playwright + Ollama, ücretsiz) · statik barındırma (Cloudflare Pages) · Claude yapıtı. Sunucu olmadan HTML yapıştırılır;</text>
+<text x="30" y="993" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-style="normal" fill="#4A5568" >adresten yakalama ve yapay zekâ adımları sunucu ister.</text>
+</svg>

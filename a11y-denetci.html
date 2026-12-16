@@ -574,7 +574,7 @@ function lineDiff(a, b) {
 const CSS_PROPS = ['color', 'background-color', 'background', 'background-image', 'border', 'border-color', 'border-width', 'border-style',
   'outline', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'text-decoration', 'text-shadow',
   'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding',
-  'max-width', 'height', 'max-height', 'overflow-wrap', 'box-sizing', 'white-space'];
+  'max-width', 'height', 'max-height', 'overflow-wrap', 'box-sizing', 'white-space', 'opacity'];
 const ATTRS = ['alt', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'lang', 'title', 'role', 'id', 'for', 'tabindex'];
 function normalizeFixes(list) {
   const ok = [], bad = [];
@@ -589,7 +589,8 @@ function normalizeFixes(list) {
     if (f.type === 'css') {
       const property = String(f.property ?? '').trim().toLowerCase();
       const value = String(f.value ?? '').trim();
-      if (!CSS_PROPS.includes(property) || !value || value.length > 200 || /[;{}<\\]|url\(|image-set\(|image\(|cross-fade\(|element\(|src\(|expression|@import/i.test(value)) {
+      /* opacity yalnızca saydamlığı kaldırmak için (1): 0 gibi değerler içeriği gizleyebilir */
+      if (!CSS_PROPS.includes(property) || !value || value.length > 200 || (property === 'opacity' && value !== '1') || /[;{}<\\]|url\(|image-set\(|image\(|cross-fade\(|element\(|src\(|expression|@import/i.test(value)) {
         bad.push({ ...base, type: 'css', property, value, status: 'reddedildi: güvensiz değer' }); continue;
       }
       ok.push({ ...base, type: 'css', property, value });
