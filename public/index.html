@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: an inspection line with five stations (target, capture, detection, fix plan, verification). One station is open at a time; the work log and scan history run beneath it. */
+/* Layout: an inspection line with five stations (target, capture, detection, fix plan, verification). One station is open at a time; the work log runs beneath it. */
 :root {
   --bg: #F4F6F8;
   --surface: #FFFFFF;
@@ -205,8 +205,8 @@ ol.log .t { color: var(--muted); margin-right: 8px; }
 ol.log .k-tool { color: var(--review); }
 ol.log .k-ok { color: var(--pass); }
 ol.log .k-err { color: var(--fail); }
-.claude-summary { padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); font-size: 0.95rem; }
-.claude-summary strong { display: block; margin-bottom: 4px; font-family: var(--font-display); }
+.ai-summary { padding: 12px 14px; border-radius: 8px; background: var(--accent-soft); font-size: 0.95rem; }
+.ai-summary strong { display: block; margin-bottom: 4px; font-family: var(--font-display); }
 
 /* plan */
 ul.plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -246,13 +246,6 @@ td code { overflow-wrap: anywhere; }
 .diff li.a::before { content: "+"; color: var(--pass); }
 .diff li.d::before { content: "−"; color: var(--fail); }
 
-/* history */
-ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.hist { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
-.hist .t { font-weight: 700; overflow-wrap: anywhere; }
-.hist .m { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.hist .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-@media (max-width: 640px) { .hist { grid-template-columns: minmax(0, 1fr); } .hist .acts { justify-content: flex-start; } }
 
 .std { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .std div { display: grid; gap: 4px; }
@@ -266,12 +259,11 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     <div>
       <p class="eyebrow">WCAG 2.1 AA · ADA Title III · EN 301 549</p>
       <h1>A11y Görsel Denetçi</h1>
-      <p class="lede" id="lede">Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, görsel sorunları Claude yakalar, her düzeltmeyi siz onaylarsınız.</p>
+      <p class="lede" id="lede">Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, her düzeltmeyi siz onaylarsınız.</p>
     </div>
     <div class="chips">
-      <span class="chip" id="chip-claude" data-state="wait" role="status"><span class="dot"></span><span>Claude kontrol ediliyor</span></span>
+      <span class="chip" id="chip-ai" data-state="wait" role="status"><span class="dot"></span><span>Yapay zekâ kontrol ediliyor</span></span>
       <span class="chip" id="chip-browser" data-state="wait" role="status"><span class="dot"></span><span>Tarayıcı kontrol ediliyor</span></span>
-      <span class="chip" id="chip-db" data-state="wait" role="status"><span class="dot"></span><span>Geçmiş kontrol ediliyor</span></span>
     </div>
   </header>
 
@@ -281,7 +273,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     <ol class="steps" id="steps">
       <li data-step="1"><button type="button"><span class="n">1</span><span class="l">Hedef</span><span class="s" id="s1">Adres veya kaynak</span></button></li>
       <li data-step="2"><button type="button"><span class="n">2</span><span class="l">Yakalama</span><span class="s" id="s2">Ekran ve yapı</span></button></li>
-      <li data-step="3"><button type="button"><span class="n">3</span><span class="l">Tespit</span><span class="s" id="s3">Kural + Claude</span></button></li>
+      <li data-step="3"><button type="button"><span class="n">3</span><span class="l">Tespit</span><span class="s" id="s3">Kural + yapay zekâ</span></button></li>
       <li data-step="4"><button type="button"><span class="n">4</span><span class="l">Düzeltme planı</span><span class="s" id="s4">Onayınızla</span></button></li>
       <li data-step="5"><button type="button"><span class="n">5</span><span class="l">Doğrulama</span><span class="s" id="s5">Yeniden tarama, rapor</span></button></li>
     </ol>
@@ -294,8 +286,8 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
       <label class="mode" id="mode-url-card">
         <input type="radio" name="mode" value="url" id="mode-url" checked>
         <b>Canlı adres (URL)</b>
-        <span>Sayfa Claude uygulamasının tarayıcısında açılır, ekran görüntüleri ve erişilebilirlik ağacı alınır.</span>
-        <span class="tag" id="mode-url-tag">Claude masaüstü uygulamasında çalışır</span>
+        <span>Sayfa sunucudaki tarayıcıda açılır; JavaScript çalıştıktan sonraki gerçek HTML üzerinde kontrast kesin ölçülür.</span>
+        <span class="tag" id="mode-url-tag">Sunucunuzda çalışır</span>
       </label>
       <label class="mode">
         <input type="radio" name="mode" value="html" id="mode-html">
@@ -318,7 +310,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
         </select>
       </label>
     </div>
-    <p class="hint" id="url-hint">Örnek adres, W3C'nin bilerek erişilemez yaptığı demo sayfasıdır. Tarama, uygulamanın tarayıcı panelindeki etkin sekmeyi bu adrese götürür.</p>
+    <p class="hint" id="url-hint">Örnek adres, W3C'nin bilerek erişilemez yaptığı demo sayfasıdır. Yalnızca internetteki adresler taranabilir; yerel ağ adresleri güvenlik nedeniyle engellenir.</p>
 
     <div id="target-html" hidden>
       <div class="panel-head" style="margin-bottom:6px;"><label for="src" style="font-weight:700;font-size:0.92rem;">HTML / CSS kaynağı</label><button class="link-btn" id="load-example" type="button">Örnek sayfayı yükle</button></div>
@@ -326,17 +318,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
       <p class="hint" id="src-hint">Tam belge ya da bir parça olabilir. Yüklü örnek, gri üzeri beyaz butonlu bir kırtasiye sayfasıdır.</p>
     </div>
 
-    <div class="row">
-      <label class="field" for="tier" style="flex:0 1 240px;">Claude modeli
-        <select id="tier">
-          <option value="default">Dengeli</option>
-          <option value="complex">Derin analiz</option>
-          <option value="quick">Hızlı</option>
-        </select>
-      </label>
-    </div>
     <div class="stage-foot">
-      <span class="hint" id="prev-note"></span>
       <button class="btn primary" type="button" id="go-2">Yakalamayı başlat →</button>
     </div>
   </section>
@@ -347,7 +329,6 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     <div id="cap-url" class="two">
       <div style="display:grid;gap:14px;align-content:start;">
         <ul class="checklist" id="checklist"></ul>
-        <div class="note" id="tree-stats" hidden></div>
       </div>
       <div style="display:grid;gap:8px;align-content:start;">
         <h3>Ekran görüntüleri</h3>
@@ -364,7 +345,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
         <div class="drop" id="drop">
           <img id="shot-img" alt="Eklenen ekran görüntüsünün küçük önizlemesi" hidden>
           <div class="drop-text">
-            <span id="shot-hint"><strong>İsteğe bağlı.</strong> Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Claude bunu görsel analiz için kullanır.</span>
+            <span id="shot-hint"><strong>İsteğe bağlı.</strong> Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Yapay zekâ bunu renk ve metin görseli incelemesinde kullanır.</span>
             <div class="row">
               <label class="btn small" for="shot-file">Dosya seç</label>
               <input type="file" id="shot-file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -386,14 +367,14 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   <section class="panel stage" id="stage-3" aria-labelledby="h-3" hidden>
     <div class="panel-head"><h2 id="h-3">3 · Tespit</h2><button class="btn small" id="stop" type="button" hidden>Durdur</button></div>
     <div class="agent-status" id="agent-status" role="status"></div>
-    <p class="note" id="claude-cta" hidden>Bu sürümde yapay zekâ yok; bulgular yalnızca kural motorundan geliyor. Alt metin ve ad önerileri için <a class="cta" href="https://denetci.eduoti.com" target="_blank" rel="noopener">tam sürümü açın</a>.</p>
+    <p class="note" id="ai-cta" hidden>Bu sürümde yapay zekâ yok; bulgular yalnızca kural motorundan geliyor. Alt metin ve ad önerileri için <a class="cta" href="https://denetci.eduoti.com" target="_blank" rel="noopener">tam sürümü açın</a>.</p>
     <div class="summary" id="summary" aria-label="Tespit özeti"></div>
-    <div class="claude-summary" id="claude-summary" hidden></div>
+    <div class="ai-summary" id="ai-summary" hidden></div>
     <ul class="findings" id="findings"></ul>
     <div class="stage-foot">
       <button class="btn" type="button" data-back="2">← Yakalama</button>
       <div class="row">
-        <button class="btn" type="button" id="redo-3" hidden>Claude analizini yinele</button>
+        <button class="btn" type="button" id="redo-3" hidden>Yapay zekâ analizini yinele</button>
         <button class="btn primary" type="button" id="go-4" disabled>Düzeltme planına geç →</button>
       </div>
     </div>
@@ -428,7 +409,6 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
       </div>
     </div>
     <div class="verdict" id="verdict"></div>
-    <div class="note" id="trend" hidden></div>
     <div class="compare" id="compare" hidden>
       <figure><iframe class="frame" id="pv-before" title="Düzeltmeden önceki sayfa" sandbox="allow-same-origin"></iframe><figcaption>Önce</figcaption></figure>
       <figure><iframe class="frame" id="pv-after" title="Düzeltmeden sonraki sayfa" sandbox="allow-same-origin"></iframe><figcaption>Sonra</figcaption></figure>
@@ -454,11 +434,6 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   <section class="panel">
     <div class="panel-head"><h2>Çalışma kaydı</h2><span class="hint">Ajanın her adımı ve araç çağrısı</span></div>
     <ol class="log" id="log" aria-label="Ajan adımları"></ol>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><h2>Tarama geçmişi</h2><span class="hint">Yalnızca size görünür. Aynı adresin taramaları birbiriyle karşılaştırılır.</span></div>
-    <ul class="history" id="history"><li class="empty">Henüz kayıtlı tarama yok. İlk denetimi tamamladığınızda burada görünür.</li></ul>
   </section>
 
   <section class="panel">
@@ -578,7 +553,7 @@ function lineDiff(a, b) {
   return out;
 }
 
-/* Claude'dan gelen düzeltmeleri güvenli hale getirir */
+/* Yapay zekâdan gelen düzeltmeleri güvenli hale getirir */
 const CSS_PROPS = ['color', 'background-color', 'background', 'background-image', 'border', 'border-color', 'border-width', 'border-style',
   'outline', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'text-decoration', 'text-shadow',
   'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding',
@@ -592,7 +567,7 @@ function normalizeFixes(list) {
     const wcag = /^\d\.\d{1,2}\.\d{1,2}$/.test(String(f.wcag ?? '')) ? String(f.wcag) : '';
     const reason = String(f.reason ?? '').slice(0, 400);
     const confidence = ['high', 'medium', 'low'].includes(f.confidence) ? f.confidence : 'medium';
-    const base = { selector, wcag, reason, confidence, source: f.source || 'Claude' };
+    const base = { selector, wcag, reason, confidence, source: f.source || 'Yapay zekâ' };
     if (!selector || selector.length > 300 || /[{}<]/.test(selector)) { bad.push({ ...base, type: f.type, status: 'reddedildi: seçici' }); continue; }
     if (f.type === 'css') {
       const property = String(f.property ?? '').trim().toLowerCase();
@@ -612,61 +587,12 @@ function normalizeFixes(list) {
   return { ok, bad };
 }
 
-/* Tarayıcının erişilebilirlik ağacından (read_page çıktısı) kural taraması */
-const VAGUE = /^(click here|here|more|read more|learn more|buraya tıklayın(ız)?|tıklayın(ız)?|burada|devamı|devamını oku|daha fazla|detay(lar)?|incele|link)$/i;
-const FIELD_ROLES = ['textbox', 'combobox', 'searchbox', 'checkbox', 'radio', 'spinbutton', 'slider', 'listbox', 'switch'];
-function parseTree(text) {
-  const nodes = [];
-  for (const line of String(text || '').split('\n')) {
-    const m = line.match(/^(\s*)([A-Za-z]+)(?: "((?:[^"\\]|\\.)*)")? \[(ref_\d+)\](.*)$/);
-    if (!m) continue;
-    nodes.push({ depth: m[1].length, role: m[2].toLowerCase(), name: (m[3] || '').trim(), ref: m[4], rest: m[5].trim() });
-  }
-  return nodes;
-}
-function treeRules(text) {
-  const nodes = parseTree(text);
-  const issues = [], seen = new Set();
-  const push = i => { const k = i.kind + '|' + i.selector; if (seen.has(k)) return; seen.add(k); issues.push({ source: 'Kural motoru (ağaç)', ...i }); };
-  const where = n => `${n.role}${n.name ? ' "' + n.name.slice(0, 60) + '"' : ''}${n.rest ? ' ' + n.rest.slice(0, 120) : ''}`;
-  /* read_page bazı bağlantı ve butonların adını boş verip metni alt düğümlerde gösterir (ör. <a><abbr>W3C</abbr></a>).
-     Ad boşsa alt düğümlerin adları birleştirilir; bu da boşsa öğe gerçekten adsızdır. */
-  const childText = idx => {
-    const d = nodes[idx].depth, parts = [];
-    for (let k = idx + 1; k < nodes.length && nodes[k].depth > d; k++) if (nodes[k].name) parts.push(nodes[k].name);
-    return parts.join(' ').trim();
-  };
-  nodes.forEach((n, idx) => { if (!n.name && (n.role === 'link' || n.role === 'button')) n.name = childText(idx); });
-  for (const n of nodes) {
-    if (n.role === 'link') {
-      if (!n.name) push({ kind: 'name', sev: 'fail', wcag: '2.4.4', selector: where(n), note: 'Bağlantının erişilebilir adı yok; ekran okuyucu yalnızca “bağlantı” der ya da adresi okur.' });
-      else if (VAGUE.test(n.name.replace(/[.!…\s]+$/, ''))) push({ kind: 'vague', sev: 'warn', wcag: '2.4.4', selector: where(n), text: n.name, note: 'Bağlantı metni bağlamından koparıldığında amacını anlatmıyor.' });
-    } else if (n.role === 'button' && !n.name) {
-      push({ kind: 'name', sev: 'fail', wcag: '4.1.2', selector: where(n), note: 'Butonun erişilebilir adı yok.' });
-    } else if (FIELD_ROLES.includes(n.role) && !n.name) {
-      push({ kind: 'label', sev: 'fail', wcag: '1.3.1', selector: where(n), note: 'Form alanının etiketi ya da erişilebilir adı yok.' });
-    } else if (n.role === 'image' || n.role === 'img') {
-      if (!n.name) push({ kind: 'alt', sev: 'fail', wcag: '1.1.1', selector: where(n), note: 'Görselin metin alternatifi yok.' });
-      else if (/\.(png|jpe?g|gif|svg|webp|bmp)$/i.test(n.name) || /^(image|img|picture|photo|resim|görsel|bullet|spacer|icon|ikon|logo)$/i.test(n.name))
-        push({ kind: 'badalt', sev: 'warn', wcag: '1.1.1', selector: where(n), text: n.name, note: 'Alt metin görselin anlamını vermiyor. Dekoratifse alt="" olmalı.' });
-    }
-  }
-  if (nodes.length && !nodes.some(n => n.role === 'heading'))
-    push({ kind: 'heading', sev: 'warn', wcag: '1.3.1', selector: 'sayfa geneli', note: 'Erişilebilirlik ağacında hiç başlık yok; ekran okuyucu kullanıcıları sayfada başlıklarla gezinemez.' });
-  const count = r => nodes.filter(n => r.includes(n.role)).length;
-  return { issues, stats: { nodes: nodes.length, links: count(['link']), images: count(['image', 'img']), headings: count(['heading']), fields: count(FIELD_ROLES), buttons: count(['button']) } };
-}
-function searchTree(text, q, max = 15) {
-  q = String(q || '').toLowerCase();
-  if (!q) return [];
-  return String(text || '').split('\n').filter(l => l.toLowerCase().includes(q)).slice(0, max).map(l => l.trim().slice(0, 240));
-}
 const tally = issues => ({
   fail: issues.filter(i => i.sev === 'fail').length,
   warn: issues.filter(i => i.sev === 'warn').length,
   review: issues.filter(i => i.sev === 'review').length
 });
-if (typeof module !== 'undefined') module.exports = { parseColor, blend, contrast, fmtRatio, hex, adjustToTarget, requiredRatio, lineDiff, normalizeFixes, parseTree, treeRules, searchTree, tally };
+if (typeof module !== 'undefined') module.exports = { parseColor, blend, contrast, fmtRatio, hex, adjustToTarget, requiredRatio, lineDiff, normalizeFixes, tally };
 </script>
 
 <script>
@@ -1400,7 +1326,7 @@ function findingEl(i) {
   if (i.helpUrl && /^https:\/\//.test(i.helpUrl)) kids.push(h('p', { class: 'f-note' }, h('a', { href: i.helpUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Kuralın açıklaması (axe-core, İngilizce)')));
   return h('li', { class: 'finding sev-' + i.sev }, kids);
 }
-function allFindings() { return [...S.ruleIssues, ...S.claudeFindings]; }
+function allFindings() { return [...S.ruleIssues, ...S.aiFindings]; }
 function renderFindings() {
   const ul = $('#findings'); ul.replaceChildren();
   const order = { fail: 0, warn: 1, review: 2 };
@@ -1414,21 +1340,20 @@ function renderFindings() {
     h('div', { class: 'stat review' }, h('b', {}, t.review), h('span', {}, 'görsel inceleme'))
   ];
   if (S.mode === 'html' && S.ruleScan) stats.push(h('div', { class: 'stat pass' }, h('b', {}, `${S.ruleScan.passed}/${S.ruleScan.checked}`), h('span', {}, 'metin kontrastı geçti')));
-  if (S.mode === 'url' && S.capture.stats) stats.push(h('div', { class: 'stat' }, h('b', {}, S.capture.stats.nodes), h('span', {}, 'ağaç düğümü incelendi')));
   $('#summary').replaceChildren(...stats);
   $('#s3').textContent = `${t.fail} ihlal · ${t.warn} uyarı`;
 }
 
 /* ---------- Durum ---------- */
 const S = {
-  mode: 'url', target: '', html: '', tier: 'default', slices: 2,
-  capture: { shots: [], tree: '', text: '', title: '', stats: null },
-  ruleIssues: [], ruleScan: null, claudeFindings: [], claudeSummary: '', plan: [], result: null, scanId: null
+  mode: 'url', target: '', html: '', slices: 2,
+  capture: { shots: [], title: '' },
+  ruleIssues: [], ruleScan: null, aiFindings: [], aiSummary: '', plan: [], result: null
 };
 let stage = 1, reached = 1;
-let sample = null, downloads = null, mcp = null, db = null, uid = null, browserOk = false, ctl = null;
-let serverMode = null, aiName = 'Claude';
-let screenshot = null, shotUrl = null, history = [];
+let aiOn = false, browserOk = false, ctl = null;
+let serverMode = null, aiName = 'Yapay zekâ';
+let screenshot = null, shotUrl = null;
 
 function goStage(n) {
   stage = n; reached = Math.max(reached, n);
@@ -1451,30 +1376,24 @@ function setMode(m) {
   $('#target-url').hidden = m !== 'url'; $('#url-hint').hidden = m !== 'url';
   $('#target-html').hidden = m !== 'html';
   $('#s1').textContent = m === 'url' ? 'Canlı adres' : 'Kaynak kod';
-  updatePrevNote();
 }
 $('#mode-url').addEventListener('change', () => setMode('url'));
 $('#mode-html').addEventListener('change', () => setMode('html'));
-$('#url').addEventListener('input', updatePrevNote);
-function updatePrevNote() {
-  const prev = S.mode === 'url' ? history.find(r => r.target === normUrl($('#url').value)) : null;
-  $('#prev-note').textContent = prev ? `Bu adres daha önce ${new Date(prev.createdAt).toLocaleDateString('tr-TR')} tarihinde tarandı (${prev.before.fail} ihlal). Sonuçlar karşılaştırılacak.` : '';
-}
 const normUrl = u => { try { const x = new URL(String(u).trim()); return x.href; } catch { return String(u).trim(); } };
 
 $('#go-2').addEventListener('click', () => {
   S.mode = $('#mode-url').checked ? 'url' : 'html'; S.liveUrl = null;
-  S.tier = $('#tier').value; S.slices = +$('#slices').value;
+  S.slices = +$('#slices').value;
   if (S.mode === 'url') {
     const u = normUrl($('#url').value);
     if (!/^https?:\/\//i.test(u)) { toast('http:// veya https:// ile başlayan bir adres girin.'); $('#url').focus(); return; }
-    if (!browserOk) { toast('Canlı adres taraması yalnızca Claude masaüstü uygulamasında çalışır. Kaynak kod modunu kullanın.'); return; }
+    if (!browserOk) { toast('Canlı adres taraması bu sürümde yok. Kaynak kod modunu ya da denetci.eduoti.com adresindeki tam sürümü kullanın.'); return; }
     S.target = u;
   } else {
     if (!$('#src').value.trim()) { toast('Önce HTML kaynağını yapıştırın.'); return; }
     S.html = $('#src').value; S.target = (S.html.match(/<title>([^<]{1,80})<\/title>/i)?.[1] || 'Yapıştırılan HTML').trim();
   }
-  S.ruleIssues = []; S.claudeFindings = []; S.claudeSummary = ''; S.plan = []; S.result = null; S.scanId = 'scan-' + Date.now().toString(36);
+  S.ruleIssues = []; S.aiFindings = []; S.aiSummary = ''; S.plan = []; S.result = null;
   resetFrom(2); goStage(2); runCapture();
 });
 
@@ -1483,93 +1402,17 @@ function checklist(items) {
   $('#checklist').replaceChildren(...items.map(([id, label]) => h('li', { id: 'ck-' + id, 'data-s': 'wait' }, h('span', { class: 'ic', 'aria-hidden': 'true' }), h('span', {}, label, h('small', {})))));
 }
 function ck(id, s, detail) { const li = $('#ck-' + id); if (!li) return; li.dataset.s = s; if (detail != null) li.querySelector('small').textContent = detail; }
-const BROWSER = 'host:claude_browser';
-const resultText = r => (r?.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n') || (typeof r?.payload === 'string' ? r.payload : '');
 function b64ToBlob(b64, type) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type || 'image/png' }); }
-const MCP_ERR = {
-  server_not_connected: 'Tarayıcıya ulaşılamadı. Sayfayı Claude masaüstü uygulamasında açın.',
-  not_in_manifest: 'Tarayıcı kullanımına izin verilmedi.',
-  cancelled: 'Tarayıcı işlemi onaylanmadı.',
-  approval_required: 'Bu işlem için onayınız gerekiyor; yeniden deneyin ve izin verin.',
-  blocked_by_policy: 'Kuruluş politikası tarayıcı aracını engelliyor.',
-  server_unavailable: 'Tarayıcı yanıt vermedi. Biraz sonra yeniden deneyin.'
-};
-const mcpMsg = e => MCP_ERR[e?.code] || (e?.code === 'tool_error' ? 'Tarayıcı aracı hata döndürdü: ' + String(e.message || '').slice(0, 160) : 'Tarayıcı işlemi başarısız oldu.');
-async function bcall(tool, input) { return mcp.callTool(BROWSER, tool, input, { cache: false }); }
-
 async function runCapture() {
   $('#go-3').disabled = true;
-  $('#cap-target').textContent = S.mode === 'url' ? S.target : S.target;
+  $('#cap-target').textContent = S.target;
   $('#cap-url').hidden = S.mode !== 'url'; $('#cap-html').hidden = S.mode !== 'html';
-  S.capture = { shots: [], tree: '', text: '', title: '', stats: null };
-  if (S.mode === 'url' && serverMode) return runServerCapture();
-  if (S.mode === 'html') {
-    await renderIn($('#preview'), S.html);
-    $('#s2').textContent = screenshot ? 'Önizleme + görüntü' : 'Önizleme hazır';
-    log('Kaynak kod önizlemede işlendi');
-    $('#go-3').disabled = false;
-    return;
-  }
-  const items = [['nav', 'Sayfayı aç']];
-  for (let k = 1; k <= S.slices; k++) items.push(['shot' + k, `Ekran görüntüsü ${k}/${S.slices}`]);
-  items.push(['tree', 'Erişilebilirlik ağacını oku'], ['text', 'Görünür metni oku']);
-  checklist(items);
-  $('#shots').replaceChildren(h('p', { class: 'hint' }, 'Yakalama sürüyor.'));
-  $('#tree-stats').hidden = true;
-  try {
-    ck('nav', 'run');
-    log(`tarayıcı › navigate(${S.target})`, 'tool');
-    await bcall('navigate', { url: S.target });
-    await sleep(1800);
-    ck('nav', 'done', S.target);
-  } catch (e) {
-    ck('nav', 'fail', mcpMsg(e)); log(mcpMsg(e), 'err');
-    $('#s2').textContent = 'Başarısız';
-    return;
-  }
-  const shotsEl = $('#shots'); shotsEl.replaceChildren();
-  for (let k = 1; k <= S.slices; k++) {
-    ck('shot' + k, 'run');
-    try {
-      if (k > 1) {
-        await bcall('computer', { action: 'scroll', coordinate: [640, 400], scroll_direction: 'down', scroll_amount: 10 });
-        await sleep(700);
-      }
-      const r = await bcall('computer', { action: 'screenshot' });
-      const img = (r?.content || []).find(b => b.type === 'image' && b.data);
-      if (!img) throw { code: 'tool_error', message: 'Görüntü dönmedi' };
-      const blob = b64ToBlob(img.data, img.mimeType);
-      S.capture.shots.push(blob);
-      shotsEl.append(h('figure', {}, h('img', { src: URL.createObjectURL(blob), alt: `Sayfanın ${k}. ekran görüntüsü` }), h('figcaption', {}, `${k}. ekran · ${Math.round(blob.size / 1024)} KB`)));
-      ck('shot' + k, 'done');
-      log(`tarayıcı › screenshot ${k}/${S.slices}`, 'tool');
-    } catch (e) {
-      ck('shot' + k, 'fail', mcpMsg(e) + ' Uygulama penceresi arkada kaldıysa öne getirip yeniden deneyin.');
-      log(`Ekran görüntüsü ${k} alınamadı: ${mcpMsg(e)}`, 'err');
-    }
-  }
-  if (!S.capture.shots.length) shotsEl.replaceChildren(h('p', { class: 'hint' }, 'Ekran görüntüsü alınamadı. Tespit yalnızca erişilebilirlik ağacıyla yapılacak; kontrast denetimi eksik kalır.'));
-  try {
-    if (S.slices > 1) await bcall('computer', { action: 'scroll', coordinate: [640, 400], scroll_direction: 'up', scroll_amount: 10 }).catch(() => null);
-    ck('tree', 'run');
-    const r = await bcall('read_page', { filter: 'all', max_chars: 40000 });
-    S.capture.tree = resultText(r);
-    const tr = treeRules(S.capture.tree);
-    S.capture.stats = tr.stats;
-    ck('tree', 'done', `${tr.stats.nodes} düğüm · ${tr.stats.links} bağlantı · ${tr.stats.images} görsel · ${tr.stats.fields} form alanı · ${tr.stats.headings} başlık`);
-    log(`tarayıcı › read_page → ${tr.stats.nodes} düğüm`, 'tool');
-  } catch (e) { ck('tree', 'fail', mcpMsg(e)); log('Ağaç okunamadı: ' + mcpMsg(e), 'err'); }
-  try {
-    ck('text', 'run');
-    const r = await bcall('get_page_text', { max_chars: 6000 });
-    S.capture.text = resultText(r);
-    S.capture.title = (S.capture.text.match(/^Title:\s*(.+)$/m)?.[1] || '').trim();
-    ck('text', 'done', S.capture.title ? 'Başlık: ' + S.capture.title : `${S.capture.text.length} karakter`);
-  } catch (e) { ck('text', 'fail', mcpMsg(e)); }
-  const ok = S.capture.shots.length || S.capture.tree;
-  $('#s2').textContent = ok ? `${S.capture.shots.length} görüntü · ağaç ${S.capture.tree ? 'var' : 'yok'}` : 'Başarısız';
-  $('#go-3').disabled = !ok;
-  if (ok) log('Yakalama tamamlandı', 'ok');
+  S.capture = { shots: [], title: '' };
+  if (S.mode === 'url') return runServerCapture();
+  await renderIn($('#preview'), S.html);
+  $('#s2').textContent = screenshot ? 'Önizleme + görüntü' : 'Önizleme hazır';
+  log('Kaynak kod önizlemede işlendi');
+  $('#go-3').disabled = false;
 }
 
 /* Kaynak kod modu: ekran görüntüsü */
@@ -1613,225 +1456,48 @@ $('#capture').addEventListener('click', async () => {
 
 /* ---------- 3 · Tespit ---------- */
 const ERR = {
-  not_granted: 'Claude kullanımına izin verilmedi. Kural motorunun bulgularıyla devam edebilirsiniz.',
-  sampling_disabled: 'Claude bu hesapta bu sayfa için kullanılamıyor.',
-  rate_limited: 'Kullanım sınırına ulaşıldı. Biraz bekleyip “Claude analizini yinele”ye basın.',
-  session_expired: 'Oturum süresi doldu. claude.ai’de yeniden oturum açın.',
-  image_rejected: 'Ekran görüntüsü kabul edilmedi (tür veya boyut).',
-  images_unavailable: 'Bu görünüm görsel gönderemiyor.',
-  refused: 'Claude bu isteği yanıtlamadı.',
-  invalid_json: 'Claude’un yanıtı okunamadı. “Claude analizini yinele”ye basın.',
-  prompt_too_large: 'Sayfa çok büyük. Daha az ekran seçin ya da sayfanın bir bölümünü yapıştırın.',
-  empty_completion: 'Claude boş yanıt döndürdü.',
+  rate_limited: 'Saatlik kullanım sınırına ulaşıldı. Biraz sonra yeniden deneyin.',
+  invalid_json: 'Modelin yanıtı JSON olarak okunamadı. “Yapay zekâ analizini yinele”ye basın; sürerse daha güçlü bir model seçin.',
   cancelled: 'Durduruldu.',
   model_missing: 'Yapay zekâ modeli sunucuda yüklü değil. Sunucu yöneticisi modeli indirmeli (README: Coolify kurulumu).',
   ollama_unreachable: 'Sunucudaki yapay zekâya (Ollama) ulaşılamadı. Kural motorunun bulgularıyla devam edebilirsiniz.',
   busy: 'Yapay zekâ başka denetimlerle meşgul. Biraz bekleyip “Yapay zekâ analizini yinele”ye basın.',
-  tools_unsupported: 'Sunucudaki model araç çağrısını desteklemiyor (OLLAMA_TOOLS=0 olmalı).',
   ai_disabled: 'Bu sunucuda yapay zekâ kapalı; yalnızca kural motoru çalışıyor.',
   ai_timeout: 'Yapay zekâ süre sınırında yanıt vermedi. Kural motorunun bulgularıyla devam edebilir ya da yineleyebilirsiniz.'
 };
-const JSON_SHAPE = JSON.stringify({
-  summary: '2-4 cümlelik Türkçe özet',
-  visual_findings: [{ wcag: '1.4.3', severity: 'fail', description: 'Ne sorun var, kimi etkiliyor', location: 'Sayfadaki yeri', fg: '#FFFFFF', bg: '#B0B0B0', large: false }],
-  fixes: [
-    { type: 'css', selector: '.btn', property: 'background-color', value: '#767676', wcag: '1.4.3', reason: 'Neden', confidence: 'high' },
-    { type: 'attr', selector: '.card img', name: 'alt', value: 'Açıklayıcı metin', wcag: '1.1.1', reason: 'Neden', confidence: 'medium' }
-  ]
-});
-function ruleJson() {
-  return JSON.stringify(S.ruleIssues.slice(0, 80).map(i => ({
-    wcag: i.wcag, seviye: i.sev, tur: i.kind, oge: i.selector, metin: i.text, fg: i.fg, bg: i.bg,
-    oran: i.ratio != null ? +i.ratio.toFixed(2) : undefined, gerekli: i.required,
-    oneri: i.suggestion ? { ozellik: i.suggestion.prop, deger: i.suggestion.to } : undefined
-  })));
-}
-const COMMON_RULES = [
-  '- css düzeltmelerinde url() kullanma. İzin verilen özellikler: ' + CSS_PROPS.join(', '),
-  '- attr düzeltmelerinde izin verilen öznitelikler: ' + ATTRS.join(', '),
-  '- Renk önerirken markanın tonunu (hue) koru, en küçük değişikliği seç. Beyaz metinli gri butonlarda genellikle arka planı koyulaştırmak doğrudur.',
-  '- Kontrast bulgularında fg ve bg alanlarını hex olarak doldur; büyük metinse large: true yaz.',
-  '- Tüm açıklamaları Türkçe yaz. confidence: seçicinin ve düzeltmenin doğruluğundan ne kadar eminsin (high, medium, low).'
-];
-function buildHtmlPrompt(hasImg, hasTools) {
-  const html = S.html;
-  return [
-    'Sen WCAG 2.1 AA, ADA Title III ve AB Web Erişilebilirlik Direktifi (EN 301 549) konusunda uzman bir erişilebilirlik denetçisi ajansın. Bir web sayfasının HTML kodunu' + (hasImg ? ' ve ekteki ekran görüntüsünü' : '') + ' inceleyip düzeltmeler üreteceksin.',
-    S.liveUrl ? `Bu HTML, canlı sayfanın (${S.liveUrl}) JavaScript çalıştıktan sonraki hâlidir; ekteki görüntüler sayfanın yukarıdan aşağı ardışık bölümleridir.` : '',
-    '', 'GÖREVLER',
-    hasImg ? '1. Ekran görüntüsünde kural motorunun yakalayamadığı görsel sorunları bul: gradyan veya görsel üstü metin, yalnızca renkle iletilen bilgi (1.4.1), görünmeyen odak (2.4.7), küçük tıklama alanları.'
-      : '1. HTML ve CSS üzerinden görsel sorunları çıkar: gradyan üstü metin, yalnızca renkle iletilen bilgi (1.4.1), odak stili eksikliği (2.4.7).',
-    '2. Kural motoru bulgularını doğrula ve her ihlal için düzeltme üret. "review" seviyesindeki gradyan bulguları için karar ver.',
-    '3. Eksik alt metinleri bağlamdan anlamlı, kısa Türkçe metinle doldur; dekoratif görsele alt="". İsimsiz butonlara ve etiketsiz alanlara aria-label. <html> lang yoksa ekle (selector "html").',
-    '', 'KURALLAR',
-    hasTools ? '- Kontrast oranını asla gözle tahmin etme: compute_contrast ve suggest_color araçlarını kullan. Her seçiciyi query_selector ile doğrula (count > 0).' : '- Kontrast oranlarını tahmin etme; kural motorunun oran ve önerilerini kullan.',
-    '- Seçiciler HTML ile eşleşmeli; okunabilir sınıf seçicilerini tercih et, aynı stili paylaşan öğeleri tek kuralda düzelt.',
-    ...COMMON_RULES,
-    '', 'YANIT: yalnızca şu biçimde tek bir JSON nesnesi:', JSON_SHAPE,
-    'severity: "fail" veya "warning". visual_findings yalnızca kural motoru listesinde OLMAYAN sorunları içersin.',
-    '', 'KURAL MOTORU BULGULARI (JSON):', ruleJson(),
-    '', 'HTML KAYNAĞI:', '```html', clipHtml(serverMode ? compactHtml(html) : html, serverMode ? 24000 : 60000), '```'
-  ].join('\n');
-}
-function buildUrlPrompt(nImg, hasTools) {
-  const tree = S.capture.tree.length > 30000 ? S.capture.tree.slice(0, 30000) + '\n[kesildi]' : S.capture.tree;
-  return [
-    `Sen WCAG 2.1 AA, ADA Title III ve AB Web Erişilebilirlik Direktifi (EN 301 549) konusunda uzman bir erişilebilirlik denetçisi ajansın. Canlı bir web sayfasını inceliyorsun: ${S.target}`,
-    `Elinde ${nImg ? nImg + ' ekran görüntüsü (sayfanın yukarıdan aşağı ardışık bölümleri, 1. görüntü en üst), ' : ''}tarayıcının erişilebilirlik ağacı ve görünür metin var. Sayfanın HTML kaynağı YOK.`,
-    '', 'GÖREVLER',
-    nImg ? '1. Ekran görüntülerinde kontrastı yetersiz olabilecek her metni ve kontrolü bul. Ön plan ve arka plan rengini hex olarak oku ve ' + (hasTools ? 'compute_contrast ile ölç' : 'oranı dikkatle değerlendir') + '. Yalnızca eşiği geçemeyenleri visual_findings içinde fg, bg, large alanlarıyla raporla.'
-      : '1. Ekran görüntüsü yok; kontrast değerlendirilemez. Bunu özette belirt.',
-    '2. Diğer görsel sorunlar: yalnızca renkle iletilen bilgi (1.4.1), metin görselleri (1.4.5), görünmeyen odak (2.4.7), küçük hedefler, okunması zor düzen.',
-    '3. Kural motorunun ağaçtan bulduklarını değerlendir; onlar için ayrı visual_findings yazma, düzeltme üret.',
-    '4. Her ihlal için düzeltme öner. Seçicileri ağaçtaki özniteliklerden (href, type, name, görünür metin) kur; örn. a[href="news.html"]. ' + (hasTools ? 'search_tree aracıyla ağaçta arama yapabilirsin. ' : '') + 'Emin olmadığın seçicilerde confidence "low" yaz.',
-    '5. Alt metinleri ekran görüntüsünde görselin gerçekte ne gösterdiğine bakarak, sayfanın dilinde yaz; dekoratifse alt="".',
-    '', 'KURALLAR', ...COMMON_RULES,
-    '', 'YANIT: yalnızca şu biçimde tek bir JSON nesnesi:', JSON_SHAPE,
-    'severity: "fail" veya "warning".',
-    '', 'KURAL MOTORU BULGULARI (ağaçtan, JSON):', ruleJson(),
-    '', 'ERİŞİLEBİLİRLİK AĞACI:', '```', tree || '(alınamadı)', '```',
-    '', 'GÖRÜNÜR METİN (kısaltılmış):', '```', S.capture.text.slice(0, 4000) || '(alınamadı)', '```'
-  ].join('\n');
-}
-function makeTools(doc) {
-  const tools = [
-    {
-      name: 'compute_contrast',
-      description: 'WCAG 2.1 kontrast oranını kesin olarak hesaplar. fg ve bg CSS rengi (#hex veya rgb()). Döner: ratio, required (metin boyutuna göre 4.5 veya 3), passes_aa.',
-      inputSchema: { type: 'object', properties: { fg: { type: 'string' }, bg: { type: 'string' }, font_size_px: { type: 'number' }, bold: { type: 'boolean' } }, required: ['fg', 'bg'] },
-      execute(i) {
-        const fg = parseColor(i.fg), bg = parseColor(i.bg);
-        if (!fg || !bg) throw new Error('Renk okunamadı; #RRGGBB biçiminde gönder.');
-        const bgc = blend(bg, [255, 255, 255, 1]);
-        const r = contrast(blend(fg, bgc), bgc);
-        const req = requiredRatio(Number(i.font_size_px) || 16, i.bold ? 700 : 400);
-        log(`araç › compute_contrast(${hex(fg)}, ${hex(bgc)}) → ${fmtRatio(r)}`, 'tool');
-        return { ratio: +r.toFixed(2), required: req, passes_aa: r >= req };
-      }
-    },
-    {
-      name: 'suggest_color',
-      description: 'Bir rengin tonunu koruyup yalnızca açıklığını değiştirerek, sabit renge karşı hedef orana ulaşan en yakın rengi bulur. vary: değiştirilecek renk, fixed: sabit kalan renk. Döner: color, ratio.',
-      inputSchema: { type: 'object', properties: { vary: { type: 'string' }, fixed: { type: 'string' }, target_ratio: { type: 'number' } }, required: ['vary', 'fixed', 'target_ratio'] },
-      execute(i) {
-        const v = parseColor(i.vary), f = parseColor(i.fixed);
-        if (!v || !f) throw new Error('Renk okunamadı; #RRGGBB biçiminde gönder.');
-        const target = clamp(Number(i.target_ratio) || 4.5, 1, 21);
-        const res = adjustToTarget(blend(v, [255, 255, 255, 1]), blend(f, [255, 255, 255, 1]), target);
-        if (!res) throw new Error('Bu tonla hedef orana ulaşılamıyor; diğer rengi değiştirmeyi dene.');
-        log(`araç › suggest_color(${hex(v)} / ${hex(f)}, ${target}:1) → ${hex(res.rgb)}`, 'tool');
-        return { color: hex(res.rgb), ratio: +res.ratio.toFixed(2) };
-      }
-    }
-  ];
-  if (doc) tools.push({
-    name: 'query_selector',
-    description: 'Render edilmiş sayfada bir CSS seçiciyi dener. Döner: count, ilk eşleşmenin kısa HTML’i, metin rengi, efektif arka plan ve yazı boyutu.',
-    inputSchema: { type: 'object', properties: { selector: { type: 'string' } }, required: ['selector'] },
-    execute(i) {
-      const sel = String(i.selector || ''); const win = doc.defaultView;
-      let els;
-      try { els = doc.querySelectorAll(sel.replace(PSEUDO, '').trim() || '*'); } catch { throw new Error('Geçersiz CSS seçici.'); }
-      log(`araç › query_selector("${sel}") → ${els.length}`, 'tool');
-      if (!els.length) return { count: 0 };
-      const el = els[0], cs = win.getComputedStyle(el);
-      return { count: els.length, html: el.outerHTML.slice(0, 300), color: hex(parseColor(cs.color) || [0, 0, 0]), background: hex(bgInfo(el, win).color), font_size: cs.fontSize, font_weight: cs.fontWeight };
-    }
-  });
-  else tools.push({
-    name: 'search_tree',
-    description: 'Erişilebilirlik ağacında metin arar (rol, ad, href). Döner: eşleşen satırlar (en çok 15). Seçici kurarken href veya görünür metni doğrulamak için kullan.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
-    execute(i) { const r = searchTree(S.capture.tree, i.query); log(`araç › search_tree("${String(i.query).slice(0, 40)}") → ${r.length}`, 'tool'); return { lines: r }; }
-  });
-  return tools;
-}
-
-async function runDetect(withClaude = true) {
+async function runDetect(withAI = true) {
   $('#go-4').disabled = true; $('#redo-3').hidden = true;
-  S.claudeFindings = []; S.claudeSummary = ''; S.claudeFixes = []; S.rejectedFixes = []; $('#claude-summary').hidden = true;
-  let doc = null;
+  S.aiFindings = []; S.aiSummary = ''; S.aiFixes = []; S.rejectedFixes = []; $('#ai-summary').hidden = true;
   setStatus('Kural motoru tarıyor', true);
-  if (S.mode === 'html') {
-    doc = await renderIn($('#work'), S.html);
-    S.ruleScan = await fullScan(doc, S.html);
-    S.ruleIssues = S.ruleScan.issues;
-    const ax = S.ruleScan.axe;
-    const l2s = S.ruleScan.l2;
-    log(l2s.ok ? `Tarayıcı testleri: ${l2s.focusChecked} odaklanabilir öğe gezildi, 320 px yeniden akış ve metin aralığı ölçüldü; ${l2s.added} bulgu` : `Tarayıcı testleri tamamlanamadı (${l2s.error || 'bilinmeyen hata'})`, l2s.ok ? null : 'err');
-    log(ax.error ? `axe-core çalışmadı (${ax.error}); yalnızca kural motoru kullanılıyor` : `axe-core ${ax.version}: ${ax.rules} kural ihlal edildi, ${ax.added} ek bulgu (kural motorunun bulduklarıyla çakışanlar elendi)`, ax.error ? 'err' : null);
-  } else {
-    S.ruleScan = null;
-    S.ruleIssues = treeRules(S.capture.tree).issues;
-  }
+  const doc = await renderIn($('#work'), S.html);
+  S.ruleScan = await fullScan(doc, S.html);
+  S.ruleIssues = S.ruleScan.issues;
+  const ax = S.ruleScan.axe;
+  const l2s = S.ruleScan.l2;
+  log(l2s.ok ? `Tarayıcı testleri: ${l2s.focusChecked} odaklanabilir öğe gezildi, 320 px yeniden akış ve metin aralığı ölçüldü; ${l2s.added} bulgu` : `Tarayıcı testleri tamamlanamadı (${l2s.error || 'bilinmeyen hata'})`, l2s.ok ? null : 'err');
+  log(ax.error ? `axe-core çalışmadı (${ax.error}); yalnızca kural motoru kullanılıyor` : `axe-core ${ax.version}: ${ax.rules} kural ihlal edildi, ${ax.added} ek bulgu (kural motorunun bulduklarıyla çakışanlar elendi)`, ax.error ? 'err' : null);
   renderFindings();
   const t0 = tally(S.ruleIssues);
-  log(`Kural motoru${S.ruleScan?.axe?.version ? ' + axe-core' : ''}${S.ruleScan?.l2?.ok ? ' + tarayıcı testleri' : ''}: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
-  $('#claude-cta').hidden = !!sample;
-  if (!withClaude || !sample) {
-    if (!sample) log('Claude bu görünümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');
+  log(`Kural motoru${ax.version ? ' + axe-core' : ''}${l2s.ok ? ' + tarayıcı testleri' : ''}: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
+  $('#ai-cta').hidden = aiOn;
+  if (!withAI || !aiOn) {
+    if (!aiOn) log('Yapay zekâ bu sürümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');
     finishDetect(); return;
   }
   /* Kendi sunucunuzdaki küçük model: tek dev istek yerine kısa, tek işlik görevler */
-  if (serverMode && doc) {
-    ctl = new AbortController(); $('#stop').hidden = false;
-    try { await runTargetedAI(doc, ctl.signal); }
-    catch (e) {
-      const code = e?.code || 'upstream_error';
-      const msg = ERR[code] || e?.message || 'Yapay zekâ adımı tamamlanamadı.';
-      log(msg, code === 'cancelled' ? null : 'err'); setStatus(msg, false); $('#redo-3').hidden = false;
-    } finally { $('#stop').hidden = true; ctl = null; }
-    renderFindings(); finishDetect(); return;
-  }
   ctl = new AbortController(); $('#stop').hidden = false;
-  try {
-    const lim = await sample.limits().catch(() => null);
-    const max = lim?.images?.maxCount || 0;
-    const imgs = S.mode === 'url' || (S.liveUrl && S.capture.shots.length) ? S.capture.shots.slice(0, max) : (screenshot && max ? [screenshot] : []);
-    const hasTools = !!lim?.tools;
-    if ((S.mode === 'url' || S.liveUrl ? S.capture.shots.length : screenshot) && !imgs.length) log('Bu görünüm görsel gönderemiyor; görüntüsüz devam ediliyor', 'err');
-    const prompt = S.mode === 'url' ? buildUrlPrompt(imgs.length, hasTools) : buildHtmlPrompt(imgs.length > 0, hasTools);
-    log(`${aiName}’a gönderiliyor: ${S.mode === 'url' ? 'ağaç + metin' : 'HTML'}${imgs.length ? ` + ${imgs.length} görüntü` : ''}${hasTools ? ' + araçlar' : ''}`);
-    setStatus(serverMode ? `${aiName} inceliyor. Sunucu donanımına göre birkaç dakika sürebilir.` : 'Claude inceliyor. İlk yanıt 30–90 sn sürebilir; izin penceresi açılırsa onaylayın.', true);
-    const opts = { signal: ctl.signal, modelTier: S.tier, onText: ({ text }) => setStatus(`Claude yanıt yazıyor (${text.length} karakter)`, true) };
-    if (imgs.length) opts.images = imgs;
-    if (hasTools) opts.tools = makeTools(doc); else opts.cache = false;
-    const res = await sample.json(prompt, opts);
-    if (!res || typeof res !== 'object') throw { code: 'invalid_json' };
-    log(`${aiName} yanıtı alındı`, 'ok');
-    S.claudeSummary = String(res.summary || '');
-    if (S.claudeSummary) { $('#claude-summary').replaceChildren(h('strong', {}, serverMode ? `${aiName} değerlendirmesi` : 'Claude’un değerlendirmesi'), S.claudeSummary); $('#claude-summary').hidden = false; }
-    S.claudeFindings = (Array.isArray(res.visual_findings) ? res.visual_findings : []).slice(0, 40).map(v => {
-      const f = { kind: 'visual', sev: v.severity === 'warning' ? 'warn' : 'fail', wcag: String(v.wcag || ''), source: serverMode ? aiName + ' (görsel)' : 'Claude (görsel)',
-        title: String(v.description || 'Görsel bulgu').slice(0, 300), selector: v.location ? String(v.location).slice(0, 200) : null };
-      const fg = parseColor(v.fg), bg = parseColor(v.bg);
-      if (fg && bg) {
-        const bgc = blend(bg, [255, 255, 255, 1]), fgc = blend(fg, bgc);
-        f.fg = hex(fgc); f.bg = hex(bgc); f.required = v.large ? 3 : 4.5; f.ratio = contrast(fgc, bgc);
-        if (f.ratio >= f.required) { f.sev = 'review'; f.note = 'Okunan renklerle oran eşiği geçiyor; ekran görüntüsünden renk okuma payı nedeniyle elle kontrol edin.'; }
-        else f.note = 'Oran, Claude’un ekran görüntüsünden okuduğu renklerle bu sayfada yeniden hesaplandı.';
-      }
-      return f;
-    });
-    const { ok, bad } = normalizeFixes(res.fixes);
-    if (serverMode) [...ok, ...bad].forEach(f => { if (f.source === 'Claude') f.source = aiName; });
-    S.claudeFixes = ok; S.rejectedFixes = bad;
-    log(`${S.claudeFindings.length} görsel bulgu, ${ok.length} geçerli düzeltme önerisi${bad.length ? `, ${bad.length} öneri güvenlik nedeniyle reddedildi` : ''}`);
-    renderFindings();
-  } catch (e) {
+  try { await runTargetedAI(doc, ctl.signal); }
+  catch (e) {
     const code = e?.code || 'upstream_error';
-    const msg = ERR[code] || e?.message || 'Bağlantı hatası. “Claude analizini yinele”ye basın.';
-    log(msg, code === 'cancelled' ? null : 'err');
-    if (code === 'not_granted' || code === 'sampling_disabled') setChip('#chip-claude', 'off', 'Claude izni yok');
-    S.claudeFixes = []; S.rejectedFixes = [];
-    setStatus(msg, false); $('#redo-3').hidden = false;
+    const msg = ERR[code] || e?.message || 'Yapay zekâ adımı tamamlanamadı.';
+    log(msg, code === 'cancelled' ? null : 'err'); setStatus(msg, false); $('#redo-3').hidden = false;
   } finally { $('#stop').hidden = true; ctl = null; }
-  finishDetect();
+  renderFindings(); finishDetect();
 }
 function finishDetect() {
   const t = tally(allFindings());
   if (!$('#agent-status').textContent || $('#agent-status .spinner')) setStatus(`Tespit tamamlandı: ${t.fail} ihlal, ${t.warn} uyarı, ${t.review} inceleme.`, false);
-  $('#redo-3').hidden = !sample;
+  $('#redo-3').hidden = !aiOn;
   buildPlan();
   $('#go-4').disabled = false;
 }
@@ -1841,7 +1507,7 @@ $('#redo-3').addEventListener('click', () => runDetect(true));
 
 /* ---------- 4 · Düzeltme planı ---------- */
 function buildPlan() {
-  const fixes = [...(S.claudeFixes || [])];
+  const fixes = [...(S.aiFixes || [])];
   if (S.mode === 'html') {
     const covered = new Set(fixes.filter(f => f.type === 'css' && /^(color|background|background-color)$/.test(f.property)).map(f => f.selector));
     for (const d of deterministicFixes(S.ruleIssues)) if (!covered.has(d.selector)) fixes.push(d);
@@ -1851,7 +1517,7 @@ function buildPlan() {
 }
 function renderPlan() {
   const ul = $('#plan'); ul.replaceChildren();
-  if (!S.plan.length) ul.append(h('li', { class: 'empty' }, serverMode ? 'Önerilen düzeltme yok. Yapay zekâ analizi çalışmadıysa tespit aşamasında yineleyin.' : 'Önerilen düzeltme yok. Tespit aşamasında Claude analizi çalışmadıysa “Claude analizini yinele” ile tekrar deneyin.'));
+  if (!S.plan.length) ul.append(h('li', { class: 'empty' }, aiOn ? 'Önerilen düzeltme yok. Yapay zekâ analizi çalışmadıysa tespit aşamasında yineleyin.' : 'Önerilen düzeltme yok.'));
   for (const f of S.plan) {
     const cb = h('input', { type: 'checkbox', id: 'cb-' + f.key, 'aria-label': 'Bu düzeltmeyi uygula' }); cb.checked = f.approved;
     const li = h('li', { class: 'fix' + (f.approved ? '' : ' off') });
@@ -1915,7 +1581,6 @@ async function runVerify() {
     cssFixes.map(f => `${f.selector} { ${f.property}: ${f.value} !important; }${f.wcag ? ' /* WCAG ' + f.wcag + (f.reason ? ' · ' + f.reason.replace(/\*\//g, '').slice(0, 120) : '') + ' */' : ''}`).join('\n') + '\n';
   S.result = R;
   await showResults(R);
-  await saveHistory(R);
 }
 async function showResults(R) {
   const b = tally(R.findingsBefore);
@@ -1925,21 +1590,13 @@ async function showResults(R) {
     v.append(h('span', {}, 'Kaynakta ölçülen ihlal:'), h('span', { class: 'big' }, `${rb.fail} → ${ra.fail}`),
       h('span', {}, 'Uyarı:'), h('span', { class: 'big' }, `${rb.warn} → ${ra.warn}`),
       h('span', {}, 'Kontrastı geçen metin:'), h('span', { class: 'big' }, `${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`));
-    if (S.claudeFindings.length) v.append(h('span', { class: 'hint' }, `${serverMode ? aiName : 'Claude’un'} ${S.claudeFindings.length} görsel bulgusu kaynakta yeniden ölçülemez; ilgili düzeltmeler tabloda.`));
+    if (S.aiFindings.length) v.append(h('span', { class: 'hint' }, `${aiName}: ${S.aiFindings.length} görsel bulgu kaynakta yeniden ölçülemez; ilgili düzeltmeler tabloda.`));
     if (S.mode === 'url') v.append(h('span', { class: 'hint' }, 'Kaynakta doğrulandı. Düzeltmeleri yayınladıktan sonra canlı sayfayı yeniden tarayın.'));
     if (R.live) v.append(h('span', { class: 'hint' }, 'Canlı sayfanın sunucuda yakalanan HTML’i üzerinde doğrulandı. CSS yamasını ya da düzeltilmiş HTML’i sitenizin kaynağına uygulayın, yayınladıktan sonra yeniden tarayın.'));
   } else {
     v.append(h('span', {}, 'Tespit edilen:'), h('span', { class: 'big' }, `${b.fail} ihlal · ${b.warn} uyarı`),
       h('span', { class: 'hint' }, `${R.fixes.length} düzeltme CSS yaması ve öznitelik listesine yazıldı. Canlı sitede doğrulamak için düzeltmeleri yayınlayın, sonra “Aynı hedefi yeniden tara”ya basın.`));
   }
-  const prev = history.find(r => r.target === R.target && r.id !== S.scanId);
-  const tr = $('#trend');
-  if (prev) {
-    const now = R.after ? tally(R.after.issues).fail : b.fail;
-    const was = prev.after ? prev.after.fail : prev.before.fail;
-    tr.hidden = false;
-    tr.textContent = `Önceki tarama (${new Date(prev.createdAt).toLocaleString('tr-TR')}): ${was} ihlal. Bu tarama: ${now} ihlal. ${now < was ? 'İyileşme var.' : now > was ? 'İhlal sayısı arttı.' : 'Değişiklik yok.'}`;
-  } else tr.hidden = true;
   $('#fix-rows').replaceChildren(...(R.report.length ? R.report : [null]).map(r => r ? h('tr', {},
     h('td', {}, h('code', {}, r.wcag || '—')), h('td', {}, h('code', {}, r.selector || '—')),
     h('td', {}, h('code', {}, r.type === 'css' ? `${r.property}: ${r.value}` : r.type === 'attr' ? `${r.name}="${r.value}"` : '—')),
@@ -1979,7 +1636,7 @@ $('#go-5').addEventListener('click', async () => {
 });
 $('#restart').addEventListener('click', () => {
   if (S.mode === 'url' || S.liveUrl) { $('#mode-url').checked = true; setMode('url'); $('#url').value = S.target; }
-  resetFrom(1); goStage(1); updatePrevNote();
+  resetFrom(1); goStage(1);
 });
 
 /* ---------- Rapor, indirme ---------- */
@@ -1995,7 +1652,7 @@ function buildReport(R) {
   if (R.after) { const rb = tally(R.before.issues), ra = tally(R.after.issues); L.push(`- Kaynakta doğrulama: ${rb.fail} → ${ra.fail} ihlal, ${rb.warn} → ${ra.warn} uyarı; kontrastı geçen metin ${R.before.passed}/${R.before.checked} → ${R.after.passed}/${R.after.checked}`); }
   else L.push('- Doğrulama: canlı sitede düzeltmeler yayınlandıktan sonra yeniden tarama bekleniyor.');
   L.push('');
-  if (S.claudeSummary) L.push(`## ${serverMode ? aiName : 'Claude'} değerlendirmesi`, '', S.claudeSummary, '');
+  if (S.aiSummary) L.push(`## ${aiName} katkısı`, '', S.aiSummary, '');
   L.push('## Bulgular', '', '| WCAG | Seviye | Bulgu | Öğe | Oran | Kaynak |', '|---|---|---|---|---|---|');
   for (const i of R.findingsBefore) L.push(`| ${i.wcag} | ${SEV[i.sev]} | ${mdEsc(i.title || KIND_TITLE[i.kind])} | \`${mdEsc(i.selector || '')}\` | ${i.ratio != null ? fmtRatio(i.ratio) + ' / ' + i.required + ':1' : ''} | ${mdEsc(i.source)} |`);
   L.push('', '## Düzeltmeler', '', '| WCAG | Seçici | Değişiklik | Gerekçe | Güven | Durum |', '|---|---|---|---|---|---|');
@@ -2004,21 +1661,14 @@ function buildReport(R) {
   if (!R.after) L.push('', '## CSS yaması', '', '```css', R.css.trim(), '```');
   return L.join('\n') + '\n';
 }
-async function save(filename, data) {
-  if (!downloads) {
-    if (window.claude?.use) { toast('İndirme bu görünümde kullanılamıyor. Kopyala düğmesini kullanın.'); return; }
-    /* Claude dışında (ör. Cloudflare Pages) tarayıcının kendi indirmesi kullanılır */
-    try {
-      const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
-      const a = h('a', { href: url, download: filename, hidden: true });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      toast('İndirildi: ' + filename);
-    } catch { toast('Dosya indirilemedi. Kopyala düğmesini kullanın.'); }
-    return;
-  }
-  try { await downloads.save({ filename, data }); toast('Kaydedildi: ' + filename); }
-  catch (e) { if (e?.code !== 'declined') toast('Dosya kaydedilemedi.'); }
+function save(filename, data) {
+  try {
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+    const a = h('a', { href: url, download: filename, hidden: true });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('İndirildi: ' + filename);
+  } catch { toast('Dosya indirilemedi. Kopyala düğmesini kullanın.'); }
 }
 const slug = () => (S.target.replace(/^https?:\/\//, '').replace(/[^\w]+/g, '-').slice(0, 40) || 'sayfa').replace(/-+$/, '');
 $('#dl-html').addEventListener('click', () => S.result && save(`${slug()}-duzeltilmis.html`, stripBase(S.result.fixed)));
@@ -2030,45 +1680,6 @@ $('#copy').addEventListener('click', () => {
   const text = S.result.after ? stripBase(S.result.fixed) : S.result.css;
   try { navigator.clipboard.writeText(text).then(() => toast('Kopyalandı'), () => toast('Kopyalanamadı; dosyayı indirin.')); } catch { toast('Kopyalanamadı; dosyayı indirin.'); }
 });
-
-/* ---------- Geçmiş (kişiye özel veri deposu) ---------- */
-async function saveHistory(R) {
-  if (!db || !uid) return;
-  const rec = {
-    target: R.target, mode: R.mode, createdAt: Date.now(),
-    before: tally(R.findingsBefore), after: R.after ? tally(R.after.issues) : null,
-    verified: !!R.after, approved: R.fixes.length,
-    findings: R.findingsBefore.slice(0, 80).map(i => ({ wcag: i.wcag, sev: i.sev, title: i.title || KIND_TITLE[i.kind] || '', where: String(i.selector || '').slice(0, 160) })),
-    report: buildReport(R).slice(0, 120000)
-  };
-  try { await db.collection('data/users/' + uid).doc(S.scanId).set(rec); log('Tarama geçmişe kaydedildi', 'ok'); }
-  catch (e) { log(e?.code === 'quota_exceeded' ? 'Geçmiş dolu; eski taramaları silin.' : 'Geçmişe kaydedilemedi.', 'err'); }
-}
-function renderHistory() {
-  const ul = $('#history'); ul.replaceChildren();
-  if (!history.length) { ul.append(h('li', { class: 'empty' }, 'Henüz kayıtlı tarama yok. İlk denetimi tamamladığınızda burada görünür.')); return; }
-  for (const r of history) {
-    const delta = r.after ? `${r.before.fail} → ${r.after.fail} ihlal (kaynakta doğrulandı)` : `${r.before.fail} ihlal · ${r.before.warn} uyarı`;
-    const acts = h('div', { class: 'acts' });
-    const dl = h('button', { class: 'btn small', type: 'button' }, 'Rapor');
-    dl.addEventListener('click', () => save(`a11y-rapor-${new Date(r.createdAt).toISOString().slice(0, 10)}.md`, r.report || ''));
-    acts.append(dl);
-    if (r.mode === 'url') {
-      const re = h('button', { class: 'btn small', type: 'button' }, 'Yeniden tara');
-      re.addEventListener('click', () => { $('#mode-url').checked = true; setMode('url'); $('#url').value = r.target; resetFrom(1); goStage(1); updatePrevNote(); });
-      acts.append(re);
-    }
-    const del = h('button', { class: 'link-btn', type: 'button' }, 'Sil');
-    del.addEventListener('click', async () => {
-      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Silmeyi onayla'; setTimeout(() => { del.dataset.confirm = ''; del.textContent = 'Sil'; }, 4000); return; }
-      try { await db.collection('data/users/' + uid).doc(r.id).delete(); } catch { toast('Silinemedi.'); }
-    });
-    acts.append(del);
-    ul.append(h('li', { class: 'hist' },
-      h('div', {}, h('div', { class: 't' }, r.target), h('div', { class: 'm' }, `${r.mode === 'url' ? 'Canlı adres' : 'Kaynak kod'} · ${new Date(r.createdAt).toLocaleString('tr-TR')} · ${delta} · ${r.approved || 0} onaylı düzeltme`)),
-      acts));
-  }
-}
 
 /* ---------- Örnek ---------- */
 const EXAMPLE = `<!DOCTYPE html>
@@ -2120,7 +1731,6 @@ $('#src').value = EXAMPLE;
 $('#load-example').addEventListener('click', () => { $('#src').value = EXAMPLE; });
 
 /* ---------- Kendi sunucunuz: Playwright yakalama + Ollama (ücretli API yok) ---------- */
-const clipHtml = (html, max) => html.length > max ? html.slice(0, max) + '\n<!-- kesildi -->' : html;
 /* Yerel modelin bağlam penceresi küçüktür: betikleri, yorumları, SVG çizim verisini ve gömülü dosyaları çıkarır */
 const compactHtml = html => html
   .replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<noscript\b[\s\S]*?<\/noscript>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
@@ -2142,52 +1752,11 @@ async function apiPost(path, body, signal) {
   if (!r.ok) throw { code: j?.error?.code || 'upstream_error', message: j?.error?.message };
   return j;
 }
-/* claude.ai'deki sample nesnesiyle aynı arayüz: runDetect hiçbir değişiklik olmadan sunucudaki modeli kullanır */
-function makeServerSample(ai) {
-  return {
-    limits: async () => ({ images: { maxCount: ai.maxImages || 0 }, tools: !!ai.tools }),
-    async json(prompt, opts = {}) {
-      const images = opts.images?.length ? await Promise.all(opts.images.map(blobToB64)) : undefined;
-      const tools = opts.tools || null;
-      const toolDefs = tools?.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
-      const messages = [{ role: 'user', content: prompt + '\n\nYalnızca geçerli tek bir JSON nesnesi döndür; açıklama ya da kod bloğu ekleme.', images }];
-      for (let round = 0; round < 10; round++) {
-        if (opts.signal?.aborted) throw { code: 'cancelled' };
-        const t0 = Date.now();
-        const tick = setInterval(() => setStatus(`${aiName} inceliyor (${Math.round((Date.now() - t0) / 1000)} sn). Sunucu donanımına göre birkaç dakika sürebilir.`, true), 1000);
-        let r;
-        try { r = await apiPost('/api/chat', { messages, tools: toolDefs, format: 'json' }, opts.signal); }
-        finally { clearInterval(tick); }
-        if (r.stats) log(`model › girdi ${r.stats.prompt_tokens ?? '?'} token (${r.stats.prompt_sec ?? '?'} sn), çıktı ${r.stats.output_tokens ?? '?'} token (${r.stats.output_sec ?? '?'} sn)`, 'tool');
-        const m = r.message || {};
-        if (tools && m.tool_calls?.length) {
-          messages.push({ role: 'assistant', content: m.content || '', tool_calls: m.tool_calls });
-          for (const c of m.tool_calls) {
-            const name = c.function?.name;
-            let out;
-            try {
-              const args = typeof c.function?.arguments === 'string' ? JSON.parse(c.function.arguments || '{}') : (c.function?.arguments || {});
-              const tool = tools.find(t => t.name === name);
-              out = tool ? await tool.execute(args) : { error: 'Bilinmeyen araç: ' + name };
-            } catch (e) { out = { error: String(e?.message || e) }; }
-            messages.push({ role: 'tool', tool_name: name, content: JSON.stringify(out) });
-          }
-          continue;
-        }
-        const parsed = extractJson(m.content || '');
-        if (!parsed || typeof parsed !== 'object') throw { code: 'invalid_json' };
-        return parsed;
-      }
-      throw { code: 'invalid_json' };
-    }
-  };
-}
 /* Canlı adres: sayfa sunucudaki Chromium'da açılır, JS sonrası HTML kaynak kod hattına devredilir.
    Böylece kontrast gerçek DOM'da kesin ölçülür ve düzeltmeler bu koda uygulanıp doğrulanır. */
 async function runServerCapture() {
   checklist([['nav', 'Sayfayı sunucudaki tarayıcıda aç'], ['shot', `Ekran görüntüleri (${S.slices})`], ['html', 'JavaScript sonrası HTML’i al']]);
   $('#shots').replaceChildren(h('p', { class: 'hint' }, 'Yakalama sürüyor.'));
-  $('#tree-stats').hidden = true;
   ['nav', 'shot', 'html'].forEach(id => ck(id, 'run'));
   log(`sunucu › capture(${S.target}, ${S.slices} ekran)`, 'tool');
   let r;
@@ -2212,28 +1781,18 @@ async function runServerCapture() {
 function initServerMode(srv) {
   serverMode = srv;
   const ai = srv.ai || {};
-  $('#tier').closest('.row').hidden = true;
   $('#s3').textContent = 'Kural + yapay zekâ';
-  ERR.invalid_json = 'Modelin yanıtı JSON olarak okunamadı. “Yapay zekâ analizini yinele”ye basın; sürerse daha güçlü bir model seçin.';
-  ERR.rate_limited = 'Saatlik kullanım sınırına ulaşıldı. Biraz sonra yeniden deneyin.';
   if (ai.enabled) {
-    sample = makeServerSample(ai);
+    aiOn = true;
     aiName = `Yapay zekâ (${ai.model})`;
-    setChip('#chip-claude', ai.ready ? 'ok' : 'off', ai.ready ? `Yapay zekâ hazır · ${ai.model} · sunucunuzda` : ai.error === 'model_missing' ? `Model yüklü değil: ${ai.model}` : 'Yapay zekâya ulaşılamıyor');
-    $('#redo-3').textContent = 'Yapay zekâ analizini yinele';
-  } else setChip('#chip-claude', 'off', 'Yapay zekâ kapalı · kural motoru');
-  $('#claude-cta').textContent = 'Bu sunucuda yapay zekâ kapalı; bulgular yalnızca kural motorundan geliyor.';
+    setChip('#chip-ai', ai.ready ? 'ok' : 'off', ai.ready ? `Yapay zekâ hazır · ${ai.model} · sunucunuzda` : ai.error === 'model_missing' ? `Model yüklü değil: ${ai.model}` : 'Yapay zekâya ulaşılamıyor');
+  } else setChip('#chip-ai', 'off', 'Yapay zekâ kapalı · kural motoru');
+  $('#ai-cta').textContent = 'Bu sunucuda yapay zekâ kapalı; bulgular yalnızca kural motorundan geliyor.';
   browserOk = !!srv.browser;
   setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır · sunucuda' : 'URL taraması kapalı');
-  $('#chip-db').hidden = true; /* tarama geçmişi yalnızca Claude içindeki sürümde var */
-  /* Claude içindeki ilk sürümden kalan metinler: bu sunucuda Claude yok, yerel model var */
   $('#lede').textContent = 'Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, alt metin ve adları bu sunucudaki yapay zekâ yazar, her düzeltmeyi siz onaylarsınız.';
   $('#shot-hint').replaceChildren(h('strong', {}, 'İsteğe bağlı.'), ' Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Yapay zekâ bunu renk ve metin görseli incelemesinde kullanır.');
-  if (browserOk) {
-    $('#mode-url-card span:not(.tag)').textContent = 'Sayfa sunucudaki tarayıcıda açılır; JavaScript çalıştıktan sonraki gerçek HTML üzerinde kontrast kesin ölçülür.';
-    $('#mode-url-tag').textContent = 'Sunucunuzda çalışır';
-    $('#url-hint').textContent = 'Örnek adres, W3C’nin bilerek erişilemez yaptığı demo sayfasıdır. Yalnızca internetteki adresler taranabilir; yerel ağ adresleri güvenlik nedeniyle engellenir.';
-  } else browserUnavailable();
+  if (!browserOk) browserUnavailable('Bu sunucuda tarayıcı kapalı: kaynak kod modunu kullanın');
   log(`Sunucu modu: tarayıcı ${browserOk ? 'açık' : 'kapalı'}, yapay zekâ ${ai.enabled ? ai.model + (ai.ready ? '' : ' (hazır değil)') : 'kapalı'}`);
 }
 
@@ -2503,7 +2062,7 @@ async function runTargetedAI(doc, signal) {
       'Emin olmadığın hiçbir şeyi yazma. Sorun yoksa boş liste döndür. En fazla 2 madde, Türkçe.'].join('\n');
     try {
       const j = await aiAsk(prompt, SCHEMA.visual, [await blobToB64(shots[0])], signal);
-      S.claudeFindings = (Array.isArray(j.issues) ? j.issues : []).slice(0, 2).filter(v => v && v.description).map(v => ({
+      S.aiFindings = (Array.isArray(j.issues) ? j.issues : []).slice(0, 2).filter(v => v && v.description).map(v => ({
         kind: 'visual', sev: 'review', wcag: ['1.4.1', '1.4.5'].includes(v.wcag) ? v.wcag : '1.4.1', source: aiName + ' (görsel)',
         title: compactText(v.description, 200), selector: v.location ? compactText(v.location, 100) : null,
         note: 'Yapay zekâ önerisi: ihlal sayısına katılmaz, ekran görüntüsünde elle doğrulayın.'
@@ -2512,17 +2071,17 @@ async function runTargetedAI(doc, signal) {
   }
 
   const { ok, bad } = normalizeFixes(fixes);
-  S.claudeFixes = ok; S.rejectedFixes = bad;
+  S.aiFixes = ok; S.rejectedFixes = bad;
   const st = aiAsk.stats, tot = k => st.reduce((a, s) => a + (s[k] || 0), 0);
   if (st.length) log(`model › ${st.length} istek · girdi ${tot('prompt_tokens')} token (${tot('prompt_sec').toFixed(1)} sn) · çıktı ${tot('output_tokens')} token (${tot('output_sec').toFixed(1)} sn)`, 'ok');
   for (const s of skipped) log('atlandı › ' + s, 'err');
-  S.claudeSummary = [
+  S.aiSummary = [
     counts.alt ? `${counts.alt} görsel için alt metin` : '', counts.name ? `${counts.name} kontrol için erişilebilir ad` : '', counts.label ? `${counts.label} alan için etiket` : ''
   ].filter(Boolean).join(', ');
-  S.claudeSummary = (S.claudeSummary ? S.claudeSummary + ' yazıldı. ' : 'Yapay zekânın yazacağı metin gerekmedi. ') +
-    (S.claudeFindings.length ? `${S.claudeFindings.length} görsel inceleme önerisi var (ihlal sayısına katılmaz). ` : '') +
+  S.aiSummary = (S.aiSummary ? S.aiSummary + ' yazıldı. ' : 'Yapay zekânın yazacağı metin gerekmedi. ') +
+    (S.aiFindings.length ? `${S.aiFindings.length} görsel inceleme önerisi var (ihlal sayısına katılmaz). ` : '') +
     'Yapay zekânın yazdığı her metni düzeltme planında kontrol edin.';
-  $('#claude-summary').replaceChildren(h('strong', {}, `${aiName} katkısı`), S.claudeSummary); $('#claude-summary').hidden = false;
+  $('#ai-summary').replaceChildren(h('strong', {}, `${aiName} katkısı`), S.aiSummary); $('#ai-summary').hidden = false;
 }
 
 /* ---------- Başlangıç ---------- */
@@ -2530,42 +2089,19 @@ goStage(1);
 setMode('url');
 log('Hazır. Hedefi seçip “Yakalamayı başlat”a basın.');
 (async () => {
-  if (!window.claude?.use) {
-    /* Kendi sunucunuzda (Coolify/Docker) çalışıyorsa arka uç özellikleri açılır */
-    const srv = await fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-    if (srv?.mode === 'server') { initServerMode(srv); return; }
-    setChip('#chip-claude', 'off', 'Kural motoru modu');
-    setChip('#chip-browser', 'off', 'URL taraması Claude içinde');
-    setChip('#chip-db', 'off', 'Geçmiş Claude içinde');
-    $('#standalone-note').hidden = false;
-    browserUnavailable();
-    $('#mode-url-tag').textContent = 'Bu sürümde yok: denetci.eduoti.com adresindeki tam sürümü kullanın';
-    return;
-  }
-  const use = n => window.claude.use(n).catch(() => null);
-  const [s, d, m, dbx, u] = await Promise.all([use('sample'), use('downloads'), use('mcp'), use('db'), use('user')]);
-  sample = s; downloads = d; mcp = m; db = dbx;
-  setChip('#chip-claude', sample ? 'ok' : 'off', sample ? 'Claude hazır · hesabınız üzerinden' : 'Claude bu görünümde yok');
-  if (mcp) {
-    const lt = await mcp.listTools(BROWSER).catch(() => null);
-    browserOk = !!lt?.servers?.some(x => x.server === BROWSER);
-  }
-  setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır' : 'Tarayıcı yalnızca masaüstü uygulamasında');
-  if (!browserOk) browserUnavailable();
-  uid = u ? await u.id().catch(() => null) : null;
-  if (db && uid) {
-    setChip('#chip-db', 'ok', 'Geçmiş açık');
-    const timer = setTimeout(() => { if (!history.length) $('#history').replaceChildren(h('li', { class: 'empty' }, 'Geçmişe henüz ulaşılamadı.')); }, 10000);
-    db.collection('data/users/' + uid).orderBy('createdAt', 'desc').limit(50).onSnapshot(snap => {
-      clearTimeout(timer);
-      history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderHistory(); updatePrevNote();
-    }, () => { clearTimeout(timer); setChip('#chip-db', 'off', 'Geçmiş kullanılamıyor'); });
-  } else setChip('#chip-db', 'off', 'Geçmiş kullanılamıyor');
+  /* Kendi sunucunuzda (Coolify/Docker) çalışıyorsa arka uç özellikleri açılır */
+  const srv = await fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (srv?.mode === 'server') { initServerMode(srv); return; }
+  /* Sunucusuz (statik) sürüm: yalnızca kural motoru */
+  setChip('#chip-ai', 'off', 'Kural motoru modu');
+  setChip('#chip-browser', 'off', 'URL taraması tam sürümde');
+  $('#standalone-note').hidden = false;
+  $('#s3').textContent = 'Kural motoru';
+  browserUnavailable('Bu sürümde yok: denetci.eduoti.com adresindeki tam sürümü kullanın');
 })();
-function browserUnavailable() {
+function browserUnavailable(msg) {
   $('#mode-url').disabled = true;
-  $('#mode-url-tag').textContent = 'Bu görünümde kullanılamıyor: sayfayı Claude masaüstü uygulamasında açın';
+  $('#mode-url-tag').textContent = msg;
   $('#mode-html').checked = true; setMode('html');
 }
 </script>

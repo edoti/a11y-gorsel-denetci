@@ -9,8 +9,7 @@ const src = readFileSync(join(root, 'a11y-denetci.html'), 'utf8');
 
 const styleEnd = src.indexOf('</style>');
 if (styleEnd < 0) throw new Error('a11y-denetci.html içinde <style> bloğu bulunamadı');
-const headPart = src.slice(0, styleEnd + '</style>'.length)
-  .replace(/<meta name="claude:[^>]*>\s*/g, '');
+const headPart = src.slice(0, styleEnd + '</style>'.length);
 const bodyPart = src.slice(styleEnd + '</style>'.length).trim();
 
 const description = 'Web sayfalarındaki WCAG 2.1 AA erişilebilirlik ihlallerini (kontrast, alt metin, etiket) tespit eden, düzelten ve yeniden tarayarak doğrulayan denetçi.';
