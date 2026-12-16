@@ -275,7 +275,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     </div>
   </header>
 
-  <p class="note" id="standalone-note" hidden>Bu herkese açık sürüm kural motoruyla çalışır: kontrast, alt metin, etiket ve dil denetimi, düzeltme ve doğrulama. Claude görsel analizi, canlı adres taraması ve tarama geçmişi Claude içinde, hesabınız üzerinden çalışır. <a class="cta" href="https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2" target="_blank" rel="noopener">Claude ile aç</a></p>
+  <p class="note" id="standalone-note" hidden>Bu sürüm yalnızca kural motoruyla çalışır: yapıştırdığınız kodda kontrast, alt metin, etiket ve dil denetimi, düzeltme ve doğrulama. Canlı adres taraması ve yapay zekâ adımları tam sürümde: <a class="cta" href="https://denetci.eduoti.com" target="_blank" rel="noopener">Tam sürümü aç</a></p>
 
   <nav aria-label="Denetim aşamaları">
     <ol class="steps" id="steps">
@@ -386,7 +386,7 @@ ul.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   <section class="panel stage" id="stage-3" aria-labelledby="h-3" hidden>
     <div class="panel-head"><h2 id="h-3">3 · Tespit</h2><button class="btn small" id="stop" type="button" hidden>Durdur</button></div>
     <div class="agent-status" id="agent-status" role="status"></div>
-    <p class="note" id="claude-cta" hidden>Bu görünümde Claude yok; bulgular yalnızca kural motorundan geliyor. Görsel analiz ve alt metin önerileri için <a class="cta" href="https://claude.ai/artifact/CoTyjW7QARSLmbXhdd2vm2" target="_blank" rel="noopener">Claude ile açın</a>.</p>
+    <p class="note" id="claude-cta" hidden>Bu sürümde yapay zekâ yok; bulgular yalnızca kural motorundan geliyor. Alt metin ve ad önerileri için <a class="cta" href="https://denetci.eduoti.com" target="_blank" rel="noopener">tam sürümü açın</a>.</p>
     <div class="summary" id="summary" aria-label="Tespit özeti"></div>
     <div class="claude-summary" id="claude-summary" hidden></div>
     <ul class="findings" id="findings"></ul>
@@ -2536,7 +2536,7 @@ log('Hazır. Hedefi seçip “Yakalamayı başlat”a basın.');
     setChip('#chip-db', 'off', 'Geçmiş Claude içinde');
     $('#standalone-note').hidden = false;
     browserUnavailable();
-    $('#mode-url-tag').textContent = 'Bu sürümde yok: “Claude ile aç” bağlantısını kullanın';
+    $('#mode-url-tag').textContent = 'Bu sürümde yok: denetci.eduoti.com adresindeki tam sürümü kullanın';
     return;
   }
   const use = n => window.claude.use(n).catch(() => null);
