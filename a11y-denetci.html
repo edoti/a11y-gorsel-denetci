@@ -573,7 +573,8 @@ function lineDiff(a, b) {
 /* Claude'dan gelen düzeltmeleri güvenli hale getirir */
 const CSS_PROPS = ['color', 'background-color', 'background', 'background-image', 'border', 'border-color', 'border-width', 'border-style',
   'outline', 'outline-color', 'outline-width', 'outline-style', 'outline-offset', 'text-decoration', 'text-shadow',
-  'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding'];
+  'font-size', 'font-weight', 'line-height', 'min-height', 'min-width', 'padding',
+  'max-width', 'height', 'max-height', 'overflow-wrap', 'box-sizing', 'white-space'];
 const ATTRS = ['alt', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-hidden', 'lang', 'title', 'role', 'id', 'for', 'tabindex'];
 function normalizeFixes(list) {
   const ok = [], bad = [];
@@ -938,32 +939,244 @@ const AXE_TR = {
   'empty-table-header': 'Boş tablo başlığı'
 };
 const axeSel = t => (Array.isArray(t) ? t : [t]).map(x => Array.isArray(x) ? x.join(' ') : x).join(' ');
-async function runAxe(html, full) {
-  const src = await loadAxe();
-  if (!src) return { error: 'axe-core yüklenemedi' };
+/* Yalıtılmış ölçüm çerçevesi (axe-core): HTML'in betikleri etkisizleştirilmiş kopyası + axe. */
+async function runProbe(html, full, cfg) {
+  const src = cfg.axe ? await loadAxe() : '';
+  if (cfg.axe && !src) cfg = { ...cfg, axe: false, axeError: 'axe-core yüklenemedi' };
   const d = new DOMParser().parseFromString(html, 'text/html');
   d.querySelectorAll('script').forEach(x => x.setAttribute('type', 'text/x-inert'));
-  for (const el of d.querySelectorAll('*')) for (const a of [...el.attributes]) if (/^on/i.test(a.name) || (/^(href|src|action|formaction)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name);
+  for (const el of d.querySelectorAll('*')) for (const a of [...el.attributes]) {
+    if (/^on/i.test(a.name) || (/^(href|src|action|formaction)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name);
+  }
   d.querySelectorAll('meta[http-equiv]').forEach(m => { if (/refresh/i.test(m.getAttribute('http-equiv'))) m.setAttribute('http-equiv', 'x-inert'); });
-  const id = 'ax' + Math.random().toString(36).slice(2);
+  const id = 'pr' + Math.random().toString(36).slice(2);
   const opts = { resultTypes: ['violations'], rules: Object.fromEntries([...AXE_OFF, ...(full ? [] : AXE_OFF_FRAGMENT)].map(r => [r, { enabled: false }])) };
-  const lib = d.createElement('script'); lib.textContent = src;
+  if (src) { const lib = d.createElement('script'); lib.textContent = src; d.head.append(lib); }
   const run = d.createElement('script');
-  run.textContent = `(function(){var id=${JSON.stringify(id)};function send(m){m.axeId=id;parent.postMessage(m,'*')}
-function go(){axe.run(document,${JSON.stringify(opts)}).then(function(r){send({ok:true,version:axe.version,violations:r.violations.map(function(v){return{id:v.id,impact:v.impact,tags:v.tags,help:v.help,helpUrl:v.helpUrl,count:v.nodes.length,
-nodes:v.nodes.slice(0,25).map(function(n){return{target:n.target,html:String(n.html||'').slice(0,200),summary:String(n.failureSummary||'').slice(0,300)}})}})})},function(e){send({ok:false,error:String(e&&e.message||e)})})}
-if(document.readyState==='complete')setTimeout(go,0);else addEventListener('load',go)})()`;
-  d.head.append(lib, run);
+  run.textContent = `(${probeMain.toString()})(${JSON.stringify({ id, axe: !!cfg.axe, axeOpts: opts })})`;
+  d.head.append(run);
   const doc = full ? '<!DOCTYPE html>\n' + d.documentElement.outerHTML : d.documentElement.outerHTML;
-  const frame = h('iframe', { sandbox: 'allow-scripts', title: 'axe-core çalışma alanı', 'aria-hidden': 'true', tabindex: '-1', class: 'axe-frame' });
+  const frame = h('iframe', { sandbox: 'allow-scripts', title: 'Ölçüm çalışma alanı', 'aria-hidden': 'true', tabindex: '-1', class: 'axe-frame', style: { width: (cfg.width || 1024) + 'px' } });
   return new Promise(res => {
-    const done = v => { clearTimeout(timer); removeEventListener('message', onMsg); frame.remove(); res(v); };
-    const onMsg = e => { if (e.source === frame.contentWindow && e.data?.axeId === id) done(e.data.ok ? e.data : { error: e.data.error }); };
-    const timer = setTimeout(() => done({ error: 'axe-core zaman aşımı' }), 30000);
+    const done = v => { clearTimeout(timer); removeEventListener('message', onMsg); frame.remove(); res({ axeError: cfg.axeError, ...v }); };
+    const onMsg = e => { if (e.source === frame.contentWindow && e.data?.axeId === id) done(e.data); };
+    const timer = setTimeout(() => done({ error: 'ölçüm zaman aşımı' }), 40000);
     addEventListener('message', onMsg);
     frame.srcdoc = doc;
     document.body.append(frame);
   });
+}
+/* Çerçevenin İÇİNDE çalışır (toString ile aktarılır): dış kapsamdaki hiçbir şeye başvurmaz. */
+function probeMain(cfg) {
+  var out = { ok: true };
+  function send() { out.axeId = cfg.id; parent.postMessage(out, '*'); }
+  function path(el) {
+    var parts = [];
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      var tag = n.tagName.toLowerCase();
+      if (tag === 'html' || tag === 'body') { parts.unshift(tag); break; }
+      if (n.id && /^[A-Za-z][\w-]*$/.test(n.id)) { parts.unshift(tag + '#' + n.id); break; }
+      var sel = tag, cls = [].filter.call(n.classList, function (c) { return /^[A-Za-z_][\w-]*$/.test(c); });
+      if (cls.length) sel += '.' + cls.join('.');
+      var p = n.parentElement;
+      if (p) { var sib = [].filter.call(p.children, function (c) { return c.tagName === n.tagName; }); if (sib.length > 1) sel += ':nth-of-type(' + (sib.indexOf(n) + 1) + ')'; }
+      parts.unshift(sel);
+    }
+    return parts.join(' > ');
+  }
+  function go() {
+    var after = send;
+    if (!cfg.axe) return send();
+    axe.run(document, cfg.axeOpts).then(function (r) {
+      out.version = axe.version;
+      out.violations = r.violations.map(function (v) {
+        return { id: v.id, impact: v.impact, tags: v.tags, help: v.help, helpUrl: v.helpUrl, count: v.nodes.length,
+          nodes: v.nodes.slice(0, 25).map(function (n) { return { target: n.target, html: String(n.html || '').slice(0, 200) }; }) };
+      });
+      after();
+    }, function (e) { out.axeError = String(e && e.message || e); after(); });
+  }
+  if (document.readyState === 'complete') setTimeout(go, 0); else addEventListener('load', go);
+}
+/* ---------- Katman 2: gerçek tarayıcı ölçümleri ----------
+   #work çerçevesinde (aynı köken, betik yok) çalışır: sayfanın kendi CSS'i, dış stil dosyaları dahil, uygulanmış hâlde ölçülür.
+   Odak testi öğelere gerçekten odaklanır; bitince odak uygulamadaki eski yerine döner. */
+const FOCUSABLE = 'a[href],area[href],button,input:not([type=hidden]),select,textarea,iframe,summary,[tabindex],[contenteditable=""],[contenteditable=true]';
+const FOCUS_PROPS = ['outlineStyle', 'outlineWidth', 'outlineColor', 'boxShadow', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderTopWidth', 'borderBottomWidth', 'backgroundColor', 'color', 'textDecorationLine', 'transform'];
+function l2Visible(el, win) { const r = el.getBoundingClientRect(), cs = win.getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0; }
+function focusSnap(el, win) {
+  const cs = win.getComputedStyle(el), r = FOCUS_PROPS.map(k => cs[k]);
+  for (const ps of ['::after', '::before']) { const x = win.getComputedStyle(el, ps); r.push(x.content, x.backgroundColor, x.borderBottomColor, x.opacity, x.width, x.outlineStyle, x.boxShadow); }
+  if (el.parentElement) { const p = win.getComputedStyle(el.parentElement); r.push(p.outlineStyle, p.boxShadow, p.borderTopColor, p.backgroundColor); }
+  return r.join('|');
+}
+function focusSig(el) { const cls = [...el.classList].filter(okClass); return cls.length ? el.tagName.toLowerCase() + '.' + cls.join('.') : cssPath(el); }
+/* :focus kurallarını bir sınıfa çevirip odaklanmayı taklit eder: odak hiç taşınmaz, pencerenin odakta olması gerekmez.
+   Tarayıcının varsayılan odak çerçevesi :where() ile en düşük öncelikte taklit edilir; sayfadaki her outline kuralı onu ezer. */
+function focusEmulation(doc) {
+  const win = doc.defaultView, rules = []; let unreadable = 0;
+  const walk = list => {
+    for (const r of list) {
+      if (r.cssRules && !r.selectorText) { if (!r.media || win.matchMedia(r.media.mediaText).matches) walk(r.cssRules); continue; }
+      if (r.selectorText && /:focus/.test(r.selectorText))
+        rules.push(r.selectorText.replace(/:focus-within/g, '.__a11yfw').replace(/:focus-visible|:focus(?![\w-])/g, '.__a11yf') + '{' + r.style.cssText + '}');
+    }
+  };
+  for (const sh of doc.styleSheets) { try { walk(sh.cssRules); } catch { unreadable++; } }
+  const ua = doc.createElement('style'); ua.textContent = ':where(.__a11yf){outline:auto 1px}';
+  const au = doc.createElement('style'); au.textContent = rules.join('\n');
+  doc.head.prepend(ua); doc.head.append(au);
+  return { unreadable, remove: () => { ua.remove(); au.remove(); } };
+}
+function l2Measure(doc) {
+  const win = doc.defaultView, res = { focus: [], obscured: [], mouseOnly: [], spacing: [], focusChecked: 0 };
+  const calm = doc.createElement('style'); calm.textContent = '*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}';
+  doc.head.appendChild(calm);
+  /* 2.4.7 odak görünürlüğü, 2.4.11 odağın örtülmemesi.
+     Stil dosyalarının hepsi okunabiliyorsa taklit; okunamayan (başka kökenden) varsa ve pencere odaktaysa gerçek odak;
+     ikisi de olmuyorsa bulgular "inceleme" olarak işaretlenir. */
+  const prev = document.activeElement;
+  const emu = focusEmulation(doc);
+  const real = emu.unreadable > 0 && document.hasFocus();
+  if (real) emu.remove();
+  res.focusMode = emu.unreadable === 0 ? 'emulated' : real ? 'real' : 'partial';
+  try {
+    const els = [...doc.querySelectorAll(FOCUSABLE)].filter(el => !el.disabled && el.tabIndex >= 0 && l2Visible(el, win)).slice(0, 80);
+    for (const el of els) {
+      const before = focusSnap(el, win), sel = cssPath(el), sg = focusSig(el), oh = el.outerHTML.slice(0, 120);
+      const anc = [];
+      if (real) {
+        doc.activeElement?.blur?.();
+        try { el.focus({ focusVisible: true }); } catch { el.focus(); }
+        if (doc.activeElement !== el || !doc.hasFocus()) continue;
+      } else {
+        el.classList.add('__a11yf');
+        for (let n = el.parentElement; n; n = n.parentElement) { n.classList.add('__a11yfw'); anc.push(n); }
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      res.focusChecked++;
+      const cs = win.getComputedStyle(el);
+      const ring = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
+      if (!ring && focusSnap(el, win) === before) res.focus.push({ sel, sig: sg, dark: luminance(bgInfo(el, win).color || [255, 255, 255]) < 0.18, html: oh });
+      const r = el.getBoundingClientRect(), W = win.innerWidth, H = win.innerHeight;
+      const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]];
+      const covered = pts.every(([x, y]) => {
+        if (x < 0 || y < 0 || x >= W || y >= H) return false;
+        const t = doc.elementFromPoint(x, y);
+        if (!t || el.contains(t) || t.contains(el)) return false;
+        for (let n = t; n && n.nodeType === 1; n = n.parentElement) { const pos = win.getComputedStyle(n).position; if (pos === 'fixed' || pos === 'sticky') return true; }
+        return false;
+      });
+      if (covered) res.obscured.push({ sel, html: oh });
+      if (!real) { el.classList.remove('__a11yf'); anc.forEach(n => { n.classList.remove('__a11yfw'); if (!n.classList.length) n.removeAttribute('class'); }); if (!el.classList.length) el.removeAttribute('class'); }
+    }
+  } finally {
+    if (!real) emu.remove();
+    if (real) {
+      doc.activeElement?.blur?.();
+      const fr = win.frameElement;
+      if (prev && prev !== fr && prev.isConnected && prev.offsetParent !== null) { try { prev.focus({ preventScroll: true }); } catch {} }
+      else if (document.activeElement === fr) fr.blur();
+    }
+    win.scrollTo(0, 0);
+  }
+  /* 2.1.1 fareyle çalışıp klavyeyle ulaşılamayan öğeler */
+  const NATIVE = 'a[href],button,input,select,textarea,summary,label,option,area[href],iframe,video,audio,[contenteditable]';
+  const CLICK = /^on(click|mousedown|mouseup|pointerdown|pointerup|touchstart|touchend)$/i;
+  for (const el of doc.body.querySelectorAll('*')) {
+    if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+    if (el.matches(NATIVE) || el.closest('a[href],button,label,summary') || el.tabIndex >= 0 || !l2Visible(el, win)) continue;
+    const onclick = [...el.attributes].some(a => CLICK.test(a.name));
+    const pointer = win.getComputedStyle(el).cursor === 'pointer' && (!el.parentElement || win.getComputedStyle(el.parentElement).cursor !== 'pointer');
+    if ((!onclick && !pointer) || el.querySelector(FOCUSABLE)) continue;
+    res.mouseOnly.push({ sel: cssPath(el), onclick, html: el.outerHTML.slice(0, 120), text: compactText(el.textContent, 60) });
+  }
+  res.mouseOnly = res.mouseOnly.filter((m, i, a) => !a.some((o, j) => j !== i && m.sel.startsWith(o.sel + ' > '))).slice(0, 15);
+  /* 1.4.12 metin aralığı: WCAG'ın tanımladığı değerler uygulanınca kırpılan metin */
+  const boxes = [];
+  for (const el of doc.body.querySelectorAll('*')) {
+    if (!hasDirectText(el) || !l2Visible(el, win)) continue;
+    for (let n = el, k = 0; n && n !== doc.body && k < 4; n = n.parentElement, k++) {
+      const cs = win.getComputedStyle(n);
+      if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) { if (!boxes.includes(n)) boxes.push(n); break; }
+    }
+  }
+  const pre = boxes.map(b => ({ sh: b.scrollHeight, ch: b.clientHeight, sw: b.scrollWidth, cw: b.clientWidth }));
+  const sp = doc.createElement('style');
+  sp.textContent = '*{line-height:1.5!important;letter-spacing:0.12em!important;word-spacing:0.16em!important}p{margin-bottom:2em!important}';
+  doc.head.appendChild(sp);
+  boxes.forEach((b, i) => {
+    const p0 = pre[i], v = b.scrollHeight > b.clientHeight + 1 && p0.sh <= p0.ch + 1, hz = b.scrollWidth > b.clientWidth + 1 && p0.sw <= p0.cw + 1;
+    if (!v && !hz) return;
+    const cs = win.getComputedStyle(b);
+    res.spacing.push({ sel: cssPath(b), dir: v ? 'dikey' : 'yatay', maxH: cs.maxHeight !== 'none', h: p0.ch, nowrap: cs.whiteSpace === 'nowrap', clamp: !!cs.webkitLineClamp && cs.webkitLineClamp !== 'none', text: compactText(b.textContent, 60) });
+  });
+  sp.remove(); calm.remove();
+  return res;
+}
+/* 1.4.10 yeniden akış: çalışma çerçevesi 320 CSS px'e daraltılıp ölçülür, sonra eski genişliğine döner */
+async function reflowMeasure(frame) {
+  const doc = frame.contentDocument, win = doc.defaultView, old = frame.style.width;
+  frame.style.width = '320px';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  try {
+    const vw = doc.documentElement.clientWidth, sw = doc.scrollingElement.scrollWidth, res = { vw, sw, items: [] };
+    if (sw <= vw + 1) return res;
+    const EXEMPT = 'table,pre,code,svg,canvas,video,iframe,math,[role=toolbar],[role=grid],[role=application]';
+    for (const el of doc.body.querySelectorAll('*')) {
+      if (res.items.length >= 10) break;
+      if ((el.closest('svg') && el.tagName.toLowerCase() !== 'svg') || !l2Visible(el, win)) continue;
+      const r = el.getBoundingClientRect(), right = r.right + win.scrollX, cs = win.getComputedStyle(el);
+      const textSpill = el.scrollWidth > el.clientWidth + 1 && cs.overflowX === 'visible' && [...el.childNodes].some(c => c.nodeType === 3 && /\S{18,}/.test(c.textContent));
+      if (right <= vw + 1 && !textSpill) continue;
+      const p = el.parentElement;
+      if (!textSpill && p && p !== doc.body && p.getBoundingClientRect().right + win.scrollX > vw + 1) continue;
+      res.items.push({ sel: cssPath(el), width: Math.round(r.width), exempt: !!el.closest(EXEMPT), media: /^(img|video|iframe|svg|canvas|embed|object)$/i.test(el.tagName), textSpill, html: el.outerHTML.slice(0, 100) });
+    }
+    return res;
+  } finally { frame.style.width = old; await new Promise(r => requestAnimationFrame(r)); }
+}
+/* Katman 2 ölçümlerini bulguya çevirir; otomatik düzeltmeyi bulgunun içinde taşır */
+function layer2Issues(l2, rf) {
+  const out = [];
+  if (l2?.focus?.length) {
+    const groups = new Map();
+    for (const f of l2.focus) { if (!groups.has(f.sig)) groups.set(f.sig, []); groups.get(f.sig).push(f); }
+    const partial = l2.focusMode === 'partial';
+    for (const [sg, list] of groups) out.push({
+      kind: 'focus', sev: partial ? 'review' : 'fail', wcag: '2.4.7', source: 'Tarayıcı testi', title: 'Klavye odağı görünmüyor',
+      selector: list[0].sel, nodes: list.map(x => x.sel), text: list.length > 1 ? `${list.length} öğe (${sg})` : list[0].html,
+      note: 'Öğeye klavyeyle gelindiğinde görünümünde hiçbir şey değişmiyor (outline, kenarlık, gölge, renk). Klavye kullanıcısı nerede olduğunu göremez.' + (partial ? ' Sayfanın bazı stil dosyaları başka bir sunucudan geldiği için okunamadı; odak stili orada olabilir, elle kontrol edin.' : ''),
+      autofix: [{ type: 'css', selector: sg + ':focus-visible', property: 'outline', value: `3px solid ${list[0].dark ? '#FFD43B' : '#1A5FB4'}` }, { type: 'css', selector: sg + ':focus-visible', property: 'outline-offset', value: '2px' }]
+    });
+  }
+  for (const o of l2?.obscured || []) out.push({ kind: 'obscured', sev: 'fail', wcag: '2.4.11', source: 'Tarayıcı testi', title: 'Odaklanan öğe sabit bir öğenin altında kalıyor', selector: o.sel, text: o.html,
+    note: 'Öğe odak aldığında tamamen sabit (fixed/sticky) bir başlık ya da şeridin arkasında kalıyor. Gövdeye scroll-padding-top eklemek genellikle çözer.' });
+  for (const m of l2?.mouseOnly || []) out.push({ kind: 'mouse', sev: m.onclick ? 'fail' : 'warn', wcag: '2.1.1', source: 'Tarayıcı testi', title: 'Fareyle çalışan öğeye klavyeyle ulaşılamıyor', selector: m.sel, text: m.text || m.html,
+    note: m.onclick ? 'Öğede tıklama olayı var ama klavyeyle odaklanamıyor. Gerçek bir <button> ya da <a> kullanın; olmuyorsa tabindex="0", uygun role ve Enter/Boşluk tuşu desteği ekleyin.'
+      : 'Fare imleci el işaretine dönüyor ama öğe klavyeyle odaklanamıyor. Tıklanabiliyorsa gerçek bir <button> ya da <a> olmalı.' });
+  for (const t of l2?.spacing || []) {
+    const fix = t.clamp || t.nowrap ? null : t.maxH ? [{ type: 'css', selector: t.sel, property: 'max-height', value: 'none' }]
+      : t.dir === 'dikey' ? [{ type: 'css', selector: t.sel, property: 'height', value: 'auto' }, { type: 'css', selector: t.sel, property: 'min-height', value: t.h + 'px' }] : null;
+    out.push({ kind: 'spacing', sev: 'fail', wcag: '1.4.12', source: 'Tarayıcı testi', title: 'Metin aralığı artınca metin kırpılıyor', selector: t.sel, text: t.text,
+      note: `Satır aralığı 1,5, harf aralığı 0,12 em, sözcük aralığı 0,16 em yapılınca metin kutuya ${t.dir} sığmıyor ve kesiliyor.${t.clamp || t.nowrap ? ' Metin bilerek kısaltılmış (tek satır ya da satır sınırı); tamamına ulaşmanın başka bir yolunu sunun.' : ''}`,
+      autofix: fix });
+  }
+  if (rf && rf.sw > rf.vw + 1) {
+    const items = rf.items.length ? rf.items : [];
+    const fixable = items.filter(i => !i.exempt);
+    if (!items.length) out.push({ kind: 'reflow', sev: 'fail', wcag: '1.4.10', source: 'Tarayıcı testi', title: '320 px genişlikte yatay kaydırma çıkıyor', selector: 'body', text: `${rf.sw} px içerik / ${rf.vw} px ekran`, note: 'Taşan öğe tek tek belirlenemedi.' });
+    for (const i of items) out.push({
+      kind: 'reflow', sev: i.exempt ? 'review' : 'fail', wcag: '1.4.10', source: 'Tarayıcı testi', title: i.textSpill ? 'Uzun sözcük 320 px ekranda taşıyor' : '320 px genişlikte öğe ekrandan taşıyor', selector: i.sel,
+      text: i.textSpill ? i.html : `${i.width} px genişlik · ${rf.vw} px ekran`,
+      note: i.exempt ? 'Tablo, kod ya da harita gibi iki boyutlu içerik; 1.4.10 bunlara istisna tanır. Gerçekten gerekli mi, kontrol edin.' : 'Ekran 320 CSS px (400 % yakınlaştırmaya denk) iken sayfa yana kayıyor; içeriği okumak için iki yönde kaydırmak gerekiyor.',
+      autofix: i.exempt ? null : i.textSpill ? [{ type: 'css', selector: i.sel, property: 'overflow-wrap', value: 'anywhere' }]
+        : i.media ? [{ type: 'css', selector: i.sel, property: 'max-width', value: '100%' }, { type: 'css', selector: i.sel, property: 'height', value: 'auto' }]
+        : [{ type: 'css', selector: i.sel, property: 'max-width', value: '100%' }, { type: 'css', selector: i.sel, property: 'box-sizing', value: 'border-box' }]
+    });
+    void fixable;
+  }
+  return out;
 }
 function axeIssues(res, doc, ruleIssues) {
   const ours = new Map();
@@ -997,9 +1210,16 @@ function axeIssues(res, doc, ruleIssues) {
 async function fullScan(doc, html) {
   const full = isFull(html);
   const r = scanDoc(doc, full);
-  const ax = await runAxe(html, full).catch(e => ({ error: String(e?.message || e) }));
+  const axP = runProbe(html, full, { axe: true, width: 1024 }).catch(e => ({ error: String(e?.message || e) }));
+  let l2m = null, rfm = null, l2err = '';
+  try { l2m = l2Measure(doc); } catch (e) { l2err = 'odak/klavye/metin aralığı: ' + (e?.message || e); }
+  try { const fr = doc.defaultView?.frameElement; if (fr) rfm = await reflowMeasure(fr); } catch (e) { l2err ||= 'yeniden akış: ' + (e?.message || e); }
+  const ax = await axP;
   if (ax.violations) { const extra = axeIssues(ax, doc, r.issues); r.axe = { version: ax.version, rules: ax.violations.length, added: extra.length }; r.issues.push(...extra); }
-  else r.axe = { error: ax.error || 'axe-core çalışmadı' };
+  else r.axe = { error: ax.axeError || ax.error || 'axe-core çalışmadı' };
+  const l2 = layer2Issues(l2m, rfm);
+  r.issues.push(...l2);
+  r.l2 = { ok: !!l2m && !!rfm, added: l2.length, focusChecked: l2m?.focusChecked || 0, error: l2err };
   return r;
 }
 
@@ -1035,7 +1255,9 @@ const AXE_AUTOFIX = {
 };
 function deterministicFixes(issues) {
   const axeFixes = issues.filter(i => i.kind === 'axe' && AXE_AUTOFIX[i.axeId]).flatMap(i => i.nodes.map(sel => ({ type: 'attr', selector: sel, ...AXE_AUTOFIX[i.axeId], confidence: 'high', source: 'Kural motoru (axe-core)' })));
-  return [...axeFixes, ...issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
+  const l2Fixes = issues.filter(i => i.autofix?.length).flatMap(i => i.autofix.map(f => ({ ...f, wcag: i.wcag, confidence: i.kind === 'focus' ? 'high' : 'medium', source: 'Tarayıcı testi',
+    reason: i.kind === 'focus' ? 'Klavye odağı için belirgin, 3:1 kontrastlı bir çerçeve; yalnızca klavyeyle gelindiğinde görünür.' : i.kind === 'spacing' ? 'Kutunun yüksekliği metne göre büyüyebilsin; artırılmış metin aralığında kesilmez.' : 'Öğe dar ekrana sığsın; yatay kaydırma kalksın.' })));
+  return [...axeFixes, ...l2Fixes, ...issues.filter(i => i.kind === 'contrast' && i.suggestion).map(i => ({
     type: 'css', selector: i.selector, property: i.suggestion.prop, value: i.suggestion.to, wcag: '1.4.3', confidence: 'high',
     reason: `${i.suggestion.from} → ${i.suggestion.to}: ${fmtRatio(i.ratio)} yerine ${fmtRatio(i.suggestion.ratio)} (gerekli ${i.required}:1). Ton korundu.`,
     source: 'Kural motoru'
@@ -1436,6 +1658,8 @@ async function runDetect(withClaude = true) {
     S.ruleScan = await fullScan(doc, S.html);
     S.ruleIssues = S.ruleScan.issues;
     const ax = S.ruleScan.axe;
+    const l2s = S.ruleScan.l2;
+    log(l2s.ok ? `Tarayıcı testleri: ${l2s.focusChecked} odaklanabilir öğe gezildi, 320 px yeniden akış ve metin aralığı ölçüldü; ${l2s.added} bulgu` : `Tarayıcı testleri tamamlanamadı (${l2s.error || 'bilinmeyen hata'})`, l2s.ok ? null : 'err');
     log(ax.error ? `axe-core çalışmadı (${ax.error}); yalnızca kural motoru kullanılıyor` : `axe-core ${ax.version}: ${ax.rules} kural ihlal edildi, ${ax.added} ek bulgu (kural motorunun bulduklarıyla çakışanlar elendi)`, ax.error ? 'err' : null);
   } else {
     S.ruleScan = null;
@@ -1443,7 +1667,7 @@ async function runDetect(withClaude = true) {
   }
   renderFindings();
   const t0 = tally(S.ruleIssues);
-  log(`Kural motoru${S.ruleScan?.axe?.version ? ' + axe-core' : ''}: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
+  log(`Kural motoru${S.ruleScan?.axe?.version ? ' + axe-core' : ''}${S.ruleScan?.l2?.ok ? ' + tarayıcı testleri' : ''}: ${t0.fail} ihlal, ${t0.warn} uyarı, ${t0.review} inceleme`);
   $('#claude-cta').hidden = !!sample;
   if (!withClaude || !sample) {
     if (!sample) log('Claude bu görünümde yok; yalnızca kural motoru bulguları kullanılıyor', 'err');

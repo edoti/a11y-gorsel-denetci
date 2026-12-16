@@ -85,6 +85,7 @@ Aynı `public/index.html` üç yerde de çalışır. Sayfa açıldığında önc
 | `a11y-denetci.html` | Tek kaynak dosya. claude.ai artifact'ı olarak yayınlanır. |
 | `scripts/build.mjs` | Kaynağı Cloudflare için tam bir HTML belgesine çevirir (`public/index.html`). |
 | `public/vendor/axe.min.js` | axe-core (MPL-2.0). Derleme sırasında `server/node_modules` içinden kopyalanır; Cloudflare Pages derleme yapmadığı için depoda da durur. Kural motorunun yanında, yalıtılmış bir çerçevede (`sandbox="allow-scripts"`, aynı köken yok) çalışır. Kontrastı kural motoru ölçtüğü için axe'ın kontrast kuralı kapalıdır; iki motorun aynı öğe için bulduğu sorunlar bir kez sayılır. |
+| Katman 2 (tarayıcı testleri) | Kaynak kodun işlendiği çerçevede ölçülür: klavye odağının görünürlüğü (2.4.7; `:focus` kuralları sınıfa çevrilerek taklit edilir, odak taşınmaz), odağın sabit öğelerin altında kalması (2.4.11), fareyle çalışıp klavyeyle ulaşılamayan öğeler (2.1.1), 320 px'te yatay kaydırma (1.4.10) ve WCAG metin aralığında kırpılan metin (1.4.12). Odak, yeniden akış ve metin aralığı için CSS düzeltmesi önerilir; doğrulama aynı testleri yeniden çalıştırır. |
 | `public/` | Cloudflare Pages'in yayınladığı klasör: `index.html`, `_headers` (güvenlik başlıkları), `favicon.svg`. |
 | `server/server.mjs` | Kendi sunucunuz için arka uç: statik site, `/api/capture` (Playwright), `/api/chat` (Ollama), `/api/health`. |
 | `Dockerfile`, `docker-compose.yml` | Coolify ya da Docker ile kurulum: uygulama + Ollama + modeli indiren tek seferlik servis. |
