@@ -1,0 +1,5135 @@
+{
+ "meta": {
+  "date": "2026-12-16T15:56:31.846Z",
+  "chromium": "158.0.8127.108",
+  "axe": "4.14.1",
+  "htmlcs": "2.5.1",
+  "denetciBuild": "4.14.1"
+ },
+ "el": {
+  "overall": {
+   "denetci": {
+    "fail": {
+     "tp": 9,
+     "fn": 3,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 9,
+     "fn": 3,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "denetci-oz": {
+    "fail": {
+     "tp": 9,
+     "fn": 3,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 9,
+     "fn": 3,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "axe": {
+    "fail": {
+     "tp": 1,
+     "fn": 11,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.08333333333333333,
+     "fpr": 0,
+     "precision": 1
+    },
+    "withWarnings": {
+     "tp": 1,
+     "fn": 11,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.08333333333333333,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "htmlcs": {
+    "fail": {
+     "tp": 0,
+     "fn": 12,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "withWarnings": {
+     "tp": 3,
+     "fn": 9,
+     "fp": 0,
+     "tn": 12,
+     "recall": 0.25,
+     "fpr": 0,
+     "precision": 1
+    }
+   }
+  },
+  "groups": {
+   "1.4.10": {
+    "denetci": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "1.4.11": {
+    "denetci": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "1.4.12": {
+    "denetci": {
+     "tp": 1,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0.5,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 1,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0.5,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "1.4.3": {
+    "denetci": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "2.1.1": {
+    "denetci": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "2.4.11": {
+    "denetci": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "2.4.7": {
+    "denetci": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 4,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 4,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 3,
+     "fp": 0,
+     "tn": 4,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 3,
+     "fp": 0,
+     "tn": 4,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   }
+  }
+ },
+ "act": {
+  "overall": {
+   "denetci": {
+    "fail": {
+     "tp": 94,
+     "fn": 19,
+     "fp": 24,
+     "tn": 200,
+     "recall": 0.831858407079646,
+     "fpr": 0.10714285714285714,
+     "precision": 0.7966101694915254
+    },
+    "withWarnings": {
+     "tp": 97,
+     "fn": 16,
+     "fp": 26,
+     "tn": 198,
+     "recall": 0.8584070796460177,
+     "fpr": 0.11607142857142858,
+     "precision": 0.7886178861788617
+    }
+   },
+   "denetci-oz": {
+    "fail": {
+     "tp": 33,
+     "fn": 80,
+     "fp": 20,
+     "tn": 204,
+     "recall": 0.2920353982300885,
+     "fpr": 0.08928571428571429,
+     "precision": 0.6226415094339622
+    },
+    "withWarnings": {
+     "tp": 36,
+     "fn": 77,
+     "fp": 22,
+     "tn": 202,
+     "recall": 0.3185840707964602,
+     "fpr": 0.09821428571428571,
+     "precision": 0.6206896551724138
+    }
+   },
+   "axe": {
+    "fail": {
+     "tp": 99,
+     "fn": 14,
+     "fp": 4,
+     "tn": 220,
+     "recall": 0.8761061946902655,
+     "fpr": 0.017857142857142856,
+     "precision": 0.9611650485436893
+    },
+    "withWarnings": {
+     "tp": 102,
+     "fn": 11,
+     "fp": 10,
+     "tn": 214,
+     "recall": 0.9026548672566371,
+     "fpr": 0.044642857142857144,
+     "precision": 0.9107142857142857
+    }
+   },
+   "htmlcs": {
+    "fail": {
+     "tp": 34,
+     "fn": 79,
+     "fp": 25,
+     "tn": 199,
+     "recall": 0.3008849557522124,
+     "fpr": 0.11160714285714286,
+     "precision": 0.576271186440678
+    },
+    "withWarnings": {
+     "tp": 42,
+     "fn": 71,
+     "fp": 34,
+     "tn": 190,
+     "recall": 0.37168141592920356,
+     "fpr": 0.15178571428571427,
+     "precision": 0.5526315789473685
+    }
+   }
+  },
+  "groups": {
+   "0ssw9k Scrollable content can be reached with sequentia (2.1.1, 2.1.3)": {
+    "denetci": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 10,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 10,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 10,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 2,
+     "fp": 0,
+     "tn": 10,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "23a2a8 Image has non-empty accessible name (1.1.1)": {
+    "denetci": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 6,
+     "tn": 7,
+     "recall": 1,
+     "fpr": 0.46153846153846156,
+     "precision": 0.45454545454545453
+    },
+    "denetci-oz": {
+     "tp": 3,
+     "fn": 2,
+     "fp": 6,
+     "tn": 7,
+     "recall": 0.6,
+     "fpr": 0.46153846153846156,
+     "precision": 0.3333333333333333
+    },
+    "axe": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 0,
+     "tn": 13,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 2,
+     "fp": 4,
+     "tn": 9,
+     "recall": 0.6,
+     "fpr": 0.3076923076923077,
+     "precision": 0.42857142857142855
+    }
+   },
+   "24afc2 Important letter spacing in style attributes is  (1.4.12)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 14,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 14,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 14,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 14,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "2779a5 HTML page has non-empty title (2.4.2)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 4,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 4,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 4,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 1,
+     "tn": 3,
+     "recall": 1,
+     "fpr": 0.25,
+     "precision": 0.8
+    }
+   },
+   "59796f Image button has non-empty accessible name (1.1.1, 4.1.2)": {
+    "denetci": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 4,
+     "tn": 5,
+     "recall": 1,
+     "fpr": 0.4444444444444444,
+     "precision": 0.42857142857142855
+    },
+    "denetci-oz": {
+     "tp": 2,
+     "fn": 1,
+     "fp": 4,
+     "tn": 5,
+     "recall": 0.6666666666666666,
+     "fpr": 0.4444444444444444,
+     "precision": 0.3333333333333333
+    },
+    "axe": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 9,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 0,
+     "fp": 4,
+     "tn": 5,
+     "recall": 1,
+     "fpr": 0.4444444444444444,
+     "precision": 0.42857142857142855
+    }
+   },
+   "59br37 Zoomed text node is not clipped with CSS overflo (1.4.4)": {
+    "denetci": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "6cfa84 Element with aria-hidden has no content in seque (4.1.2)": {
+    "denetci": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 1,
+     "tn": 7,
+     "recall": 1,
+     "fpr": 0.125,
+     "precision": 0.8333333333333334
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 8,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 1,
+     "tn": 7,
+     "recall": 1,
+     "fpr": 0.125,
+     "precision": 0.8333333333333334
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 5,
+     "fp": 0,
+     "tn": 8,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "78fd32 Important line height in style attributes is wid (1.4.12)": {
+    "denetci": {
+     "tp": 6,
+     "fn": 0,
+     "fp": 0,
+     "tn": 17,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 6,
+     "fp": 0,
+     "tn": 17,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 6,
+     "fn": 0,
+     "fp": 0,
+     "tn": 17,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 6,
+     "fp": 0,
+     "tn": 17,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "7d6734 SVG element with explicit role has non-empty acc (1.1.1)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 6,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 6,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 6,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 6,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "97a4e1 Button has non-empty accessible name (4.1.2)": {
+    "denetci": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 1,
+     "tn": 11,
+     "recall": 1,
+     "fpr": 0.08333333333333333,
+     "precision": 0.8333333333333334
+    },
+    "denetci-oz": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 1,
+     "tn": 11,
+     "recall": 1,
+     "fpr": 0.08333333333333333,
+     "precision": 0.8333333333333334
+    },
+    "axe": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 0,
+     "tn": 12,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 5,
+     "fn": 0,
+     "fp": 3,
+     "tn": 9,
+     "recall": 1,
+     "fpr": 0.25,
+     "precision": 0.625
+    }
+   },
+   "9e45ec Important word spacing in style attributes is wi (1.4.12)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 14,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 14,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 14,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 14,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "afw4f7 Text has minimum contrast (1.4.3)": {
+    "denetci": {
+     "tp": 6,
+     "fn": 4,
+     "fp": 6,
+     "tn": 16,
+     "recall": 0.6,
+     "fpr": 0.2727272727272727,
+     "precision": 0.5
+    },
+    "denetci-oz": {
+     "tp": 6,
+     "fn": 4,
+     "fp": 6,
+     "tn": 16,
+     "recall": 0.6,
+     "fpr": 0.2727272727272727,
+     "precision": 0.5
+    },
+    "axe": {
+     "tp": 7,
+     "fn": 3,
+     "fp": 0,
+     "tn": 22,
+     "recall": 0.7,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 4,
+     "fn": 6,
+     "fp": 6,
+     "tn": 16,
+     "recall": 0.4,
+     "fpr": 0.2727272727272727,
+     "precision": 0.4
+    }
+   },
+   "akn7bn Iframe with interactive elements is not excluded (2.1.1)": {
+    "denetci": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "b4f0c3 Meta viewport allows for zoom (1.4.4)": {
+    "denetci": {
+     "tp": 7,
+     "fn": 0,
+     "fp": 0,
+     "tn": 9,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 7,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 7,
+     "fn": 0,
+     "fp": 0,
+     "tn": 9,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 7,
+     "fp": 0,
+     "tn": 9,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "b5c3f8 HTML page has lang attribute (3.1.1)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 1,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 3,
+     "fn": 1,
+     "fp": 0,
+     "tn": 1,
+     "recall": 0.75,
+     "fpr": 0,
+     "precision": 1
+    }
+   },
+   "bf051a HTML page `lang` attribute has valid language ta (3.1.1)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 2,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 2,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 1,
+     "fn": 3,
+     "fp": 1,
+     "tn": 1,
+     "recall": 0.25,
+     "fpr": 0.5,
+     "precision": 0.5
+    }
+   },
+   "c487ae Link has non-empty accessible name (4.1.2, 2.4.4, 2.4.9)": {
+    "denetci": {
+     "tp": 11,
+     "fn": 0,
+     "fp": 4,
+     "tn": 11,
+     "recall": 1,
+     "fpr": 0.26666666666666666,
+     "precision": 0.7333333333333333
+    },
+    "denetci-oz": {
+     "tp": 10,
+     "fn": 1,
+     "fp": 3,
+     "tn": 12,
+     "recall": 0.9090909090909091,
+     "fpr": 0.2,
+     "precision": 0.7692307692307693
+    },
+    "axe": {
+     "tp": 11,
+     "fn": 0,
+     "fp": 1,
+     "tn": 14,
+     "recall": 1,
+     "fpr": 0.06666666666666667,
+     "precision": 0.9166666666666666
+    },
+    "htmlcs": {
+     "tp": 2,
+     "fn": 9,
+     "fp": 1,
+     "tn": 14,
+     "recall": 0.18181818181818182,
+     "fpr": 0.06666666666666667,
+     "precision": 0.6666666666666666
+    }
+   },
+   "cae760 Iframe element has non-empty accessible name (4.1.2)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 7,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 4,
+     "fn": 0,
+     "fp": 0,
+     "tn": 7,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 7,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "de46e4 Element with lang attribute has valid language t (3.1.2)": {
+    "denetci": {
+     "tp": 9,
+     "fn": 0,
+     "fp": 0,
+     "tn": 10,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 9,
+     "fp": 0,
+     "tn": 10,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 9,
+     "fn": 0,
+     "fp": 0,
+     "tn": 10,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 2,
+     "fn": 7,
+     "fp": 2,
+     "tn": 8,
+     "recall": 0.2222222222222222,
+     "fpr": 0.2,
+     "precision": 0.5
+    }
+   },
+   "e086e5 Form field has non-empty accessible name (4.1.2)": {
+    "denetci": {
+     "tp": 4,
+     "fn": 5,
+     "fp": 2,
+     "tn": 11,
+     "recall": 0.4444444444444444,
+     "fpr": 0.15384615384615385,
+     "precision": 0.6666666666666666
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 9,
+     "fp": 0,
+     "tn": 13,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 9,
+     "fn": 0,
+     "fp": 2,
+     "tn": 11,
+     "recall": 1,
+     "fpr": 0.15384615384615385,
+     "precision": 0.8181818181818182
+    },
+    "htmlcs": {
+     "tp": 5,
+     "fn": 4,
+     "fp": 2,
+     "tn": 11,
+     "recall": 0.5555555555555556,
+     "fpr": 0.15384615384615385,
+     "precision": 0.7142857142857143
+    }
+   },
+   "e88epe Image not in the accessibility tree is decorativ (1.1.1)": {
+    "denetci": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 13,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "denetci-oz": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 13,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 13,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 4,
+     "fp": 0,
+     "tn": 13,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   },
+   "m6b1q3 Menuitem has non-empty accessible name (4.1.2)": {
+    "denetci": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 6,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 6,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 0,
+     "tn": 6,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "htmlcs": {
+     "tp": 2,
+     "fn": 0,
+     "fp": 1,
+     "tn": 5,
+     "recall": 1,
+     "fpr": 0.16666666666666666,
+     "precision": 0.6666666666666666
+    }
+   },
+   "oj04fd Element in sequential focus order has visible fo (2.4.7)": {
+    "denetci": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "denetci-oz": {
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "recall": 1,
+     "fpr": 0,
+     "precision": 1
+    },
+    "axe": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 3,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    },
+    "htmlcs": {
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "tn": 3,
+     "recall": 0,
+     "fpr": 0,
+     "precision": 0
+    }
+   }
+  }
+ },
+ "actSkipped": 23,
+ "govuk": {
+  "n": 142,
+  "measured": {
+   "denetci": {
+    "error": 33,
+    "errorOrWarning": 45
+   },
+   "denetci-oz": {
+    "error": 21,
+    "errorOrWarning": 25
+   },
+   "axe": {
+    "error": 25,
+    "errorOrWarning": 42
+   },
+   "htmlcs": {
+    "error": 38,
+    "errorOrWarning": 58
+   }
+  },
+  "published": {
+   "wave": {
+    "error": 25,
+    "errorOrWarning": 45
+   },
+   "google": {
+    "error": 23,
+    "errorOrWarning": 24
+   },
+   "axe": {
+    "error": 41,
+    "errorOrWarning": 41
+   },
+   "codesniffer": {
+    "error": 29,
+    "errorOrWarning": 30
+   },
+   "siteimprove": {
+    "error": 41,
+    "errorOrWarning": 41
+   },
+   "tenon": {
+    "error": 46,
+    "errorOrWarning": 48
+   }
+  },
+  "rows": [
+   {
+    "id": "buttons-empty-alt-attribute-on-image-button",
+    "title": "Empty alt attribute on image button",
+    "cat": "Buttons",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "buttons-empty-button",
+    "title": "Empty button",
+    "cat": "Buttons",
+    "published": {
+     "google": "error",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "identified"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "buttons-image-button-has-no-alt-attribute",
+    "title": "Image button has no alt attribute",
+    "cat": "Buttons",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "buttons-uninformative-alt-attribute-value-on-image-button",
+    "title": "Uninformative alt attribute value on image button",
+    "cat": "Buttons",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-colour-alone-is-used-to-convey-content",
+    "title": "Colour alone is used to convey content",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-focus-not-visible",
+    "title": "Focus not visible",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-large-text-does-not-have-a-contrast-ratio-of-at-least-31-so-does-not-meet-aa",
+    "title": "Large text does not have a contrast ratio of at least 3:1 so does not meet AA",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "error_paid",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-large-text-does-not-have-a-contrast-ratio-of-at-least-45-1-so-does-not-meet-aaa",
+    "title": "Large text does not have a contrast ratio of at least 4.5:1 so does not meet AAA",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "error_paid",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-small-text-does-not-have-a-contrast-ratio-of-at-least-45-1-so-does-not-meet-aa",
+    "title": "Small text does not have a contrast ratio of at least 4.5:1 so does not meet AA",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "error_paid",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "colour-and-contrast-small-text-does-not-have-a-contrast-ratio-of-at-least-71-so-does-not-meet-aaa",
+    "title": "Small text does not have a contrast ratio of at least 7:1 so does not meet AAA",
+    "cat": "Colour and Contrast",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "error_paid",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "content-content-identified-by-location",
+    "title": "Content identified by location",
+    "cat": "Content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "content-content-is-not-in-correct-reading-order-in-source-code",
+    "title": "Content is not in correct reading order in source code",
+    "cat": "Content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "content-content-is-not-organised-into-well-defined-groups-or-chunks-using-headings,-lists,-and-other-visual-mechanisms",
+    "title": "Content is not organised into well-defined groups or chunks, using headings, lists, and other visual mechanisms",
+    "cat": "Content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "content-first-instance-of-abbreviation-not-expanded",
+    "title": "First instance of abbreviation not expanded",
+    "cat": "Content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error_paid",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "content-plain-language-is-not-used",
+    "title": "Plain language is not used",
+    "cat": "Content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error_paid",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "css-content-is-not-readable-and-functional-when-text-is-increased",
+    "title": "Content is not readable and functional when text is increased",
+    "cat": "CSS",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "css-displaynone-used-to-visually-hide-content-when-it-should-be-available-to-screenreader",
+    "title": "display:none used to visually hide content when it should be available to screenreader",
+    "cat": "CSS",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "css-non-decorative-content-inserted-using-css",
+    "title": "Non-decorative content inserted using CSS",
+    "cat": "CSS",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "css-page-zoom-boxes-that-dont-expand-with-the-text",
+    "title": "Page zoom - boxes that don't expand with the text",
+    "cat": "CSS",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "css-visibilityhidden-used-to-visually-hide-content-when-it-should-be-available-to-screenreader",
+    "title": "visibility:hidden used to visually hide content when it should be available to screenreader",
+    "cat": "CSS",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "forms-empty-label-found",
+    "title": "Empty label found",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-empty-legend",
+    "title": "Empty legend",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "identified"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-error-messages-no-suggestion-for-corrections-given-e.g.-required-format",
+    "title": "Error messages - no suggestion for corrections given, e.g. required format",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-errors-are-not-identified",
+    "title": "Errors are not identified",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-errors-identified-by-colour-only",
+    "title": "Errors identified by colour only",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-errors-identified-with-a-poor-colour-contrast",
+    "title": "Errors identified with a poor colour contrast",
+    "cat": "Forms",
+    "published": {
+     "google": "warning",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-field-hint-not-associated-with-input",
+    "title": "Field hint not associated with input",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-fieldset-without-a-legend",
+    "title": "Fieldset without a legend",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-form-control-that-changes-context-without-warning",
+    "title": "Form control that changes context without warning",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-form-element-has-no-label",
+    "title": "Form element has no label",
+    "cat": "Forms",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-group-of-check-boxes-not-enclosed-in-a-fieldset",
+    "title": "Group of check boxes not enclosed in a fieldset",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "error"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-group-of-radio-buttons-not-enclosed-in-a-fieldset",
+    "title": "Group of radio buttons not enclosed in a fieldset",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-label-element-with-for-attribute-but-not-matching-id=-attribute-of-form-control",
+    "title": "Label element with for= attribute but not matching id= attribute of form control",
+    "cat": "Forms",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-labels-missing-when-they-would-look-clumsy-for-some-form-controls",
+    "title": "Labels missing when they would look clumsy for some form controls",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-left-aligned-form-labels-with-too-much-white-space",
+    "title": "Left aligned form labels with too much white space",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-missing-labels-in-checkboxes",
+    "title": "Missing labels in checkboxes",
+    "cat": "Forms",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-non-unique-field-label-found",
+    "title": "Non-unique field label found",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-placeholder-no-label",
+    "title": "Placeholder no label",
+    "cat": "Forms",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "forms-two-unique-labels-but-identical-for=-attributes",
+    "title": "Two unique labels, but identical for= attributes",
+    "cat": "Forms",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "error",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "error"
+   },
+   {
+    "id": "frames-iframe-is-missing-a-title-attribute",
+    "title": "iframe is missing a title attribute",
+    "cat": "Frames",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "frames-iframe-title-attribute-does-not-describe-the-content-or-purpose-of-the-iframe",
+    "title": "iframe title attribute does not describe the content or purpose of the iframe",
+    "cat": "Frames",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "headings-empty-heading",
+    "title": "Empty heading",
+    "cat": "Headings",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "warning",
+     "siteimprove": "error",
+     "fae": "warning",
+     "aslint": "error"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "error"
+   },
+   {
+    "id": "headings-headings-not-structured-in-a-hierarchical-manner",
+    "title": "Headings not structured in a hierarchical manner",
+    "cat": "Headings",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "headings-missing-h1",
+    "title": "Missing H1",
+    "cat": "Headings",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "warning",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "headings-text-formatting-used-instead-of-an-actual-heading",
+    "title": "Text formatting used instead of an actual heading",
+    "cat": "Headings",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "html-article-element-used-to-mark-up-an-element-thats-not-an-article-blog-post-etc.",
+    "title": "Article element used to mark-up an element that's not an article/blog post etc.",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "html-deprecated-center-element",
+    "title": "Deprecated center element",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "html-deprecated-font-element",
+    "title": "Deprecated font element",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "html-duplicate-id",
+    "title": "Duplicate id",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "html-empty-paragraph",
+    "title": "Empty paragraph",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "identified"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "html-inline-style-adds-colour",
+    "title": "Inline style adds colour",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "html-invalid-aria-role-names",
+    "title": "Invalid ARIA role names",
+    "cat": "HTML",
+    "published": {
+     "google": "error",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "warning",
+    "axe": "error",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "html-object-not-embedded-accessibly-wmode-parameter-not-set-to-window",
+    "title": "Object not embedded accessibly - wmode parameter not set to window",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "html-pre-element-without-code-element-inside-it",
+    "title": "PRE element without CODE element inside it",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "html-spacer-image-found",
+    "title": "Spacer image found",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "identified",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "html-start-and-close-tags-dont-match",
+    "title": "Start and close tags don't match",
+    "cat": "HTML",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-a-distraction-is-present-an-animated-gif",
+    "title": "A distraction is present, an animated gif",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-background-image-that-conveys-information-does-not-have-a-text-alternative",
+    "title": "Background image that conveys information does not have a text alternative",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "manual"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "images-image-alt-attribute-contains-image-file-name",
+    "title": "Image alt attribute contains image file name",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "manual",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-image-has-alt-and-title-that-are-different",
+    "title": "Image has alt and title that are different",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-image-has-empty-alt-and-non-empty-title",
+    "title": "Image has empty alt and non-empty title",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "images-image-that-conveys-information-has-an-empty-alt-attribute",
+    "title": "Image that conveys information has an empty alt attribute",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "manual",
+     "siteimprove": "manual",
+     "fae": "manual",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "images-image-that-conveys-information-has-inappropriate-alt-text",
+    "title": "Image that conveys information has inappropriate alt text",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "manual",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-image-with-no-alt-attribute",
+    "title": "Image with no alt attribute",
+    "cat": "Images",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "images-image-with-partial-text-alternative",
+    "title": "Image with partial text alternative",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "manual",
+     "eiii": "notfound",
+     "nu": "manual",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "manual"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "images-image-with-presentation-role-has-non-empty-alt",
+    "title": "Image with presentation role has non-empty alt",
+    "cat": "Images",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-accesskey-attribute-used",
+    "title": "Accesskey attribute used",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-alert-shows-for-a-short-time",
+    "title": "Alert shows for a short time",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-concertina-items-dont-get-keyboard-focus",
+    "title": "Concertina items don't get keyboard focus",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-dropdown-navigation-only-the-top-level-items-receive-focus",
+    "title": "Dropdown navigation - only the top level items receive focus",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-fake-button-is-not-keyboard-accessible",
+    "title": "Fake button is not keyboard accessible",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "warning",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-focus-order-in-wrong-order",
+    "title": "Focus order in wrong order",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "keyboard-access-keyboard-focus-assigned-to-a-non-focusable-element-using-tabindex0",
+    "title": "Keyboard focus assigned to a non focusable element using tabindex=0",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-keyboard-focus-is-not-indicated-visually",
+    "title": "Keyboard focus is not indicated visually",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "manual",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-keyboard-trap",
+    "title": "Keyboard trap",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-lightbox-close-button-doesnt-receive-focus",
+    "title": "Lightbox - close button doesn't receive focus",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "keyboard-access-lightbox-esc-key-doesnt-close-the-lightbox",
+    "title": "Lightbox - ESC key doesn't close the lightbox",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "keyboard-access-lightbox-focus-is-not-moved-immediately-to-lightbox",
+    "title": "Lightbox - focus is not moved immediately to lightbox",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "keyboard-access-lightbox-focus-is-not-retained-within-the-lightbox",
+    "title": "Lightbox - focus is not retained within the lightbox",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "keyboard-access-link-with-a-rolebutton-does-not-work-with-space-bar",
+    "title": "Link with a role=button does not work with space bar",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "manual",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-tabindex-greater-than-0",
+    "title": "Tabindex greater than 0",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "error",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "keyboard-access-tooltips-dont-receive-keyboard-focus",
+    "title": "Tooltips don't receive keyboard focus",
+    "cat": "Keyboard Access",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-html-element-has-an-empty-lang-attribute",
+    "title": "html element has an empty lang attribute",
+    "cat": "Language of content",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-html-element-has-an-invalid-value-in-the-lang-attribute",
+    "title": "html element has an invalid value in the lang attribute",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-html-element-has-lang-attribute-set-to-wrong-language",
+    "title": "html element has lang attribute set to wrong language",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-html-element-is-missing-a-lang-attribute",
+    "title": "html element is missing a lang attribute",
+    "cat": "Language of content",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-lang-attribute-not-used-to-identify-change-of-language",
+    "title": "lang attribute not used to identify change of language",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-lang-attribute-used-to-identify-change-of-language-but-with-invalid-value",
+    "title": "lang attribute used to identify change of language, but with invalid value",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-lang-attribute-used-to-identify-change-of-language-but-with-wrong-language",
+    "title": "lang attribute used to identify change of language, but with wrong language",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-text-language-changed-without-required-change-in-direction",
+    "title": "Text language changed without required change in direction",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "language-of-content-text-language-is-in-the-wrong-direction",
+    "title": "Text language is in the wrong direction",
+    "cat": "Language of content",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-adjacent-links-going-to-the-same-destination",
+    "title": "Adjacent links going to the same destination",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-blank-link-text",
+    "title": "Blank link text",
+    "cat": "Links",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "links-identifying-links-by-colour-alone",
+    "title": "Identifying links by colour alone",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "links-image-link-alt-text-repeats-text-in-the-link",
+    "title": "Image link alt text repeats text in the link",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-image-link-with-no-alternative-text",
+    "title": "Image link with no alternative text",
+    "cat": "Links",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "error",
+    "denetci-oz": "error",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "links-link-contains-only-a-full-stop",
+    "title": "Link contains only a full stop",
+    "cat": "Links",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-launches-new-window-with-no-warning",
+    "title": "Link launches new window with no warning",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "error_paid",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-not-clearly-identifiable-and-distinguishable-from-surrounding-text",
+    "title": "Link not clearly identifiable and distinguishable from surrounding text",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-text-does-not-make-sense-out-of-context",
+    "title": "Link text does not make sense out of context",
+    "cat": "Links",
+    "published": {
+     "google": "error",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-text-with-identical-title",
+    "title": "Link text with identical title",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-to-,-invalid-hypertext-reference",
+    "title": "Link to #, invalid hypertext reference",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-to-a-multimedia-file-no-transcript",
+    "title": "Link to a multimedia file, no transcript",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-to-an-image-no-text-alternative",
+    "title": "Link to an image, no text alternative",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-to-javascript-invalid-hypertext-reference",
+    "title": "Link to javascript, invalid hypertext reference",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "manual"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-link-to-pdf-does-not-include-information-on-file-format-and-file-size",
+    "title": "Link to PDF does not include information on file format and file size",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-links-not-separated-by-printable-characters",
+    "title": "Links not separated by printable characters",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-links-to-a-sound-file-no-transcript",
+    "title": "Links to a sound file, no transcript",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-links-with-the-same-text-go-to-different-pages",
+    "title": "Links with the same text go to different pages",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "warning",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-non-specific-link-text",
+    "title": "Non-specific link text",
+    "cat": "Links",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "manual",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "links-uninformative-link-text",
+    "title": "Uninformative link text",
+    "cat": "Links",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "lists-dt-or-dd-elements-that-are-not-contained-within-a-dl-element",
+    "title": "DT or DD elements that are not contained within a DL element",
+    "cat": "Lists",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "lists-improperly-nested-lists",
+    "title": "Improperly nested lists",
+    "cat": "Lists",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "lists-li-element-with-no-parent",
+    "title": "LI element with no parent",
+    "cat": "Lists",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "lists-list-not-marked-up-as-a-list",
+    "title": "List not marked up as a list",
+    "cat": "Lists",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "multimedia-embedded-audio-file-is-missing-text-alternative",
+    "title": "Embedded audio file is missing text alternative",
+    "cat": "Multimedia",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "manual",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "multimedia-embedded-video-file-is-missing-text-alternative",
+    "title": "Embedded video file is missing text alternative",
+    "cat": "Multimedia",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "manual",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "manual",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "multimedia-flashing-content-doesnt-have-warning",
+    "title": "Flashing content doesn't have warning",
+    "cat": "Multimedia",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "warning",
+    "axe": "warning",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "navigation-inadequately-sized-clickable-targets-found",
+    "title": "Inadequately-sized clickable targets found",
+    "cat": "Navigation",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "page-layout-wide-page-forces-users-to-scroll-horizontally",
+    "title": "Wide page forces users to scroll horizontally",
+    "cat": "Page Layout",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "page-title-empty-page-title",
+    "title": "Empty page title",
+    "cat": "Page Title",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "notfound",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "page-title-inappropriate-page-title",
+    "title": "Inappropriate page title",
+    "cat": "Page Title",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "manual",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "page-title-missing-page-title",
+    "title": "Missing page title",
+    "cat": "Page Title",
+    "published": {
+     "google": "error",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "tables-table-has-an-empty-table-header",
+    "title": "Table has an empty table header",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-has-no-scope-attributes",
+    "title": "Table has no scope attributes",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-has-no-table-headings",
+    "title": "Table has no table headings",
+    "cat": "Tables",
+    "published": {
+     "google": "error",
+     "asqatasun": "manual",
+     "tenon": "warning",
+     "wave": "manual",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "manual",
+     "achecker": "manual",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "error",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-is-missing-a-caption",
+    "title": "Table is missing a caption",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "manual",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "error",
+     "fae": "warning",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "tables-table-nested-within-table-header",
+    "title": "Table nested within table header",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-nested-within-table",
+    "title": "Table nested within table",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "tables-table-that-only-has-th-elements-in-it",
+    "title": "Table that only has TH elements in it",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "warning",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "warning",
+    "htmlcs": "warning"
+   },
+   {
+    "id": "tables-table-used-for-layout",
+    "title": "Table used for layout",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "warning",
+     "wave": "identified",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "identified",
+     "achecker": "manual",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "tables-table-with-column-headers-and-double-row-headers",
+    "title": "Table with column headers and double row headers",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "manual",
+     "tenon": "notfound",
+     "wave": "manual",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "manual",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-with-inconsistent-numbers-of-columns-in-rows",
+    "title": "Table with inconsistent numbers of columns in rows",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "manual",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "error",
+     "siteimprove": "manual",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "warning",
+    "denetci-oz": "warning",
+    "axe": "notfound",
+    "htmlcs": "error"
+   },
+   {
+    "id": "tables-table-with-some-empty-cells",
+    "title": "Table with some empty cells",
+    "cat": "Tables",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-all-caps-text-found",
+    "title": "All caps text found",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-blink-element-found",
+    "title": "Blink element found",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "error",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "notfound",
+     "fae": "manual",
+     "aslint": "warning"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "error"
+   },
+   {
+    "id": "typography-inadequate-line-height-used",
+    "title": "Inadequate line height used",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-italics-used-on-long-sections-of-text",
+    "title": "Italics used on long sections of text",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "warning"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-justified-text-found",
+    "title": "Justified text found",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "error",
+     "wave": "warning",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-long-lines-of-text",
+    "title": "Long lines of text",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "notfound",
+     "sortsite": "notfound",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "notfound"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-marquee-element-found",
+    "title": "Marquee element found",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "error",
+     "tenon": "error",
+     "wave": "error",
+     "sortsite": "error",
+     "axe": "error",
+     "codesniffer": "notfound",
+     "achecker": "error",
+     "eiii": "error",
+     "nu": "error",
+     "siteimprove": "error",
+     "fae": "error",
+     "aslint": "notfound"
+    },
+    "denetci": "error",
+    "denetci-oz": "notfound",
+    "axe": "error",
+    "htmlcs": "notfound"
+   },
+   {
+    "id": "typography-very-small-text-found",
+    "title": "Very small text found",
+    "cat": "Typography",
+    "published": {
+     "google": "notfound",
+     "asqatasun": "notfound",
+     "tenon": "notfound",
+     "wave": "warning",
+     "sortsite": "error",
+     "axe": "notfound",
+     "codesniffer": "notfound",
+     "achecker": "notfound",
+     "eiii": "notfound",
+     "nu": "notfound",
+     "siteimprove": "notfound",
+     "fae": "notfound",
+     "aslint": "error"
+    },
+    "denetci": "notfound",
+    "denetci-oz": "notfound",
+    "axe": "notfound",
+    "htmlcs": "notfound"
+   }
+  ],
+  "onlyDenetci": [
+   "Content is not readable and functional when text is increased",
+   "Image with partial text alternative",
+   "Fake button is not keyboard accessible",
+   "Keyboard focus is not indicated visually"
+  ]
+ },
+ "fix": {
+  "pages": 31,
+  "verifiable": 28,
+  "fixed": 27,
+  "partial": 0,
+  "regressions": 0,
+  "list": [
+   {
+    "set": "el",
+    "id": "focus-outline-none-link",
+    "target": [
+     "2.4.7"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "focus-outline-zero-button",
+    "target": [
+     "2.4.7"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "focus-outline-none-input",
+    "target": [
+     "2.4.7"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "reflow-fixed-width",
+    "target": [
+     "1.4.10"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "reflow-long-url",
+    "target": [
+     "1.4.10"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "spacing-fixed-height",
+    "target": [
+     "1.4.12"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "el",
+    "id": "contrast-overlay",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "0ssw9k · Failed Example 1",
+    "target": [
+     "2.1.1"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "0ssw9k · Failed Example 2",
+    "target": [
+     "2.1.1"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "59br37 · Failed Example 2",
+    "status": "doğrulanamadı",
+    "reg": []
+   },
+   {
+    "set": "act",
+    "id": "59br37 · Failed Example 4",
+    "status": "doğrulanamadı",
+    "reg": []
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 1",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 10",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 4",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 5",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [
+     "1.4.3"
+    ],
+    "reg": [],
+    "status": "kaldı"
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 8",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "afw4f7 · Failed Example 9",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "act",
+    "id": "oj04fd · Failed Example 1",
+    "target": [
+     "2.4.7"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "colour-and-contrast-large-text-does-not-have-a-contrast-ratio-of-at-least-31-so-does-not-meet-aa",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "colour-and-contrast-large-text-does-not-have-a-contrast-ratio-of-at-least-45-1-so-does-not-meet-aaa",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "colour-and-contrast-small-text-does-not-have-a-contrast-ratio-of-at-least-45-1-so-does-not-meet-aa",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "colour-and-contrast-small-text-does-not-have-a-contrast-ratio-of-at-least-71-so-does-not-meet-aaa",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "css-content-is-not-readable-and-functional-when-text-is-increased",
+    "target": [
+     "1.4.12"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "css-page-zoom-boxes-that-dont-expand-with-the-text",
+    "target": [
+     "1.4.12"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "forms-errors-identified-with-a-poor-colour-contrast",
+    "target": [
+     "1.4.3"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "images-background-image-that-conveys-information-does-not-have-a-text-alternative",
+    "target": [
+     "1.4.10"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "images-image-with-partial-text-alternative",
+    "target": [
+     "1.4.10"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "images-image-with-presentation-role-has-non-empty-alt",
+    "target": [
+     "1.4.10"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "keyboard-access-keyboard-focus-is-not-indicated-visually",
+    "target": [
+     "2.4.7"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   },
+   {
+    "set": "govuk",
+    "id": "keyboard-access-tabindex-greater-than-0",
+    "status": "doğrulanamadı",
+    "reg": []
+   },
+   {
+    "set": "govuk",
+    "id": "page-layout-wide-page-forces-users-to-scroll-horizontally",
+    "target": [
+     "2.1.1"
+    ],
+    "left": [],
+    "reg": [],
+    "status": "giderildi"
+   }
+  ],
+  "bySC": {
+   "2.4.7": {
+    "n": 5,
+    "fixed": 5
+   },
+   "1.4.10": {
+    "n": 5,
+    "fixed": 5
+   },
+   "1.4.12": {
+    "n": 3,
+    "fixed": 3
+   },
+   "1.4.3": {
+    "n": 12,
+    "fixed": 11
+   },
+   "2.1.1": {
+    "n": 3,
+    "fixed": 3
+   }
+  }
+ },
+ "judges": {
+  "ok": 20,
+  "n": 24
+ },
+ "timing": {
+  "el": {
+   "n": 24,
+   "avgMs": 2092
+  },
+  "act": {
+   "n": 337,
+   "avgMs": 5613
+  },
+  "govuk": {
+   "n": 142,
+   "avgMs": 6317
+  }
+ },
+ "errors": []
+}
