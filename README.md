@@ -58,7 +58,8 @@ Otomatik düzeltmeler bağımsız yargıçlarla (axe-core, HTML_CodeSniffer ve a
 
 1. Coolify'da **New Resource → Docker Compose** yolunu izleyip bu depoyu seçin. Coolify `docker-compose.yml` dosyasını kendisi bulur.
 2. `web` servisine alan adını verin (ör. `https://denetci.eduoti.com`). Port: `3000`.
-3. İsteğe bağlı ortam değişkenleri:
+3. Kullanıcı girişini açın (aşağıdaki [Kullanıcı girişi](#kullanıcı-girişi) bölümü). `AUTH_USERS` boş kalırsa site herkese açık olur.
+4. İsteğe bağlı ortam değişkenleri:
 
    | Değişken | Varsayılan | Açıklama |
    |---|---|---|
@@ -66,10 +67,29 @@ Otomatik düzeltmeler bağımsız yargıçlarla (axe-core, HTML_CodeSniffer ve a
    | `OLLAMA_NUM_THREAD` | `6` | Modelin kullanacağı işlemci çekirdeği; sunucudaki vCPU sayısını yazın |
    | `MAX_IMAGES` | `2` | Bir istekte modele gönderilen en fazla görsel sayısı |
    | `RATE_CHAT_PER_HOUR` / `RATE_CAPTURE_PER_HOUR` | `300` / `30` | IP başına saatlik yapay zekâ ve sayfa yakalama sınırı |
+   | `AUTH_SESSION_HOURS` | `12` | Girişten sonra oturumun açık kalacağı süre (saat) |
 
-4. **Deploy.** İlk açılışta `ollama-pull` servisi modeli bir kez indirir (gemma3:4b için yaklaşık 3,3 GB). Üst köşedeki rozet "Yapay zekâ hazır" olduğunda kullanıma hazırdır.
+5. **Deploy.** İlk açılışta `ollama-pull` servisi modeli bir kez indirir (gemma3:4b için yaklaşık 3,3 GB). Üst köşedeki rozet "Yapay zekâ hazır" olduğunda kullanıma hazırdır.
 
 GPU yoksa model işlemcide çalışır; yapay zekâ adımı birkaç dakika sürebilir. NVIDIA GPU varsa `docker-compose.yml` içindeki `deploy` bloğunu açın.
+
+### Kullanıcı girişi
+
+Hesaplar veritabanında değil, `AUTH_USERS` ortam değişkeninde durur. Şifreler açık yazılmaz, scrypt ile karması alınmış hâli saklanır.
+
+1. Her hesap için bir satır üretin. Komut şifreyi ekranda göstermeden iki kez sorar, şifre kabuk geçmişine yazılmaz:
+
+   ```bash
+   node server/hash-password.mjs eda
+   ```
+
+   Coolify'da çalışan konteynerde de çalıştırabilirsiniz: `web` servisi → **Terminal** → `node server/hash-password.mjs eda`.
+
+2. Çıkan `eda:scrypt.….…` satırlarını virgülle birleştirip Coolify'da `AUTH_USERS` değişkenine yazın. Örnek: `eda:scrypt.AAA.BBB,hakem:scrypt.CCC.DDD`.
+3. `AUTH_SECRET` değişkenine en az 32 karakterlik rastgele bir değer yazın; oturum çerezleri bununla imzalanır. Üretmek için: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+4. Yeniden dağıtın. Site açılışta giriş sayfasını gösterir.
+
+Hesap eklemek, silmek ya da şifre değiştirmek için `AUTH_USERS` güncellenip yeniden dağıtılır. `AUTH_SECRET` değiştirilirse açık oturumların hepsi kapanır.
 
 ### Docker
 
@@ -90,6 +110,7 @@ PLAYWRIGHT_CHANNEL=chrome OLLAMA_URL=http://localhost:11434 node server.mjs
 
 ## Güvenlik
 
+- `AUTH_USERS` tanımlıysa sayfa ve bütün `/api/` uçları giriş ister. Oturum, imzalı ve `HttpOnly` bir çerezde tutulur (HTTPS'te `Secure`, `SameSite=Lax`). Hatalı şifre denemeleri IP başına 15 dakikada 10, kullanıcı adı başına 20 ile sınırlıdır. Başka siteden gelen POST istekleri `Origin` başlığına bakılarak reddedilir. `/api/health` giriş istemez ama giriş yapılmamışsa yalnızca "ayakta" bilgisini döndürür.
 - Denetlenen sayfanın betikleri hiçbir aşamada çalıştırılmaz.
 - Yerel ağa, sunucunun kendisine ya da DNS'te özel IP adresine çıkan adresler taranmaz (SSRF koruması). Denetim sayfanın her alt isteğinde ve her yönlendirmeden sonra yinelenir.
 - Ollama dışarıya açılmaz, yalnızca iç ağda çalışır.
@@ -104,6 +125,7 @@ PLAYWRIGHT_CHANNEL=chrome OLLAMA_URL=http://localhost:11434 node server.mjs
 | `scripts/build.mjs` | Kaynaktan yayınlanacak `public/index.html` dosyasını üretir, axe-core'u `public/vendor/` klasörüne kopyalar. |
 | `public/` | Yayınlanan klasör: `index.html`, `vendor/axe.min.js` (axe-core, MPL-2.0), `_headers` (güvenlik başlıkları), `favicon.svg`. |
 | `server/server.mjs` | Arka uç: statik site, `/api/capture` (Playwright ile sayfa yakalama), `/api/image` (görsel indirme), `/api/chat` (Ollama), `/api/health`. |
+| `server/auth.mjs`, `server/hash-password.mjs` | Kullanıcı girişi (scrypt, imzalı oturum çerezi, deneme sınırı) ve hesap satırı üreten komut. |
 | `Dockerfile`, `docker-compose.yml` | Uygulama + Ollama + modeli indiren tek seferlik servis. |
 | `eval/` | Değerlendirme: etiketli setler (`cases/`, `cases-heldout/`), çalıştırma ve puanlama betikleri, sonuçlar ([`RESULTS.md`](eval/RESULTS.md)). |
 | `docs/` | Sistem yapısı şekli (SVG ve PNG). |

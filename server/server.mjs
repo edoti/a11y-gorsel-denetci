@@ -3,6 +3,7 @@
 // - POST /api/capture : Playwright ile canlı sayfayı açar, ekran görüntüsü ve JS sonrası HTML'i döndürür
 // - POST /api/chat    : İsteği yerel Ollama'ya iletir (ücretli API yok, veri sunucudan çıkmaz)
 // - GET  /api/health  : Ön yüz hangi özelliklerin açık olduğunu buradan öğrenir
+// - GET/POST /login, POST /logout : AUTH_USERS tanımlıysa giriş zorunludur (server/auth.mjs)
 import http from 'node:http';
 import https from 'node:https';
 import { readFile, stat } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import { createAuth, safeNext, loginPage } from './auth.mjs';
 
 const env = process.env;
 const ROOT = normalize(env.PUBLIC_DIR || fileURLToPath(new URL('../public/', import.meta.url)));
@@ -27,6 +29,7 @@ const TRUST_PROXY = env.TRUST_PROXY !== '0';
 const RATE = { chat: Number(env.RATE_CHAT_PER_HOUR) || 300, capture: Number(env.RATE_CAPTURE_PER_HOUR) || 30, image: Number(env.RATE_IMAGE_PER_HOUR) || 600 };
 const QUEUE_MAX = Number(env.AI_QUEUE_MAX) || 4;
 const AI_TIMEOUT_MS = (Number(env.AI_TIMEOUT_SEC) || 900) * 1000;
+const auth = createAuth({ usersText: env.AUTH_USERS, secret: env.AUTH_SECRET, sessionHours: Number(env.AUTH_SESSION_HOURS) || 12, trustProxy: TRUST_PROXY });
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -314,13 +317,68 @@ async function serveStatic(req, res, pathname) {
   } catch { send(res, 404, 'Bulunamadı'); }
 }
 
+/* ---------- giriş ---------- */
+const LOGIN_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
+async function readForm(req) {
+  const chunks = []; let size = 0;
+  for await (const c of req) { size += c.length; if (size > 8 * 1024) throw new HttpError(413, 'too_large', 'İstek çok büyük.'); chunks.push(c); }
+  return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+}
+/* Başka siteden gönderilen formları reddeder (CSRF): tarayıcı Origin başlığını kendisi koyar */
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = (TRUST_PROXY && req.headers['x-forwarded-host']) || req.headers.host;
+  try { return new URL(origin).host === String(host).split(',')[0].trim(); } catch { return false; }
+}
+async function handleLogin(req, res, url) {
+  if (req.method === 'GET') {
+    if (auth.user(req)) { res.writeHead(302, { ...SECURITY_HEADERS, Location: safeNext(url.searchParams.get('next')) }); return res.end(); }
+    res.writeHead(200, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); return res.end(loginPage({ next: safeNext(url.searchParams.get('next')) }));
+  }
+  if (req.method !== 'POST') throw new HttpError(405, 'method', 'Yöntem desteklenmiyor.');
+  if (!sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
+  const f = await readForm(req);
+  const name = String(f.get('ad') || '').slice(0, 64), next = safeNext(f.get('next'));
+  const ip = clientIp(req);
+  const again = error => { res.writeHead(error.startsWith('Çok') ? 429 : 401, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); res.end(loginPage({ error, next, name })); };
+  if (auth.blocked(ip, name)) return again('Çok fazla hatalı deneme. 15 dakika sonra yeniden deneyin.');
+  const ok = await auth.verify(name, String(f.get('sifre') || '').slice(0, 256));
+  if (!ok) { auth.noteFail(ip, name); console.warn(`Hatalı giriş: "${name.slice(0, 32)}" · ${ip}`); return again('Kullanıcı adı ya da şifre yanlış.'); }
+  console.log(`Giriş: ${ok} · ${ip}`);
+  res.writeHead(303, { ...SECURITY_HEADERS, 'Set-Cookie': auth.setCookie(req, auth.issue(ok), auth.sessionSec), Location: next, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
 /* ---------- yönlendirme ---------- */
 const server = http.createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://x');
+  const url = new URL(req.url, 'http://x');
+  const { pathname } = url;
   try {
-    if (pathname === '/api/health' && req.method === 'GET') {
-      return send(res, 200, { ok: true, mode: 'server', browser: BROWSER_ENABLED, ai: await aiStatus() }, { 'Cache-Control': 'no-store' });
+    if (auth.enabled) {
+      if (pathname === '/login') return await handleLogin(req, res, url);
+      if (pathname === '/logout' && req.method === 'POST') {
+        if (!sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
+        res.writeHead(303, { ...SECURITY_HEADERS, 'Set-Cookie': auth.setCookie(req, '', 0), Location: '/login', 'Cache-Control': 'no-store' });
+        return res.end();
+      }
     }
+    const user = auth.user(req);
+    if (pathname === '/api/health' && req.method === 'GET') {
+      /* Coolify sağlık kontrolü giriş yapmadan çağırır: yalnızca "ayakta" bilgisi döner */
+      if (auth.enabled && !user) return send(res, 200, { ok: true, auth: true, user: null }, { 'Cache-Control': 'no-store' });
+      return send(res, 200, { ok: true, mode: 'server', auth: auth.enabled, user, browser: BROWSER_ENABLED, ai: await aiStatus() }, { 'Cache-Control': 'no-store' });
+    }
+    if (auth.enabled && !user) {
+      if (pathname.startsWith('/api/')) throw new HttpError(401, 'unauthorized', 'Oturum yok ya da süresi doldu. Yeniden giriş yapın.');
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: '/login' + (pathname === '/' ? '' : '?next=' + encodeURIComponent(pathname)), 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      throw new HttpError(401, 'unauthorized', 'Giriş gerekli.');
+    }
+    if (req.method === 'POST' && !sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
     if (pathname === '/api/capture' && req.method === 'POST') {
       if (!BROWSER_ENABLED) throw new HttpError(503, 'browser_disabled', 'Bu sunucuda canlı adres taraması kapalı.');
       rateLimit(clientIp(req), 'capture');
@@ -347,7 +405,9 @@ const server = http.createServer(async (req, res) => {
 server.requestTimeout = AI_TIMEOUT_MS + 60e3;
 server.headersTimeout = 60e3;
 server.listen(PORT, () => {
-  console.log(`A11y Görsel Denetçi: http://localhost:${PORT}  ·  tarayıcı: ${BROWSER_ENABLED ? 'açık' : 'kapalı'}  ·  yapay zekâ: ${OLLAMA_URL ? MODEL + ' @ ' + OLLAMA_URL : 'kapalı'}`);
+  console.log(`A11y Görsel Denetçi: http://localhost:${PORT}  ·  tarayıcı: ${BROWSER_ENABLED ? 'açık' : 'kapalı'}  ·  yapay zekâ: ${OLLAMA_URL ? MODEL + ' @ ' + OLLAMA_URL : 'kapalı'}  ·  giriş: ${auth.enabled ? auth.users.size + ' hesap' : 'KAPALI (herkes kullanabilir)'}`);
+  if (!auth.enabled) console.warn('UYARI: AUTH_USERS tanımlı değil; site herkese açık. Hesap üretmek için: node server/hash-password.mjs');
+  else if (auth.ephemeralKey) console.warn('UYARI: AUTH_SECRET tanımlı değil; her yeniden başlatmada oturumlar kapanır.');
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, async () => {
   server.close();

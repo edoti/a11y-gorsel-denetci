@@ -19,6 +19,12 @@ services:
       - RATE_CHAT_PER_HOUR=${RATE_CHAT_PER_HOUR:-300}
       - RATE_CAPTURE_PER_HOUR=${RATE_CAPTURE_PER_HOUR:-30}
       - TRUST_PROXY=1
+      # Giriş: "ad:scrypt.tuz.karma" kayıtları, virgülle ayrılır. Üretmek için: node server/hash-password.mjs
+      # Boş bırakılırsa site herkese açık kalır.
+      - AUTH_USERS=${AUTH_USERS:-}
+      # Oturum çerezini imzalayan gizli anahtar (en az 32 rastgele karakter). Boşsa her yeniden başlatmada oturumlar kapanır.
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - AUTH_SESSION_HOURS=${AUTH_SESSION_HOURS:-12}
     expose:
       - "3000"
     depends_on:

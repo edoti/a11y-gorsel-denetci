@@ -82,6 +82,8 @@ code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
 .chip[data-state="ok"] .dot { background: var(--pass); }
 .chip[data-state="off"] .dot { background: var(--warn); }
+.chip-form { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); }
+.chip-form[hidden] { display: none; }
 
 /* stepper */
 ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -264,6 +266,7 @@ td code { overflow-wrap: anywhere; }
     <div class="chips">
       <span class="chip" id="chip-ai" data-state="wait" role="status"><span class="dot"></span><span>Yapay zekâ kontrol ediliyor</span></span>
       <span class="chip" id="chip-browser" data-state="wait" role="status"><span class="dot"></span><span>Tarayıcı kontrol ediliyor</span></span>
+      <form method="post" action="/logout" id="logout" class="chip-form" hidden><span id="who"></span><button class="link-btn" type="submit">Çıkış yap</button></form>
     </div>
   </header>
 
@@ -1459,6 +1462,7 @@ const ERR = {
   rate_limited: 'Saatlik kullanım sınırına ulaşıldı. Biraz sonra yeniden deneyin.',
   invalid_json: 'Modelin yanıtı JSON olarak okunamadı. “Yapay zekâ analizini yinele”ye basın; sürerse daha güçlü bir model seçin.',
   cancelled: 'Durduruldu.',
+  unauthorized: 'Oturumun süresi doldu. Yeniden giriş yapın.',
   model_missing: 'Yapay zekâ modeli sunucuda yüklü değil. Sunucu yöneticisi modeli indirmeli (README: Coolify kurulumu).',
   ollama_unreachable: 'Sunucudaki yapay zekâya (Ollama) ulaşılamadı. Kural motorunun bulgularıyla devam edebilirsiniz.',
   busy: 'Yapay zekâ başka denetimlerle meşgul. Biraz bekleyip “Yapay zekâ analizini yinele”ye basın.',
@@ -1748,6 +1752,7 @@ async function apiPost(path, body, signal) {
   let r;
   try { r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }); }
   catch (e) { throw e?.name === 'AbortError' ? { code: 'cancelled' } : { code: 'upstream_error', message: 'Sunucuya ulaşılamadı.' }; }
+  if (r.status === 401) { toast('Oturumun süresi doldu; giriş sayfasına yönlendiriliyorsunuz.'); setTimeout(() => location.assign('/login'), 1500); throw { code: 'unauthorized' }; }
   const j = await r.json().catch(() => null);
   if (!r.ok) throw { code: j?.error?.code || 'upstream_error', message: j?.error?.message };
   return j;
@@ -1789,6 +1794,7 @@ function initServerMode(srv) {
   } else setChip('#chip-ai', 'off', 'Yapay zekâ kapalı · kural motoru');
   $('#ai-cta').textContent = 'Bu sunucuda yapay zekâ kapalı; bulgular yalnızca kural motorundan geliyor.';
   browserOk = !!srv.browser;
+  if (srv.user) { $('#who').textContent = srv.user; $('#logout').hidden = false; }
   setChip('#chip-browser', browserOk ? 'ok' : 'off', browserOk ? 'Tarayıcı hazır · sunucuda' : 'URL taraması kapalı');
   $('#lede').textContent = 'Bir sayfayı adres üzerinden ya da kaynak koduyla beş aşamada denetler: hedef, yakalama, tespit, düzeltme planı, doğrulama. Kontrast oranları kesin hesaplanır, alt metin ve adları bu sunucudaki yapay zekâ yazar, her düzeltmeyi siz onaylarsınız.';
   $('#shot-hint').replaceChildren(h('strong', {}, 'İsteğe bağlı.'), ' Sürükleyip bırakın, Ctrl+V ile yapıştırın veya dosya seçin. Yapay zekâ bunu renk ve metin görseli incelemesinde kullanır.');
