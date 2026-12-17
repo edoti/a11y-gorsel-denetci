@@ -74,8 +74,13 @@ code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
 .chip[data-state="ok"] .dot { background: var(--pass); }
 .chip[data-state="off"] .dot { background: var(--warn); }
-.chip-form { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); }
-.chip-form[hidden] { display: none; }
+/* hesap çubuğu: sayfanın en üstünde, sağda */
+.account { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; font-size: 0.92rem; color: var(--muted); }
+.account[hidden] { display: none; }
+.account strong { color: var(--ink); }
+.account button { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--muted); background: var(--surface, transparent); color: var(--ink); cursor: pointer; }
+.account button:hover { border-color: var(--accent); color: var(--accent); }
+.account button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* stepper */
 ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -248,6 +253,10 @@ td code { overflow-wrap: anywhere; }
 </style>
 
 <div class="wrap">
+  <form method="post" action="/logout" id="logout" class="account" hidden aria-label="Hesap">
+    <span>Oturum açık: <strong id="who"></strong></span>
+    <button type="submit">Çıkış yap</button>
+  </form>
   <header class="top">
     <div>
       <p class="eyebrow">WCAG 2.1 AA · ADA Title III · EN 301 549</p>
@@ -257,7 +266,6 @@ td code { overflow-wrap: anywhere; }
     <div class="chips">
       <span class="chip" id="chip-ai" data-state="wait" role="status"><span class="dot"></span><span>Yapay zekâ kontrol ediliyor</span></span>
       <span class="chip" id="chip-browser" data-state="wait" role="status"><span class="dot"></span><span>Tarayıcı kontrol ediliyor</span></span>
-      <form method="post" action="/logout" id="logout" class="chip-form" hidden><span id="who"></span><button class="link-btn" type="submit">Çıkış yap</button></form>
     </div>
   </header>
 
