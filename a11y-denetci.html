@@ -1768,6 +1768,7 @@ async function runServerCapture() {
   catch (e) {
     const msg = e?.message || 'Sayfa yakalanamadı.';
     ck('nav', 'fail', msg); ck('shot', 'fail', ''); ck('html', 'fail', '');
+    $('#shots').replaceChildren(h('p', { class: 'hint' }, 'Sayfa yakalanamadığı için ekran görüntüsü yok.'));
     log(msg, 'err'); $('#s2').textContent = 'Başarısız';
     return;
   }
