@@ -19,12 +19,20 @@ services:
       - RATE_CHAT_PER_HOUR=${RATE_CHAT_PER_HOUR:-300}
       - RATE_CAPTURE_PER_HOUR=${RATE_CAPTURE_PER_HOUR:-30}
       - TRUST_PROXY=1
-      # Giriş: "ad:scrypt.tuz.karma" kayıtları, virgülle ayrılır. Üretmek için: node server/hash-password.mjs
-      # Boş bırakılırsa site herkese açık kalır.
+      # Giriş her zaman açıktır. Kullanıcılar /kayit sayfasında davet koduyla hesap açar.
+      # Davet kodu: boş bırakılırsa ilk açılışta üretilir ve günlüğe "DAVET KODU:" satırıyla yazılır.
+      - AUTH_INVITE_CODE=${AUTH_INVITE_CODE:-}
+      # İsteğe bağlı: ortamdan sabit hesaplar ("ad:scrypt.tuz.karma", virgülle). Üretmek için: node server/hash-password.mjs
       - AUTH_USERS=${AUTH_USERS:-}
-      # Oturum çerezini imzalayan gizli anahtar (en az 32 rastgele karakter). Boşsa her yeniden başlatmada oturumlar kapanır.
+      # İsteğe bağlı: boşsa anahtar üretilip veri biriminde saklanır
       - AUTH_SECRET=${AUTH_SECRET:-}
+      # Acil durumda girişi tamamen kapatmak için 1 yapın (site herkese açılır)
+      - AUTH_DISABLED=${AUTH_DISABLED:-0}
+      - DATA_DIR=/app/data
       - AUTH_SESSION_HOURS=${AUTH_SESSION_HOURS:-12}
+    # Hesaplar, davet kodu ve oturum anahtarı burada kalıcı tutulur
+    volumes:
+      - denetci-data:/app/data
     expose:
       - "3000"
     depends_on:
@@ -73,3 +81,4 @@ services:
 
 volumes:
   ollama-models:
+  denetci-data:

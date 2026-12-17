@@ -17,6 +17,8 @@ COPY public ./public
 COPY server ./server
 # Kaynak her zaman yeniden derlenir; public/index.html depoda eski kalsa bile imaj güncel olur
 RUN node scripts/build.mjs
+# Kullanıcı deposu: Docker birimi ilk bağlandığında bu klasörün sahipliğini alır
+RUN mkdir -p /app/data && chown pwuser:pwuser /app/data
 
 # Chromium'u root olmadan, sandbox açık çalıştırmak için imajdaki hazır kullanıcı
 USER pwuser

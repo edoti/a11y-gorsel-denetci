@@ -3,7 +3,7 @@
 // - POST /api/capture : Playwright ile canlı sayfayı açar, ekran görüntüsü ve JS sonrası HTML'i döndürür
 // - POST /api/chat    : İsteği yerel Ollama'ya iletir (ücretli API yok, veri sunucudan çıkmaz)
 // - GET  /api/health  : Ön yüz hangi özelliklerin açık olduğunu buradan öğrenir
-// - GET/POST /login, POST /logout : AUTH_USERS tanımlıysa giriş zorunludur (server/auth.mjs)
+// - GET/POST /login, /kayit, POST /logout : giriş zorunludur; hesap davet koduyla açılır (server/auth.mjs)
 import http from 'node:http';
 import https from 'node:https';
 import { readFile, stat } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { join, extname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dns from 'node:dns/promises';
 import net from 'node:net';
-import { createAuth, safeNext, loginPage } from './auth.mjs';
+import { createAuth, safeNext, loginPage, registerPage, NAME_RE, MIN_PASSWORD } from './auth.mjs';
 
 const env = process.env;
 const ROOT = normalize(env.PUBLIC_DIR || fileURLToPath(new URL('../public/', import.meta.url)));
@@ -29,7 +29,8 @@ const TRUST_PROXY = env.TRUST_PROXY !== '0';
 const RATE = { chat: Number(env.RATE_CHAT_PER_HOUR) || 300, capture: Number(env.RATE_CAPTURE_PER_HOUR) || 30, image: Number(env.RATE_IMAGE_PER_HOUR) || 600 };
 const QUEUE_MAX = Number(env.AI_QUEUE_MAX) || 4;
 const AI_TIMEOUT_MS = (Number(env.AI_TIMEOUT_SEC) || 900) * 1000;
-const auth = createAuth({ usersText: env.AUTH_USERS, secret: env.AUTH_SECRET, sessionHours: Number(env.AUTH_SESSION_HOURS) || 12, trustProxy: TRUST_PROXY });
+const auth = createAuth({ usersText: env.AUTH_USERS, secret: env.AUTH_SECRET, inviteCode: env.AUTH_INVITE_CODE,
+  dataDir: env.DATA_DIR || fileURLToPath(new URL('../data', import.meta.url)), disabled: env.AUTH_DISABLED === '1', sessionHours: Number(env.AUTH_SESSION_HOURS) || 12, trustProxy: TRUST_PROXY });
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -336,19 +337,48 @@ function sameOrigin(req) {
 async function handleLogin(req, res, url) {
   if (req.method === 'GET') {
     if (auth.user(req)) { res.writeHead(302, { ...SECURITY_HEADERS, Location: safeNext(url.searchParams.get('next')) }); return res.end(); }
-    res.writeHead(200, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); return res.end(loginPage({ next: safeNext(url.searchParams.get('next')) }));
+    res.writeHead(200, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); return res.end(loginPage({ next: safeNext(url.searchParams.get('next')), canRegister: auth.canRegister }));
   }
   if (req.method !== 'POST') throw new HttpError(405, 'method', 'Yöntem desteklenmiyor.');
   if (!sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
   const f = await readForm(req);
   const name = String(f.get('ad') || '').slice(0, 64), next = safeNext(f.get('next'));
   const ip = clientIp(req);
-  const again = error => { res.writeHead(error.startsWith('Çok') ? 429 : 401, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); res.end(loginPage({ error, next, name })); };
+  const again = error => { res.writeHead(error.startsWith('Çok') ? 429 : 401, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); res.end(loginPage({ error, next, name, canRegister: auth.canRegister })); };
   if (auth.blocked(ip, name)) return again('Çok fazla hatalı deneme. 15 dakika sonra yeniden deneyin.');
   const ok = await auth.verify(name, String(f.get('sifre') || '').slice(0, 256));
   if (!ok) { auth.noteFail(ip, name); console.warn(`Hatalı giriş: "${name.slice(0, 32)}" · ${ip}`); return again('Kullanıcı adı ya da şifre yanlış.'); }
   console.log(`Giriş: ${ok} · ${ip}`);
   res.writeHead(303, { ...SECURITY_HEADERS, 'Set-Cookie': auth.setCookie(req, auth.issue(ok), auth.sessionSec), Location: next, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+async function handleRegister(req, res, url) {
+  if (!auth.canRegister) throw new HttpError(404, 'not_found', 'Kayıt kapalı.');
+  if (req.method === 'GET') {
+    if (auth.user(req)) { res.writeHead(302, { ...SECURITY_HEADERS, Location: '/' }); return res.end(); }
+    res.writeHead(200, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); return res.end(registerPage({ next: safeNext(url.searchParams.get('next')) }));
+  }
+  if (req.method !== 'POST') throw new HttpError(405, 'method', 'Yöntem desteklenmiyor.');
+  if (!sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
+  const f = await readForm(req);
+  const name = String(f.get('ad') || '').trim().toLowerCase().slice(0, 64), next = safeNext(f.get('next'));
+  const pass = String(f.get('sifre') || '').slice(0, 256), pass2 = String(f.get('sifre2') || '').slice(0, 256);
+  const code = String(f.get('davet') || '').slice(0, 64);
+  const ip = clientIp(req);
+  const again = (error, status = 400) => { res.writeHead(status, { ...SECURITY_HEADERS, ...LOGIN_HEADERS }); res.end(registerPage({ error, next, name, code: status === 403 ? '' : code })); };
+  if (auth.blocked(ip, null)) return again('Çok fazla hatalı deneme. 15 dakika sonra yeniden deneyin.', 429);
+  if (auth.registerBlocked(ip)) return again('Bu bağlantıdan çok fazla hesap açıldı. Bir saat sonra yeniden deneyin.', 429);
+  if (!auth.inviteOk(code)) { auth.noteFail(ip, null); console.warn(`Yanlış davet kodu · ${ip}`); return again('Davet kodu yanlış.', 403); }
+  if (!NAME_RE.test(name)) return again('Kullanıcı adı 3-32 karakter olmalı ve yalnızca küçük harf, rakam, nokta, tire, alt çizgi içermeli.');
+  if ([...pass].length < MIN_PASSWORD) return again(`Şifre en az ${MIN_PASSWORD} karakter olmalı.`);
+  if (pass !== pass2) return again('İki şifre birbirini tutmuyor.');
+  if (pass.toLowerCase().includes(name)) return again('Şifre kullanıcı adını içermemeli.');
+  const r = await auth.register(name, pass);
+  if (r.error) return again(r.error, 409);
+  auth.noteRegister(ip);
+  console.log(`Yeni hesap: ${r.user} · ${ip}`);
+  res.writeHead(303, { ...SECURITY_HEADERS, 'Set-Cookie': auth.setCookie(req, auth.issue(r.user), auth.sessionSec), Location: next, 'Cache-Control': 'no-store' });
   res.end();
 }
 
@@ -359,6 +389,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (auth.enabled) {
       if (pathname === '/login') return await handleLogin(req, res, url);
+      if (pathname === '/kayit') return await handleRegister(req, res, url);
       if (pathname === '/logout' && req.method === 'POST') {
         if (!sameOrigin(req)) throw new HttpError(403, 'bad_origin', 'İstek başka bir siteden geldi.');
         res.writeHead(303, { ...SECURITY_HEADERS, 'Set-Cookie': auth.setCookie(req, '', 0), Location: '/login', 'Cache-Control': 'no-store' });
@@ -406,9 +437,10 @@ const server = http.createServer(async (req, res) => {
 server.requestTimeout = AI_TIMEOUT_MS + 60e3;
 server.headersTimeout = 60e3;
 server.listen(PORT, () => {
-  console.log(`A11y Görsel Denetçi: http://localhost:${PORT}  ·  tarayıcı: ${BROWSER_ENABLED ? 'açık' : 'kapalı'}  ·  yapay zekâ: ${OLLAMA_URL ? MODEL + ' @ ' + OLLAMA_URL : 'kapalı'}  ·  giriş: ${auth.enabled ? auth.users.size + ' hesap' : 'KAPALI (herkes kullanabilir)'}`);
-  if (!auth.enabled) console.warn('UYARI: AUTH_USERS tanımlı değil; site herkese açık. Hesap üretmek için: node server/hash-password.mjs');
-  else if (auth.ephemeralKey) console.warn('UYARI: AUTH_SECRET tanımlı değil; her yeniden başlatmada oturumlar kapanır.');
+  console.log(`A11y Görsel Denetçi: http://localhost:${PORT}  ·  tarayıcı: ${BROWSER_ENABLED ? 'açık' : 'kapalı'}  ·  yapay zekâ: ${OLLAMA_URL ? MODEL + ' @ ' + OLLAMA_URL : 'kapalı'}  ·  giriş: ${auth.enabled ? auth.count() + ' hesap' : 'KAPALI (AUTH_DISABLED=1, herkes kullanabilir)'}`);
+  if (auth.enabled && auth.canRegister) console.log(`DAVET KODU: ${auth.inviteCode}  (${auth.inviteSource === 'env' ? 'AUTH_INVITE_CODE' : 'otomatik üretildi; değiştirmek için AUTH_INVITE_CODE verin'})  ·  kayıt: /kayit`);
+  if (auth.enabled && !auth.storeOk) console.warn('UYARI: kullanıcı deposu yazılamıyor; kayıt kapalı, yalnızca AUTH_USERS hesapları girebilir.');
+  if (auth.enabled && auth.ephemeralKey) console.warn('UYARI: oturum anahtarı kaydedilemedi; her yeniden başlatmada oturumlar kapanır.');
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, async () => {
   server.close();
