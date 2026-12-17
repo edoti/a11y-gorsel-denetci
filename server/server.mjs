@@ -63,7 +63,8 @@ async function readJson(req, limitBytes) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
   catch { throw new HttpError(400, 'bad_json', 'İstek gövdesi geçerli JSON değil.'); }
 }
-const clientIp = req => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?';
+/* Ters vekil (Traefik) gerçek istemci adresini listenin SONUNA ekler; baştaki girdileri istemci kendisi yazabilir */
+const clientIp = req => (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean).pop()) || req.socket.remoteAddress || '?';
 
 /* Saatlik basit hız sınırı (bellekte) */
 const hits = new Map();
